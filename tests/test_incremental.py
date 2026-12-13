@@ -20,7 +20,7 @@ import sys
 import duckdb
 import pytest
 
-from retail.config import PROJECT_ROOT
+from retail.config import LANDING_DIR, PROJECT_ROOT, env_flag
 from retail.ingest import EMPTY_SCHEMAS
 
 pytestmark = pytest.mark.skipif(importlib.util.find_spec("dbt") is None, reason="dbt is not installed")
@@ -38,12 +38,14 @@ class Sandbox:
         self.log = root / "dbt_output.log"
         self.landing.mkdir()
 
-    def land(self, name: str, empty: bool = False) -> None:
+    def land(self, name: str, empty: bool = False, full: bool = False) -> None:
+        """Land one table from the CI sample, or from the full landed data with full=True."""
         target = (self.landing / f"{name}.parquet").as_posix()
         if empty and name in EMPTY_SCHEMAS:
             sql = f"SELECT {EMPTY_SCHEMAS[name]} WHERE FALSE"
         else:
-            sql = f"SELECT * FROM read_csv('{(SAMPLE_DIR / name).as_posix()}.csv')"
+            sql = (f"SELECT * FROM read_parquet('{(LANDING_DIR / name).as_posix()}.parquet')" if full
+                   else f"SELECT * FROM read_csv('{(SAMPLE_DIR / name).as_posix()}.csv')")
             sql += " WHERE FALSE" if empty else ""
         duckdb.sql(f"COPY ({sql}) TO '{target}' (FORMAT parquet)")
 
@@ -144,3 +146,26 @@ def test_f01_empty_promotions_without_a_skip_flag_block_the_build(sandbox):
     result = sandbox.dbt("build", "--select", "+fct_promotions")
     assert result.returncode != 0
     assert "assert_required_sources_not_empty" in result.stdout
+
+
+FULL_PROMOTION_KEYS = 20_927_744  # control total, verified on the full data on 13 Dec 2026
+
+
+@pytest.mark.skipif(not env_flag("RETAIL_FULL_DATA_TESTS") or not (LANDING_DIR / "promotions.parquet").exists(),
+                    reason="Full-data run: set RETAIL_FULL_DATA_TESTS=1 after `python -m retail.ingest`.")
+def test_f01_full_data_promotions_recover_to_the_control_total(tmp_path):
+    """F01 acceptance test on the full data: empty build, then real data, gives every key."""
+    box = Sandbox(tmp_path)
+    for name in TABLES:
+        box.land(name, full=True)
+    box.land("promotions", empty=True)
+    first = box.dbt("build", "--select", "+fct_promotions", skip="promotions")
+    assert first.returncode == 0, first.stdout
+    assert box.scalar("SELECT count(*) FROM fct_promotions") == 0
+
+    box.land("promotions", full=True)
+    second = box.dbt("build", "--select", "+fct_promotions")
+    assert second.returncode == 0, second.stdout
+    assert "incremental model main.fct_promotions" in second.stdout
+    assert box.scalar("SELECT count(*) FROM fct_promotions") == FULL_PROMOTION_KEYS
+    print(f"dbt output: {box.log}")

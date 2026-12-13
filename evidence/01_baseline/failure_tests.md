@@ -18,10 +18,26 @@ reconverted. Lint clean; full pytest suite 35 passed, 14 skipped (they need the
 full-data warehouse); `dbt build --target ci` 133 pass, 0 errors
 (`dbt_build_ci_sample.log`).
 
-## Not yet run
+## Full-data run (13 Dec 2026)
 
-The plan's acceptance test for R1-02 names the full data: "empty build, then real
-data, gives 20,927,744 promotion keys". This checkout has no `data/landing/`, so
-that run is **pending**; the sample result above is the same scenario on the
-committed CI sample. Neither fix changes any value when the target is non-empty,
-so the control totals are not expected to move.
+`data/` was downloaded and landed with `python -m retail.ingest` steps from the
+pipeline, then built with `dbt build` (133 pass, 0 errors, all 24 quality checks
+pass): `full_build.log`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| F01 acceptance test on the full data: promotions placeholder build (0 keys), then the real 20,940,529 listings through the incremental path | **20,927,744 keys**, the control total; dbt build passed both times | `tests/test_incremental.py::test_f01_full_data_promotions_recover_to_the_control_total` (run with `RETAIL_FULL_DATA_TESTS=1`), `f01_full_data.log`, `f01_full_data_dbt.log` |
+| Control totals | **20 of 20 match**, so neither fix moved a published number | `control_totals.md` (`python scripts/control_totals.py`) |
+| R1-01 on the full data: second pipeline run | Every table reported `(up to date)`: real data from an unchanged raw file is reused, not reconverted | `full_pipeline.log` |
+| Whole pytest suite on the full warehouse | 49 passed, 1 skipped (the opt-in full-data test, run separately above) | run in the session; rerun with `pytest -q` |
+| Full pipeline (stats, reports, Power BI export) | Finished in 106 s | `full_pipeline.log` |
+
+### Report drift seen on the rerun (not committed)
+
+Regenerating the reports changed two committed files, neither because of the data:
+
+- `reports/stats_results.json`: p-values differ after the 14th significant digit (floating-point noise).
+- `reports/insights.md`, spend by demographics, 35-74K / 1 Adult Kids, `avg_baskets`:
+  76.4 became 76.3. The exact value is 3,054 baskets / 40 households = 76.35, a rounding
+  tie; DuckDB 2.0.1 (this environment) rounds the stored double down. Not a control
+  total. The committed reports were kept; rounding ties are a candidate for a later fix.

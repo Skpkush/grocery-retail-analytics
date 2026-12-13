@@ -1,0 +1,53 @@
+$ dbt build --select +fct_promotions (RETAIL_SKIP_TABLES='promotions')
+[0m12:27:02  Running with dbt=1.12.8
+[0m12:27:02  Registered adapter: duckdb=1.11.1
+[0m12:27:03  Unable to do partial parsing because saved manifest not found. Starting full parse.
+[0m12:27:08  Found 28 models, 13 analyses, 103 data tests, 8 sources, 2 exposures, 951 macros, 6 unit tests
+[0m12:27:08  
+[0m12:27:08  Concurrency: 4 threads (target='dev')
+[0m12:27:08  
+[0m12:27:08  1 of 5 START sql view model main.stg_completejourney__promotions ............... [RUN]
+[0m12:27:08  1 of 5 OK created sql view model main.stg_completejourney__promotions .......... [[32mOK[0m in 0.16s]
+[0m12:27:08  2 of 5 START sql incremental model main.fct_promotions ......................... [RUN]
+[0m12:27:08  2 of 5 OK created sql incremental model main.fct_promotions .................... [[32mOK[0m in 0.17s]
+[0m12:27:08  3 of 5 START test assert_duplicate_promotion_listings_within_limit ............. [RUN]
+[0m12:27:08  4 of 5 START test dbt_utils_unique_combination_of_columns_fct_promotions_product_id__store_id__week  [RUN]
+[0m12:27:08  5 of 5 START test not_null_fct_promotions_week ................................. [RUN]
+[0m12:27:08  5 of 5 PASS not_null_fct_promotions_week ....................................... [[32mPASS[0m in 0.10s]
+[0m12:27:08  4 of 5 PASS dbt_utils_unique_combination_of_columns_fct_promotions_product_id__store_id__week  [[32mPASS[0m in 0.12s]
+[0m12:27:08  3 of 5 PASS assert_duplicate_promotion_listings_within_limit ................... [[32mPASS[0m in 0.12s]
+[0m12:27:08  
+[0m12:27:08  Finished running 1 incremental model, 3 data tests, 1 view model in 0 hours 0 minutes and 0.73 seconds (0.73s).
+[0m12:27:09  
+[0m12:27:09  [32mCompleted successfully[0m
+[0m12:27:09  
+[0m12:27:09  Done. PASS=5 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=5
+exit code 0
+
+$ dbt build --select +fct_promotions (RETAIL_SKIP_TABLES='')
+[0m12:27:19  Running with dbt=1.12.8
+[0m12:27:19  Registered adapter: duckdb=1.11.1
+[0m12:27:21  Found 28 models, 13 analyses, 103 data tests, 8 sources, 2 exposures, 951 macros, 6 unit tests
+[0m12:27:21  
+[0m12:27:21  Concurrency: 4 threads (target='dev')
+[0m12:27:21  
+[0m12:27:21  1 of 6 START sql view model main.stg_completejourney__promotions ............... [RUN]
+[0m12:27:21  2 of 6 START test assert_required_sources_not_empty ............................ [RUN]
+[0m12:27:21  1 of 6 OK created sql view model main.stg_completejourney__promotions .......... [[32mOK[0m in 0.26s]
+[0m12:27:22  3 of 6 START sql incremental model main.fct_promotions ......................... [RUN]
+[0m12:27:22  2 of 6 PASS assert_required_sources_not_empty .................................. [[32mPASS[0m in 0.37s]
+[0m12:27:29  3 of 6 OK created sql incremental model main.fct_promotions .................... [[32mOK[0m in 7.75s]
+[0m12:27:29  4 of 6 START test assert_duplicate_promotion_listings_within_limit ............. [RUN]
+[0m12:27:29  5 of 6 START test dbt_utils_unique_combination_of_columns_fct_promotions_product_id__store_id__week  [RUN]
+[0m12:27:29  6 of 6 START test not_null_fct_promotions_week ................................. [RUN]
+[0m12:27:29  6 of 6 PASS not_null_fct_promotions_week ....................................... [[32mPASS[0m in 0.15s]
+[0m12:27:29  4 of 6 PASS assert_duplicate_promotion_listings_within_limit ................... [[32mPASS[0m in 0.16s]
+[0m12:27:32  5 of 6 PASS dbt_utils_unique_combination_of_columns_fct_promotions_product_id__store_id__week  [[32mPASS[0m in 2.54s]
+[0m12:27:32  
+[0m12:27:32  Finished running 1 incremental model, 4 data tests, 1 view model in 0 hours 0 minutes and 10.89 seconds (10.89s).
+[0m12:27:32  
+[0m12:27:32  [32mCompleted successfully[0m
+[0m12:27:32  
+[0m12:27:32  Done. PASS=6 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=6
+exit code 0
+
