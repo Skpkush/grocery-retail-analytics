@@ -1,4 +1,4 @@
-# Control totals check, 2026-12-13 13:13 UTC
+# Control totals check, 2026-12-13 17:37 UTC
 
 Warehouse: `data\warehouse.duckdb`. Produced by `python scripts/control_totals.py`.
 
@@ -24,5 +24,8 @@ Warehouse: `data\warehouse.duckdb`. Produced by `python scripts/control_totals.p
 | Q4 trips | 35,428 | 35,428 | match |
 | Q4 sales | 1,100,662.30 | 1,100,662.30 | match |
 | Q4 minus Q3 sales | 64,390.19 | 64,390.19 | match |
+| Bridge Q3 to Q4: sales change | 64,390.19 | 64,390.19 | match |
+| Bridge Q3 to Q4: trips effect | -11,908.72 | -11,908.72 | match |
+| Bridge Q3 to Q4: basket value effect | 76,298.91 | 76,298.91 | match |
 
-20 of 20 match.
+23 of 23 match.

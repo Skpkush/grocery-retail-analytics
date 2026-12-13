@@ -61,6 +61,13 @@ CHECKS: list[tuple[str, float, str]] = [
      "SELECT round(sum(CASE WHEN d.quarter_number = 4 THEN s.sales_value "
      "WHEN d.quarter_number = 3 THEN -s.sales_value END), 2) "
      "FROM fct_sales s JOIN dim_date d ON d.date_key = s.business_date WHERE s.is_merch"),
+    # Revenue bridge (R1-04): the Q4 minus Q3 change split into trips and basket value.
+    ("Bridge Q3 to Q4: sales change", 64_390.19,
+     "SELECT round(sum(sales_change), 2) FROM mart_revenue_bridge WHERE base_quarter = 3"),
+    ("Bridge Q3 to Q4: trips effect", -11_908.72,
+     "SELECT round(sum(trips_effect), 2) FROM mart_revenue_bridge WHERE base_quarter = 3"),
+    ("Bridge Q3 to Q4: basket value effect", 76_298.91,
+     "SELECT round(sum(basket_value_effect), 2) FROM mart_revenue_bridge WHERE base_quarter = 3"),
 ]
 
 

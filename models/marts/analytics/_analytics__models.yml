@@ -61,6 +61,57 @@ models:
                 values: ["1. Full-price (<25% on deal)", "2. Balanced (25-40%)",
                          "3. Deal-leaning (40-55%)", "4. Deal-dependent (55%+)"]
 
+  - name: mart_revenue_bridge
+    description: >
+      Revenue bridge: the change in merchandise sales between consecutive
+      quarters, split into a trips effect and a basket value effect with the
+      midpoint decomposition, at department x brand grain so it can be cut by
+      department or own brand and still close. Q3 to Q4 2017: +$64,390.19 =
+      trips -$11,908.72 + basket value +$76,298.91.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [base_quarter, department, brand]
+    columns:
+      - name: bridge
+        description: Label, for example "Q3 2017 to Q4 2017".
+        data_tests: [not_null]
+      - name: base_quarter
+        description: Quarter number the change is measured from.
+      - name: compare_quarter
+        description: The next quarter (base_quarter + 1).
+      - name: department
+        description: Store department.
+        data_tests: [not_null]
+      - name: brand
+        description: National or Private (own brand).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["National", "Private"]
+      - name: is_own_brand
+        description: True for own-brand (Private) products.
+      - name: base_trips
+        description: Store-wide merchandise baskets in the base quarter (the same on every row of a pair).
+      - name: compare_trips
+        description: Store-wide merchandise baskets in the compare quarter.
+      - name: base_sales
+        description: The segment's merchandise sales in the base quarter.
+      - name: compare_sales
+        description: The segment's merchandise sales in the compare quarter.
+      - name: base_spend_per_trip
+        description: Segment sales per store-wide trip in the base quarter; summed over segments, the basket value.
+      - name: compare_spend_per_trip
+        description: Segment sales per store-wide trip in the compare quarter.
+      - name: sales_change
+        description: compare_sales - base_sales; always equals trips_effect + basket_value_effect.
+      - name: trips_effect
+        description: Change in trips x the segment's average spend per trip over the two quarters.
+        data_tests: [not_null]
+      - name: basket_value_effect
+        description: Change in the segment's spend per trip x the average trip count over the two quarters.
+        data_tests: [not_null]
+
   - name: mart_coupon_redemptions
     description: >
       One row per coupon redemption, flagged habitual when the household bought
@@ -193,3 +244,48 @@ models:
           (treated after - treated before) - (control after - control before), in
           dollars per household per week. A non-zero placebo value means the
           groups were already diverging before launch.
+
+unit_tests:
+  - name: test_revenue_bridge_midpoint_decomposition
+    description: >
+      Hand-worked example. Q3: 2 trips, $10 national department A + $30 own-brand
+      department B = $40 ($20 a trip). Q4: 4 trips, $60 + $60 = $120 ($30 a trip).
+      Trips effect = 2 x (20 + 30) / 2 = 50; basket value effect = (30 - 20) x
+      (2 + 4) / 2 = 30; together 80 = 120 - 40. Per segment, A: 2 x (5 + 15) / 2
+      = 20 and (15 - 5) x 3 = 30; B: 2 x (15 + 15) / 2 = 30 and 0.
+    model: mart_revenue_bridge
+    given:
+      - input: ref('fct_baskets')
+        rows:
+          - {basket_id: "B1", business_date: "2017-07-03"}
+          - {basket_id: "B2", business_date: "2017-08-01"}
+          - {basket_id: "B3", business_date: "2017-10-02"}
+          - {basket_id: "B4", business_date: "2017-11-01"}
+          - {basket_id: "B5", business_date: "2017-11-02"}
+          - {basket_id: "B6", business_date: "2017-12-01"}
+      - input: ref('fct_sales')
+        rows:
+          - {product_id: "PA", business_date: "2017-07-03", sales_value: 10.0, is_merch: true}
+          - {product_id: "PB", business_date: "2017-08-01", sales_value: 30.0, is_merch: true}
+          - {product_id: "PA", business_date: "2017-10-02", sales_value: 60.0, is_merch: true}
+          - {product_id: "PB", business_date: "2017-11-01", sales_value: 60.0, is_merch: true}
+          - {product_id: "FUEL", business_date: "2017-11-01", sales_value: 99.0, is_merch: false}
+      - input: ref('dim_product')
+        rows:
+          - {product_id: "PA", department: "A", brand: "National"}
+          - {product_id: "PB", department: "B", brand: "Private"}
+          - {product_id: "FUEL", department: "FUEL", brand: "National"}
+      - input: ref('dim_date')
+        rows:
+          - {date_key: "2017-07-03", quarter_number: 3, quarter_name: "Q3 2017"}
+          - {date_key: "2017-08-01", quarter_number: 3, quarter_name: "Q3 2017"}
+          - {date_key: "2017-10-02", quarter_number: 4, quarter_name: "Q4 2017"}
+          - {date_key: "2017-11-01", quarter_number: 4, quarter_name: "Q4 2017"}
+          - {date_key: "2017-11-02", quarter_number: 4, quarter_name: "Q4 2017"}
+          - {date_key: "2017-12-01", quarter_number: 4, quarter_name: "Q4 2017"}
+    expect:
+      rows:
+        - {bridge: "Q3 2017 to Q4 2017", department: "A", brand: "National", is_own_brand: false,
+           base_trips: 2, compare_trips: 4, sales_change: 50.0, trips_effect: 20.0, basket_value_effect: 30.0}
+        - {bridge: "Q3 2017 to Q4 2017", department: "B", brand: "Private", is_own_brand: true,
+           base_trips: 2, compare_trips: 4, sales_change: 30.0, trips_effect: 30.0, basket_value_effect: 0.0}

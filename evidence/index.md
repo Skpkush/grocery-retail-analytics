@@ -11,7 +11,8 @@ fixture instead of the full data), **pending** or **blocked**.
 | R1-01 | Landing manifest (mode, raw hash, row count); placeholders never reused as data | passed (F02, fixture data) | `tests/test_ingest.py`, `01_baseline/failure_tests.md` |
 | R1-02 | Empty-target recovery in `fct_promotions` and `fct_sales`; blocking empty-source test | passed (F01 on the full data: 20,927,744 keys; also on the CI sample) | `tests/test_incremental.py`, `01_baseline/failure_tests.md` |
 | R1-03 | Replay safety: identical scans kept, rerun changes nothing, a withdrawn day or week is cleared | passed (F03, F05 on the CI sample; full vs incremental EXCEPT ALL (0, 0) both ways on the full data) | `tests/test_replay.py`, `01_baseline/failure_tests.md` |
-| Baseline | Control totals on the full data | passed (20 of 20) | `01_baseline/control_totals.md`, `scripts/control_totals.py` |
+| R1-04 | `mart_revenue_bridge` with department and own-brand drill-down | passed (Q4 − Q3 = +$64,390.19 = trips −$11,908.72 + basket value +$76,298.91, full data) | `tests/dbt/assert_revenue_bridge_closes.sql`, unit test in `models/marts/analytics/_analytics__models.yml`, `01_baseline/revenue_bridge.md` |
+| Baseline | Control totals on the full data | passed (23 of 23, bridge included) | `01_baseline/control_totals.md`, `scripts/control_totals.py` |
 
 ## Failure test matrix
 
