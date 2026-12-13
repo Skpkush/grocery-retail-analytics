@@ -24,6 +24,10 @@ vars:
   incremental_lookback_days: 3
   # Weeks of history in each difference-in-differences window.
   did_pre_weeks: 8
+  # Months of trips and spend behind each monthly RFM snapshot (frequency and
+  # monetary). A snapshot whose window starts before data_start_date is left
+  # unscored, so with 3 the first scored month is March 2017.
+  rfm_window_months: 3
 
 models:
   grocery_retail:

@@ -112,6 +112,102 @@ models:
         description: Change in the segment's spend per trip x the average trip count over the two quarters.
         data_tests: [not_null]
 
+  - name: fct_household_rfm_monthly
+    description: >
+      Monthly household RFM snapshot: one row per household x month-end from the
+      month of its first merchandise trip. Recency counts from the last trip on
+      or before the month-end; trips and sales cover the trailing
+      var('rfm_window_months') months (3). Months whose window starts before the
+      data (January, February) are kept unscored. Each month uses only data up to
+      its own month-end, so later trips never change earlier snapshots.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [snapshot_date, household_id]
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "is_scored = (window_start >= date '{{ var(\"data_start_date\") }}')"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "is_scored = (rfm_segment is not null)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "is_scored or (r_score is null and f_score is null and m_score is null)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "first_trip_date <= snapshot_date and last_trip_date <= snapshot_date"
+    columns:
+      - name: snapshot_date
+        description: Month-end the snapshot is taken at.
+        data_tests: [not_null]
+      - name: household_id
+        description: Foreign key to dim_household.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_household')
+                field: household_id
+      - name: window_start
+        description: First day of the trailing window behind window_trips and window_sales.
+      - name: is_scored
+        description: False when the window starts before the data does; such rows carry no scores.
+      - name: recency_days
+        description: Days from the last trip to the day after the month-end (1 = shopped on the last day).
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+      - name: window_trips
+        description: Merchandise baskets in the trailing window (0 if none).
+      - name: window_sales
+        description: Merchandise sales in the trailing window.
+      - name: rfm_segment
+        description: Segment from macros/rfm_segment.sql; null when unscored.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["1. Champions", "2. Loyal", "3. At risk", "4. New / occasional", "5. Lapsed", "6. Needs attention"]
+
+  - name: mart_rfm_migration
+    description: >
+      Households moving between RFM segments from one scored month-end to the
+      next. Entrants (first trip during the month) come from
+      '0. First trip this month'. Balanced by tests/dbt/assert_rfm_migration_balances.sql.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [snapshot_date, from_segment, to_segment]
+    columns:
+      - name: snapshot_date
+        description: The month-end households moved to.
+        data_tests: [not_null]
+      - name: previous_snapshot_date
+        description: The scored month-end before it.
+        data_tests: [not_null]
+      - name: from_segment
+        description: Segment last month, or '0. First trip this month'.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["0. First trip this month", "1. Champions", "2. Loyal", "3. At risk",
+                         "4. New / occasional", "5. Lapsed", "6. Needs attention"]
+      - name: to_segment
+        description: Segment this month.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["1. Champions", "2. Loyal", "3. At risk", "4. New / occasional", "5. Lapsed", "6. Needs attention"]
+      - name: is_unchanged
+        description: True when the household stayed in the same segment.
+      - name: households
+        description: Households making this move.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+
   - name: mart_coupon_redemptions
     description: >
       One row per coupon redemption, flagged habitual when the household bought

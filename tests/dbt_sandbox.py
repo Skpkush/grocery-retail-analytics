@@ -109,11 +109,11 @@ class Sandbox:
             con.close()
         return path
 
-    def except_all(self, table: str, other: Path | Sandbox) -> tuple[int, int]:
+    def except_all(self, table: str, other: Path | Sandbox, where: str = "") -> tuple[int, int]:
         """Rows in this table but not the other, and the reverse, counting duplicates (EXCEPT ALL).
 
-        `other` is a snapshot file or another sandbox warehouse. (0, 0) means the two
-        tables hold exactly the same multiset of rows.
+        `other` is a snapshot file or another sandbox warehouse; `where` limits both
+        sides to the same rows. (0, 0) means the two hold exactly the same multiset of rows.
         """
         con = duckdb.connect(str(self.warehouse), read_only=True)
         try:
@@ -122,8 +122,10 @@ class Sandbox:
                 theirs = f"other.main.{table}"
             else:
                 theirs = f"read_parquet('{other.as_posix()}')"
-            ours_only = con.execute(f"SELECT count(*) FROM (FROM {table} EXCEPT ALL FROM {theirs})").fetchone()[0]
-            theirs_only = con.execute(f"SELECT count(*) FROM (FROM {theirs} EXCEPT ALL FROM {table})").fetchone()[0]
+            filt = f" WHERE {where}" if where else ""
+            ours, theirs = f"FROM {table}{filt}", f"FROM {theirs}{filt}"
+            ours_only = con.execute(f"SELECT count(*) FROM ({ours} EXCEPT ALL {theirs})").fetchone()[0]
+            theirs_only = con.execute(f"SELECT count(*) FROM ({theirs} EXCEPT ALL {ours})").fetchone()[0]
             return ours_only, theirs_only
         finally:
             con.close()

@@ -12,6 +12,7 @@ fixture instead of the full data), **pending** or **blocked**.
 | R1-02 | Empty-target recovery in `fct_promotions` and `fct_sales`; blocking empty-source test | passed (F01 on the full data: 20,927,744 keys; also on the CI sample) | `tests/test_incremental.py`, `01_baseline/failure_tests.md` |
 | R1-03 | Replay safety: identical scans kept, rerun changes nothing, a withdrawn day or week is cleared | passed (F03, F05 on the CI sample; full vs incremental EXCEPT ALL (0, 0) both ways on the full data) | `tests/test_replay.py`, `01_baseline/failure_tests.md` |
 | R1-04 | `mart_revenue_bridge` with department and own-brand drill-down | passed (Q4 − Q3 = +$64,390.19 = trips −$11,908.72 + basket value +$76,298.91, full data) | `tests/dbt/assert_revenue_bridge_closes.sql`, unit test in `models/marts/analytics/_analytics__models.yml`, `01_baseline/revenue_bridge.md` |
+| R1-05 | Monthly household snapshot and `mart_rfm_migration` | passed (F08 on the CI sample and full data; no household before its first trip; every month balances) | `tests/test_rfm_snapshot.py`, `tests/dbt/assert_household_snapshot_starts_at_first_trip.sql`, `tests/dbt/assert_rfm_migration_balances.sql`, `01_baseline/rfm_migration.md` |
 | Baseline | Control totals on the full data | passed (23 of 23, bridge included) | `01_baseline/control_totals.md`, `scripts/control_totals.py` |
 
 ## Failure test matrix
@@ -22,3 +23,4 @@ fixture instead of the full data), **pending** or **blocked**.
 | F02 | R1 | passed (fixture data; reuse confirmed on the full data) | `01_baseline/failure_tests.md` |
 | F03 | R1 | passed (CI sample and full data) | `01_baseline/failure_tests.md` |
 | F05 | R1 | passed (CI sample and full data) | `01_baseline/failure_tests.md` |
+| F08 | R1 | passed (CI sample and full data) | `01_baseline/rfm_migration.md` |
