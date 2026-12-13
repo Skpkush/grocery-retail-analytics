@@ -15,15 +15,19 @@
 -- (latest date already loaded - lookback days), deletes those dates from the
 -- table and inserts them again. Late-arriving lines inside the lookback window
 -- are picked up without creating duplicates. `dbt build --full-refresh`
--- rebuilds the table from scratch.
+-- rebuilds the table from scratch. An empty target (no latest date) reloads
+-- every day, so an earlier run on empty data cannot leave it empty (F01).
 
 with lines as (
     select * from {{ ref('int_transactions__enriched') }}
     where not is_orphan_product
     {% if is_incremental() %}
-      and business_date >= (
-          select max(business_date) - interval {{ var('incremental_lookback_days') }} day
-          from {{ this }}
+      and (
+          (select max(business_date) from {{ this }}) is null
+          or business_date >= (
+              select max(business_date) - interval {{ var('incremental_lookback_days') }} day
+              from {{ this }}
+          )
       )
     {% endif %}
 )

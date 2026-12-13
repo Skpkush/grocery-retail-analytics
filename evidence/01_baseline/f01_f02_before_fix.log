@@ -1,0 +1,226 @@
+F.FFFFFFF                                                                [100%]
+================================== FAILURES ===================================
+_________________ test_first_land_records_mode_hash_and_rows __________________
+
+folders = (WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_first_land_records_mode_h0/raw'), WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_first_land_records_mode_h0/landing'))
+
+    def test_first_land_records_mode_hash_and_rows(folders):
+        raw, landing = folders
+        ingest.land(("promotions",))
+>       entry = _manifest(landing)["promotions"]
+                ^^^^^^^^^^^^^^^^^^
+
+tests\test_ingest.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_ingest.py:47: in _manifest
+    return json.loads((landing / "manifest.json").read_text())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\sumit\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_first_land_records_mode_h0/landing/manifest.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\sumit\\AppData\\Local\\Temp\\pytest-of-sumit\\pytest-1\\test_first_land_records_mode_h0\\landing\\manifest.json'
+
+C:\Users\sumit\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_______________ test_f02_newer_placeholder_forces_reconversion ________________
+
+folders = (WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_f02_newer_placeholder_for0/raw'), WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_f02_newer_placeholder_for0/landing'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001A2C71EAF50>
+
+    def test_f02_newer_placeholder_forces_reconversion(folders, monkeypatch):
+        """F02: a cached raw file plus a newer empty placeholder must not pass as data."""
+        raw, landing = folders
+        ingest.land(("promotions",))
+    
+        # A skipped run (as in the CI data pipeline) writes an empty placeholder...
+        monkeypatch.setenv("RETAIL_SKIP_TABLES", "promotions")
+        time.sleep(0.05)
+        ingest.land(("promotions",))
+        assert _rows(landing / "promotions.parquet") == 0
+>       assert _manifest(landing)["promotions"]["mode"] == "placeholder"
+               ^^^^^^^^^^^^^^^^^^
+
+tests\test_ingest.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_ingest.py:47: in _manifest
+    return json.loads((landing / "manifest.json").read_text())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\sumit\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_f02_newer_placeholder_for0/landing/manifest.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\sumit\\AppData\\Local\\Temp\\pytest-of-sumit\\pytest-1\\test_f02_newer_placeholder_for0\\landing\\manifest.json'
+
+C:\Users\sumit\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+__________ test_f02_placeholder_without_manifest_forces_reconversion __________
+
+folders = (WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_f02_placeholder_without_m0/raw'), WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_f02_placeholder_without_m0/landing'))
+
+    def test_f02_placeholder_without_manifest_forces_reconversion(folders):
+        """A placeholder left by an older version (no manifest at all) is not trusted either."""
+        raw, landing = folders
+        landing.mkdir()
+        duckdb.sql(f"SELECT {ingest.EMPTY_SCHEMAS['promotions']} WHERE FALSE").write_parquet(
+            str(landing / "promotions.parquet"))
+>       assert ingest.land(("promotions",)) == {"promotions": ROWS}
+E       AssertionError: assert {} == {'promotions': 5}
+E         
+E         Right contains 1 more item:
+E         {'promotions': 5}
+E         Use -v to get more diff
+
+tests\test_ingest.py:91: AssertionError
+__________________ test_changed_raw_file_forces_reconversion __________________
+
+folders = (WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_changed_raw_file_forces_r0/raw'), WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_changed_raw_file_forces_r0/landing'))
+
+    def test_changed_raw_file_forces_reconversion(folders):
+        raw, landing = folders
+        ingest.land(("promotions",))
+        frame = pyreadr.read_r(str(raw / "promotions.rds"))[None]
+        pyreadr.write_rds(str(raw / "promotions.rds"), frame.head(2))
+        assert ingest.land(("promotions",)) == {"promotions": 2}
+>       assert _manifest(landing)["promotions"]["rows"] == 2
+               ^^^^^^^^^^^^^^^^^^
+
+tests\test_ingest.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_ingest.py:47: in _manifest
+    return json.loads((landing / "manifest.json").read_text())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\sumit\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_changed_raw_file_forces_r0/landing/manifest.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\sumit\\AppData\\Local\\Temp\\pytest-of-sumit\\pytest-1\\test_changed_raw_file_forces_r0\\landing\\manifest.json'
+
+C:\Users\sumit\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_________ test_parquet_overwritten_behind_the_manifest_is_reconverted _________
+
+folders = (WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_parquet_overwritten_behin0/raw'), WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_parquet_overwritten_behin0/landing'))
+
+    def test_parquet_overwritten_behind_the_manifest_is_reconverted(folders):
+        raw, landing = folders
+        ingest.land(("promotions",))
+        duckdb.sql(f"SELECT {ingest.EMPTY_SCHEMAS['promotions']} WHERE FALSE").write_parquet(
+            str(landing / "promotions.parquet"))
+>       assert ingest.land(("promotions",)) == {"promotions": ROWS}
+E       AssertionError: assert {} == {'promotions': 5}
+E         
+E         Right contains 1 more item:
+E         {'promotions': 5}
+E         Use -v to get more diff
+
+tests\test_ingest.py:109: AssertionError
+______________ test_f01_promotions_recover_after_an_empty_build _______________
+
+sandbox = <test_incremental.Sandbox object at 0x000001A2E01408D0>
+
+    def test_f01_promotions_recover_after_an_empty_build(sandbox):
+        # Run 1: promotions skipped, as on the CI data pipeline. Legitimately empty.
+        sandbox.land("promotions", empty=True)
+        first = sandbox.dbt("build", "--select", "+fct_promotions", skip="promotions")
+        assert first.returncode == 0, first.stdout
+        assert sandbox.scalar("SELECT count(*) FROM fct_promotions") == 0
+    
+        # Run 2: real promotions arrive. The incremental run must load all of them.
+        sandbox.land("promotions")
+        second = sandbox.dbt("build", "--select", "+fct_promotions")
+        assert second.returncode == 0, second.stdout
+    
+        expected_keys = sandbox.source_scalar(
+            "SELECT count(*) FROM (SELECT DISTINCT product_id, store_id, week "
+            "FROM read_parquet('{landing}/promotions.parquet'))")
+        expected_listings = sandbox.source_scalar("SELECT count(*) FROM read_parquet('{landing}/promotions.parquet')")
+        assert expected_keys > 0
+>       assert sandbox.scalar("SELECT count(*) FROM fct_promotions") == expected_keys
+E       AssertionError: assert 0 == 23860
+E        +  where 0 = scalar('SELECT count(*) FROM fct_promotions')
+E        +    where scalar = <test_incremental.Sandbox object at 0x000001A2E01408D0>.scalar
+
+tests\test_incremental.py:110: AssertionError
+-------------------------- Captured stdout teardown ---------------------------
+dbt output: C:\Users\sumit\AppData\Local\Temp\pytest-of-sumit\pytest-1\test_f01_promotions_recover_af0\dbt_output.log
+________________ test_f01_sales_recover_after_an_empty_target _________________
+
+sandbox = <test_incremental.Sandbox object at 0x000001A2E014C950>
+
+    def test_f01_sales_recover_after_an_empty_target(sandbox):
+        # An empty required source now blocks dbt build instead of passing silently.
+        sandbox.land("transactions", empty=True)
+        blocked = sandbox.dbt("build")
+        assert blocked.returncode != 0
+>       assert "assert_required_sources_not_empty" in blocked.stdout
+E       assert 'assert_required_sources_not_empty' in '\x1b[0m12:05:49  Running with dbt=1.12.8\n\x1b[0m12:05:49  Registered adapter: duckdb=1.11.1\n\x1b[0m12:05:49  Unable...3b13f8fc37a.sql\n\x1b[0m12:05:58  \n\x1b[0m12:05:58  Done. PASS=130 WARN=0 ERROR=2 SKIP=0 NO-OP=2 REUSED=0 TOTAL=134\n'
+E        +  where '\x1b[0m12:05:49  Running with dbt=1.12.8\n\x1b[0m12:05:49  Registered adapter: duckdb=1.11.1\n\x1b[0m12:05:49  Unable...3b13f8fc37a.sql\n\x1b[0m12:05:58  \n\x1b[0m12:05:58  Done. PASS=130 WARN=0 ERROR=2 SKIP=0 NO-OP=2 REUSED=0 TOTAL=134\n' = CompletedProcess(args=['C:\\portfolioprojects\\RetailAnalyst\\.venv\\Scripts\\python.exe', '-c', 'from dbt.cli.main im...sql\n\x1b[0m12:05:58  \n\x1b[0m12:05:58  Done. PASS=130 WARN=0 ERROR=2 SKIP=0 NO-OP=2 REUSED=0 TOTAL=134\n", stderr='').stdout
+
+tests\test_incremental.py:119: AssertionError
+-------------------------- Captured stdout teardown ---------------------------
+dbt output: C:\Users\sumit\AppData\Local\Temp\pytest-of-sumit\pytest-1\test_f01_sales_recover_after_a0\dbt_output.log
+________ test_f01_empty_promotions_without_a_skip_flag_block_the_build ________
+
+sandbox = <test_incremental.Sandbox object at 0x000001A2E0194E10>
+
+    def test_f01_empty_promotions_without_a_skip_flag_block_the_build(sandbox):
+        """An empty promotions file is only acceptable when the run said it skipped promotions."""
+        sandbox.land("promotions", empty=True)
+        result = sandbox.dbt("build", "--select", "+fct_promotions")
+>       assert result.returncode != 0
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['C:\\portfolioprojects\\RetailAnalyst\\.venv\\Scripts\\python.exe', '-c', 'from dbt.cli.main im...\x1b[0m\n\x1b[0m12:06:06  \n\x1b[0m12:06:06  Done. PASS=5 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=5\n", stderr='').returncode
+
+tests\test_incremental.py:142: AssertionError
+-------------------------- Captured stdout teardown ---------------------------
+dbt output: C:\Users\sumit\AppData\Local\Temp\pytest-of-sumit\pytest-1\test_f01_empty_promotions_with0\dbt_output.log
+=========================== short test summary info ===========================
+FAILED tests/test_ingest.py::test_first_land_records_mode_hash_and_rows - Fil...
+FAILED tests/test_ingest.py::test_f02_newer_placeholder_forces_reconversion
+FAILED tests/test_ingest.py::test_f02_placeholder_without_manifest_forces_reconversion
+FAILED tests/test_ingest.py::test_changed_raw_file_forces_reconversion - File...
+FAILED tests/test_ingest.py::test_parquet_overwritten_behind_the_manifest_is_reconverted
+FAILED tests/test_incremental.py::test_f01_promotions_recover_after_an_empty_build
+FAILED tests/test_incremental.py::test_f01_sales_recover_after_an_empty_target
+FAILED tests/test_incremental.py::test_f01_empty_promotions_without_a_skip_flag_block_the_build
+8 failed, 1 passed in 37.34s

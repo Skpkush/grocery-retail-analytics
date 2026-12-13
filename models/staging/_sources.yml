@@ -17,7 +17,7 @@ sources:
   - name: completejourney
     description: Raw Complete Journey tables, one file per table, as published.
     meta:
-      external_location: "{{ 'sample_data/{name}.csv' if target.name == 'ci' else 'data/landing/{name}.parquet' }}"
+      external_location: "{{ 'sample_data/{name}.csv' if target.name == 'ci' else env_var('RETAIL_LANDING_DIR', 'data/landing') ~ '/{name}.parquet' }}"
     tables:
       - name: transactions
         description: >
