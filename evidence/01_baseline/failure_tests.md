@@ -1,4 +1,4 @@
-# Release 1 failure tests: F01 and F02
+# Release 1 failure tests: F01, F02, F03 and F05
 
 Run on 13 Dec 2026 on disposable data (temporary folders made by pytest), never on
 `data/`. The "before" run is the same tests against the unfixed code on
@@ -41,3 +41,49 @@ Regenerating the reports changed two committed files, neither because of the dat
   76.4 became 76.3. The exact value is 3,054 baskets / 40 households = 76.35, a rounding
   tie; DuckDB 2.0.1 (this environment) rounds the stored double down. Not a control
   total. The committed reports were kept; rounding ties are a candidate for a later fix.
+
+## R1-03: replay safety, F03 and F05 (13 Dec 2026)
+
+Same method: disposable data, the "before" run against the R1-02 code, the
+"after" run with the `replace_window` incremental strategy
+(`macros/replace_window.sql`), now used by `fct_sales` and `fct_promotions`.
+Every comparison is EXCEPT ALL in both directions, so duplicates count; (0, 0)
+means the same rows, the same number of times.
+
+| ID | Scenario | Input | Expected | Actual before fix | Actual after fix | Test |
+|---|---|---|---|---|---|---|
+| F03 | Same batch twice, with two identical scans inside | CI sample plus one known-product line from the latest day duplicated; `dbt build` twice on the same delivery | Second run adds 0 rows; both identical scans remain; `fct_sales` and `fct_promotions` unchanged (0, 0) | Passed: delete+insert by day was already rerun-safe | Passed | `tests/test_replay.py::test_f03_same_batch_twice_keeps_identical_scans_and_adds_nothing` |
+| F05 | A whole day deleted in a replacement | Build; then a replacement delivery without one trading day inside the 3-day window | That day is cleared; table equals a full rebuild (0, 0) | **The day's 9 lines stayed**; the reconciliation tests caught it and failed the build, so recovery needed a manual full refresh | Cleared; equals the full rebuild | `tests/test_replay.py::test_f05_a_day_withdrawn_from_a_replacement_is_cleared` |
+| F05 | A whole promotion week deleted in a replacement | Build `+fct_promotions`; then a replacement without the latest week | That week is cleared; table equals a full rebuild | **395 stale rows stayed and `dbt build` passed** (silent) | Cleared; equals the full rebuild | `tests/test_replay.py::test_f05_a_promotion_week_withdrawn_from_a_replacement_is_cleared` |
+
+Logs: `f03_f05_before_fix.log`, `f03_f05_after_fix.log`.
+
+Why the old strategy missed it: dbt's delete+insert deletes only the key values
+(days, weeks) present in the new batch. A withdrawn day is in no batch, so it
+was never deleted. `replace_window` deletes every row from the window start
+onwards and inserts the batch; the model filter and the delete read the same
+window start (`incremental_window_start`), computed before anything is deleted.
+The plan's "the manifest clears that date" is met by the window: it is the
+record of which dates a run is responsible for, whether or not they still have
+rows. A correction older than the window is F04 (Release 2).
+
+### Acceptance on the full data
+
+`tests/test_replay.py::test_full_and_incremental_builds_match_on_the_full_data`
+(run with `RETAIL_FULL_DATA_TESTS=1`): build, rerun the same delivery, then a
+replacement without trading day 2017-12-30 and promotion week 53, then compare
+with a separate `--full-refresh` build of the same replacement.
+
+| Step | Table | Rows | EXCEPT ALL (incremental only, full only) |
+|---|---|---:|---|
+| F03 rerun vs first build | fct_sales | 1,464,471 | (0, 0) |
+| F03 rerun vs first build | fct_promotions | 20,927,744 | (0, 0) |
+| F05 replacement vs full rebuild | fct_sales | 1,459,052 | (0, 0) |
+| F05 replacement vs full rebuild | fct_promotions | 20,521,869 | (0, 0) |
+
+Logs: `f03_f05_full_data.log`, `f03_f05_full_data_dbt.log`.
+
+After the change, an incremental `dbt build` of the real warehouse passed (133
+pass, 0 errors), the control totals still match 20 of 20 (`control_totals.md`),
+and the whole pytest suite passed (52 passed, 2 skipped: the opt-in full-data
+tests, run separately above).

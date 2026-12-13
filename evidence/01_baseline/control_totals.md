@@ -1,4 +1,4 @@
-# Control totals check, 2026-12-13 12:26 UTC
+# Control totals check, 2026-12-13 13:13 UTC
 
 Warehouse: `data\warehouse.duckdb`. Produced by `python scripts/control_totals.py`.
 

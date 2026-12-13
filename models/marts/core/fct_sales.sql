@@ -1,34 +1,32 @@
 {{
     config(
         materialized='incremental',
-        incremental_strategy='delete+insert',
-        unique_key='business_date',
+        incremental_strategy='replace_window',
+        window_column='business_date',
+        window_lookback_days=var('incremental_lookback_days'),
         on_schema_change='fail'
     )
 }}
 
 -- One row per transaction line with a known product. Grain: transaction line.
 --
--- Incremental strategy: the source has no line-level ID (identical lines are
--- legitimate), so rows cannot be upserted one at a time. Each run reloads whole
--- trading days instead: it selects every line dated on or after
--- (latest date already loaded - lookback days), deletes those dates from the
--- table and inserts them again. Late-arriving lines inside the lookback window
--- are picked up without creating duplicates. `dbt build --full-refresh`
--- rebuilds the table from scratch. An empty target (no latest date) reloads
--- every day, so an earlier run on empty data cannot leave it empty (F01).
+-- Incremental strategy (macros/replace_window.sql): the source has no
+-- line-level ID (identical lines are legitimate), so rows cannot be upserted
+-- one at a time. Each run replaces whole trading days instead: every line dated
+-- on or after (latest date already loaded - lookback days) is deleted from the
+-- table and the source lines for those days are inserted again.
+--   * Late-arriving lines inside the lookback window are picked up without
+--     creating duplicates, and a rerun of the same delivery changes nothing (F03).
+--   * A day withdrawn from a replacement delivery is cleared, because the
+--     window, not the new rows, decides which days are deleted (F05).
+--   * An empty target reloads every day (F01).
+-- Corrections older than the window need `dbt build --full-refresh` (F04, R2).
 
 with lines as (
     select * from {{ ref('int_transactions__enriched') }}
     where not is_orphan_product
     {% if is_incremental() %}
-      and (
-          (select max(business_date) from {{ this }}) is null
-          or business_date >= (
-              select max(business_date) - interval {{ var('incremental_lookback_days') }} day
-              from {{ this }}
-          )
-      )
+      and {{ incremental_window_filter(this) }}
     {% endif %}
 )
 
