@@ -19,6 +19,9 @@ vars:
   # A coupon redemption is "habitual" if the household bought a covered product
   # in this many days before redeeming.
   habitual_lookback_days: 56
+  # Look-back windows compared in the coupon sensitivity analysis (R1-06), all on
+  # one cohort: redemptions with at least the longest window of history.
+  coupon_lookback_windows: [28, 56, 84]
   # Late-arriving transaction lines are re-processed this many days back on
   # every incremental run of fct_sales.
   incremental_lookback_days: 3

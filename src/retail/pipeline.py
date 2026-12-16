@@ -15,6 +15,7 @@ from retail import (
     findings,
     ingest,
     quality,
+    sensitivity,
     sql_guard,
     stats,
     transform,
@@ -52,8 +53,9 @@ def build_warehouse(target: str | None = None) -> dict:
 def run() -> dict:
     started = time.perf_counter()
     report = build_warehouse()
-    logger.info("5/6 statistical tests")
+    logger.info("5/6 statistical tests and sensitivity analysis")
     stats.run()
+    sensitivity.write()
     logger.info("6/6 insights report and Power BI export")
     analytics.write_report()
     findings.write()

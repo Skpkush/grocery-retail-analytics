@@ -48,6 +48,14 @@ GRAIN = {
     "fct_campaign_spend_panel": ("One campaign x household x DiD period", "campaign_id + household_id + period",
                                  "dim_campaign, dim_household"),
     "mart_campaign_did": ("One campaign type x test (launch or placebo)", "campaign_type + test", "-"),
+    "mart_revenue_bridge": ("One quarter pair x department x brand: sales change split into trips and "
+                            "basket value", "base_quarter + department + brand", "-"),
+    "fct_household_rfm_monthly": ("One household x month-end from its first trip: RFM scores and segment",
+                                  "snapshot_date + household_id", "dim_household"),
+    "mart_rfm_migration": ("One month-end x from segment x to segment: households moving",
+                           "snapshot_date + from_segment + to_segment", "-"),
+    "mart_coupon_redemption_lookbacks": ("One redemption under two habitual definitions at 28/56/84 days",
+                                         "redemption_id", "mart_coupon_redemptions"),
 }
 
 RELATIONSHIPS = [

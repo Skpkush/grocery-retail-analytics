@@ -1,0 +1,411 @@
+{
+  "coupons": {
+    "cohort": {
+      "redemptions": 2010,
+      "households": 398,
+      "first_redemption": "2017-03-26",
+      "last_redemption": "2017-12-31",
+      "matched_redemptions": 1073
+    },
+    "published": {
+      "successes": 1036,
+      "redemptions": 2046,
+      "households": 405,
+      "pct": 50.6,
+      "ci95_clustered": [
+        47.8,
+        53.4
+      ],
+      "ci95_wilson": [
+        48.5,
+        52.8
+      ]
+    },
+    "by_window": {
+      "28": {
+        "any_product": {
+          "successes": 780,
+          "redemptions": 2010,
+          "households": 398,
+          "pct": 38.8,
+          "ci95_clustered": [
+            36.1,
+            41.5
+          ],
+          "ci95_wilson": [
+            36.7,
+            41.0
+          ]
+        },
+        "same_product": {
+          "successes": 179,
+          "redemptions": 1073,
+          "households": 297,
+          "pct": 16.7,
+          "ci95_clustered": [
+            14.2,
+            19.3
+          ],
+          "ci95_wilson": [
+            14.6,
+            19.0
+          ]
+        }
+      },
+      "56": {
+        "any_product": {
+          "successes": 1021,
+          "redemptions": 2010,
+          "households": 398,
+          "pct": 50.8,
+          "ci95_clustered": [
+            48.0,
+            53.5
+          ],
+          "ci95_wilson": [
+            48.6,
+            53.0
+          ]
+        },
+        "same_product": {
+          "successes": 267,
+          "redemptions": 1073,
+          "households": 297,
+          "pct": 24.9,
+          "ci95_clustered": [
+            21.9,
+            28.3
+          ],
+          "ci95_wilson": [
+            22.4,
+            27.6
+          ]
+        }
+      },
+      "84": {
+        "any_product": {
+          "successes": 1156,
+          "redemptions": 2010,
+          "households": 398,
+          "pct": 57.5,
+          "ci95_clustered": [
+            54.8,
+            60.1
+          ],
+          "ci95_wilson": [
+            55.3,
+            59.7
+          ]
+        },
+        "same_product": {
+          "successes": 331,
+          "redemptions": 1073,
+          "households": 297,
+          "pct": 30.8,
+          "ci95_clustered": [
+            27.5,
+            34.5
+          ],
+          "ci95_wilson": [
+            28.2,
+            33.7
+          ]
+        }
+      }
+    },
+    "by_breadth": {
+      "1. One product": {
+        "any_product": {
+          "successes": 0,
+          "redemptions": 5,
+          "households": 5,
+          "pct": 0.0,
+          "ci95_clustered": [
+            0.0,
+            0.0
+          ],
+          "ci95_wilson": [
+            -0.0,
+            43.4
+          ]
+        },
+        "same_product": {
+          "successes": 0,
+          "redemptions": 0,
+          "households": 0,
+          "pct": NaN,
+          "ci95_clustered": [
+            NaN,
+            NaN
+          ],
+          "ci95_wilson": [
+            NaN,
+            NaN
+          ]
+        }
+      },
+      "2. 2-10 products": {
+        "any_product": {
+          "successes": 57,
+          "redemptions": 265,
+          "households": 155,
+          "pct": 21.5,
+          "ci95_clustered": [
+            15.4,
+            27.5
+          ],
+          "ci95_wilson": [
+            17.0,
+            26.8
+          ]
+        },
+        "same_product": {
+          "successes": 16,
+          "redemptions": 109,
+          "households": 87,
+          "pct": 14.7,
+          "ci95_clustered": [
+            7.9,
+            22.2
+          ],
+          "ci95_wilson": [
+            9.2,
+            22.5
+          ]
+        }
+      },
+      "3. 11-50 products": {
+        "any_product": {
+          "successes": 294,
+          "redemptions": 799,
+          "households": 267,
+          "pct": 36.8,
+          "ci95_clustered": [
+            32.9,
+            41.1
+          ],
+          "ci95_wilson": [
+            33.5,
+            40.2
+          ]
+        },
+        "same_product": {
+          "successes": 117,
+          "redemptions": 494,
+          "households": 206,
+          "pct": 23.7,
+          "ci95_clustered": [
+            19.4,
+            28.1
+          ],
+          "ci95_wilson": [
+            20.1,
+            27.6
+          ]
+        }
+      },
+      "4. 51-200 products": {
+        "any_product": {
+          "successes": 270,
+          "redemptions": 530,
+          "households": 225,
+          "pct": 50.9,
+          "ci95_clustered": [
+            46.0,
+            55.7
+          ],
+          "ci95_wilson": [
+            46.7,
+            55.2
+          ]
+        },
+        "same_product": {
+          "successes": 114,
+          "redemptions": 389,
+          "households": 185,
+          "pct": 29.3,
+          "ci95_clustered": [
+            24.6,
+            34.7
+          ],
+          "ci95_wilson": [
+            25.0,
+            34.0
+          ]
+        }
+      },
+      "5. Over 200 products": {
+        "any_product": {
+          "successes": 400,
+          "redemptions": 411,
+          "households": 259,
+          "pct": 97.3,
+          "ci95_clustered": [
+            95.5,
+            98.8
+          ],
+          "ci95_wilson": [
+            95.3,
+            98.5
+          ]
+        },
+        "same_product": {
+          "successes": 20,
+          "redemptions": 81,
+          "households": 70,
+          "pct": 24.7,
+          "ci95_clustered": [
+            15.3,
+            33.8
+          ],
+          "ci95_wilson": [
+            16.6,
+            35.1
+          ]
+        }
+      }
+    },
+    "by_match": {
+      "no match": {
+        "any_product": {
+          "successes": 545,
+          "redemptions": 937,
+          "households": 326,
+          "pct": 58.2,
+          "ci95_clustered": [
+            54.7,
+            61.6
+          ],
+          "ci95_wilson": [
+            55.0,
+            61.3
+          ]
+        }
+      },
+      "one product": {
+        "any_product": {
+          "successes": 441,
+          "redemptions": 1014,
+          "households": 292,
+          "pct": 43.5,
+          "ci95_clustered": [
+            40.1,
+            47.2
+          ],
+          "ci95_wilson": [
+            40.5,
+            46.6
+          ]
+        }
+      },
+      "several products": {
+        "any_product": {
+          "successes": 35,
+          "redemptions": 59,
+          "households": 44,
+          "pct": 59.3,
+          "ci95_clustered": [
+            46.6,
+            71.7
+          ],
+          "ci95_wilson": [
+            46.6,
+            70.9
+          ]
+        }
+      }
+    },
+    "by_campaign_type": {
+      "Type A": {
+        "any_product": {
+          "successes": 906,
+          "redemptions": 1655,
+          "households": 359,
+          "pct": 54.7,
+          "ci95_clustered": [
+            51.9,
+            57.6
+          ],
+          "ci95_wilson": [
+            52.3,
+            57.1
+          ]
+        },
+        "same_product": {
+          "successes": 222,
+          "redemptions": 868,
+          "households": 268,
+          "pct": 25.6,
+          "ci95_clustered": [
+            22.2,
+            29.0
+          ],
+          "ci95_wilson": [
+            22.8,
+            28.6
+          ]
+        }
+      },
+      "Type B": {
+        "any_product": {
+          "successes": 99,
+          "redemptions": 295,
+          "households": 106,
+          "pct": 33.6,
+          "ci95_clustered": [
+            27.2,
+            40.2
+          ],
+          "ci95_wilson": [
+            28.4,
+            39.1
+          ]
+        },
+        "same_product": {
+          "successes": 38,
+          "redemptions": 167,
+          "households": 77,
+          "pct": 22.8,
+          "ci95_clustered": [
+            15.5,
+            30.8
+          ],
+          "ci95_wilson": [
+            17.1,
+            29.7
+          ]
+        }
+      },
+      "Type C": {
+        "any_product": {
+          "successes": 16,
+          "redemptions": 60,
+          "households": 29,
+          "pct": 26.7,
+          "ci95_clustered": [
+            17.2,
+            37.0
+          ],
+          "ci95_wilson": [
+            17.1,
+            39.0
+          ]
+        },
+        "same_product": {
+          "successes": 7,
+          "redemptions": 38,
+          "households": 23,
+          "pct": 18.4,
+          "ci95_clustered": [
+            8.8,
+            27.5
+          ],
+          "ci95_wilson": [
+            9.2,
+            33.4
+          ]
+        }
+      }
+    }
+  }
+}

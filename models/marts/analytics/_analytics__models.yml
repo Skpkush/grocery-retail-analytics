@@ -238,6 +238,53 @@ models:
         description: True when a covered product was bought in the 56 days before redeeming.
         data_tests: [not_null]
 
+  - name: mart_coupon_redemption_lookbacks
+    description: >
+      One row per coupon redemption under two "habitual" definitions (bought any
+      covered product; bought the redeemed product itself) at 28, 56 and 84 days,
+      with coupon breadth and the common-cohort flag. Input to the coupon section
+      of reports/sensitivity.md. mart_coupon_redemptions keeps the published
+      56-day definition; assert_coupon_lookbacks_reproduce_published_flag checks
+      this model matches it.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "(not any_product_prior_28d or any_product_prior_56d) and (not any_product_prior_56d or any_product_prior_84d)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "same_product_prior_84d is null or ((not same_product_prior_28d or same_product_prior_56d) and (not same_product_prior_56d or same_product_prior_84d))"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "(product_match = 'no match') = (same_product_prior_56d is null)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "not coalesce(same_product_prior_84d, false) or any_product_prior_84d"
+    columns:
+      - name: redemption_id
+        description: Primary key, the same id as in mart_coupon_redemptions.
+        data_tests: [unique, not_null]
+      - name: in_common_cohort
+        description: True when the redemption has at least 84 days of history, so every window applies.
+        data_tests: [not_null]
+      - name: coupon_breadth
+        description: Distinct products the coupon covers.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+      - name: breadth_band
+        description: coupon_breadth in five bands.
+      - name: product_match
+        description: How many covered products the household bought with a coupon discount on the redemption day.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["no match", "one product", "several products"]
+      - name: days_since_covered_purchase
+        description: Days from the latest earlier purchase of any covered product (within 84 days) to the redemption.
+      - name: days_since_same_product
+        description: Days from the latest earlier purchase of the redeemed product (within 84 days) to the redemption.
+
   - name: mart_basket_affinity
     description: >
       Category pairs bought in the same basket, among the 40 categories in the
