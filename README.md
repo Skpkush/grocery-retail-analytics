@@ -77,19 +77,24 @@ costs or margins, so no savings or ROI are claimed.
    generate 34.2% of merchandise sales. RFM "Champions" are 513 households (21%) and
    45.7% of sales. 318 "At risk" frequent shoppers, about 26 days since their last visit,
    still hold 13.4% of annual sales: the first target for a win-back offer.
-2. **About half of coupon redemptions go to shoppers already buying the product.**
-   50.6% of 2,046 scored redemptions (95% CI 48.5–52.8%) came from households that bought
-   a covered product in the previous 56 days; 54.5% for Type A campaigns. Recommendation:
-   leave a product's recent buyers out of its coupon mailing, and test that with a holdout.
-3. **The data cannot show whether campaigns increase spending.** A difference-in-differences
-   test against the 910 never-targeted households fails its placebo check for all three
-   campaign types: targeted households were already spending less before launch, by up to
-   $5.26 per household per week. Recommendation: hold out a random 10% of every target
-   list so future campaigns can be measured.
-4. **Displays and mailers work far better together.** Against the same product in the same
-   store in unpromoted weeks, sales were 131% higher with a mailer only, 129% with a display
-   only and 225% with both (95% CI 218–232%). Promotions are not randomly assigned, so read
-   these as upper bounds.
+2. **Half of coupon redemptions follow a purchase of something the coupon covers; for the
+   redeemed product itself it is about a quarter.** 50.6% of 2,046 redemptions (95% CI
+   47.8–53.4%, households resampled) came from households that bought any covered product
+   in the previous 56 days, but only 24.9% (95% CI 21.9–28.3%) bought the product they
+   redeemed on, where it can be identified. Recommendation: define "recent buyer" by product
+   before excluding anyone from a coupon mailing, and test it with a holdout
+   ([sensitivity](reports/sensitivity.md)).
+3. **Campaign effects cannot be measured with this data.** All three campaign types fail
+   the placebo test against the 910 never-targeted households. Type C shows +$3.12 per
+   household per week at launch beside −$5.26 before launch: targeted households were
+   already moving differently, so the launch figure is not a campaign effect
+   ([event-study chart](docs/images/campaign_event_study.svg)). Recommendation: hold out
+   a random 10% of every target list so future campaigns can be measured.
+4. **Promoted weeks are associated with higher sales, most with a display and a mailer
+   together.** Against the same product in the same store in unpromoted weeks, sales were
+   224.8% higher with both (95% CI 213.3–238.0%), 129.2% with a display only and 131.1%
+   with a mailer only; on the 69,903 pairs that had all three, 192.7%, 99.8% and 99.7%.
+   These are observed associations: promotions are not randomly assigned.
 5. **Meal ingredients are bought together.** Onions and potatoes share a basket 4.6 times
    more often than chance; onions with other vegetables and with tomatoes follow at 4.5.
 
@@ -202,8 +207,8 @@ dbt_project.yml  packages.yml  profiles.yml (no secrets: DuckDB is a local file)
 - **Panel households, not total store sales:** the data covers 2,469 loyalty-card households.
 - **One year only,** so there are no year-on-year comparisons or reliable seasonality.
 - **No cost data,** so nothing here measures margin or profit.
-- **Nothing was randomised.** Promotion lift is an association; campaign impact cannot be
-  identified at all (finding 3).
+- **Nothing was randomised.** Promotion results are observed associations; campaign impact
+  cannot be identified at all (finding 3).
 - **Demographics cover a minority:** 801 of 2,469 households answered the survey.
 
 ## Data

@@ -56,6 +56,8 @@ GRAIN = {
                            "snapshot_date + from_segment + to_segment", "-"),
     "mart_coupon_redemption_lookbacks": ("One redemption under two habitual definitions at 28/56/84 days",
                                          "redemption_id", "mart_coupon_redemptions"),
+    "fct_campaign_event_weeks": ("One campaign x household x week from 16 before launch to 8 after",
+                                 "campaign_id + household_id + event_week", "dim_campaign, dim_household"),
     "mart_promotion_pairs": ("One promoted product x store: weeks and sales by promotion state and baseline",
                              "product_id + store_id", "dim_product"),
 }

@@ -11,6 +11,7 @@ import time
 from retail import (
     analytics,
     docs_gen,
+    event_study,
     export_powerbi,
     findings,
     ingest,
@@ -56,6 +57,7 @@ def run() -> dict:
     logger.info("5/6 statistical tests and sensitivity analysis")
     stats.run()
     sensitivity.write()
+    event_study.write()
     logger.info("6/6 insights report and Power BI export")
     analytics.write_report()
     findings.write()

@@ -28,6 +28,7 @@ A star schema in DuckDB, built by dbt in three layers: `models/staging` (one typ
 | `fct_household_rfm_monthly` | One household x month-end from its first trip: RFM scores and segment | snapshot_date + household_id | dim_household | 28,120 |
 | `mart_rfm_migration` | One month-end x from segment x to segment: households moving | snapshot_date + from_segment + to_segment | - | 320 |
 | `mart_coupon_redemption_lookbacks` | One redemption under two habitual definitions at 28/56/84 days | redemption_id | mart_coupon_redemptions | 2,102 |
+| `fct_campaign_event_weeks` | One campaign x household x week from 16 before launch to 8 after | campaign_id + household_id + event_week | dim_campaign, dim_household | 447,645 |
 | `mart_promotion_pairs` | One promoted product x store: weeks and sales by promotion state and baseline | product_id + store_id | dim_product | 366,900 |
 
 ## Relationships

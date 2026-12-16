@@ -211,8 +211,9 @@ models:
   - name: mart_coupon_redemptions
     description: >
       One row per coupon redemption, flagged habitual when the household bought
-      a covered product in the 56 days before. Source of the finding that about
-      half of coupon redemptions go to shoppers already buying the product.
+      any product the coupon covers in the 56 days before (the published
+      definition: 1,036 of 2,046 scored redemptions). The 28/84-day and
+      redeemed-product versions are in mart_coupon_redemption_lookbacks.
     columns:
       - name: redemption_id
         description: Primary key, stable across runs (ordered by date, household, coupon, campaign).
@@ -316,6 +317,39 @@ models:
         description: Unpromoted weeks (all of them).
       - name: baseline_post4_weeks
         description: Unpromoted weeks more than 4 weeks after the pair's latest promotion (or before its first).
+
+  - name: fct_campaign_event_weeks
+    description: >
+      Weekly merchandise spend for each campaign x household (targeted, or never
+      targeted by any campaign) from 16 weeks before launch to 8 full weeks
+      after it. Input to the campaign event-study chart (src/retail/event_study.py).
+      assert_event_weeks_tile_the_did_panel checks its pre and placebo weeks
+      rebuild fct_campaign_spend_panel exactly.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [campaign_id, household_id, event_week]
+    columns:
+      - name: event_week
+        description: Weeks from launch; week 0 starts on the launch day.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -16
+                max_value: 7
+      - name: period
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["placebo_pre", "pre", "post"]
+      - name: treated
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: weekly_spend
+        data_tests: [not_null]
 
   - name: mart_basket_affinity
     description: >
