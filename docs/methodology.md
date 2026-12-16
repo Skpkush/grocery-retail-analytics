@@ -44,8 +44,10 @@
   but one shared change over time. Giving each campaign its own change instead
   moves Type C to +$3.45 at launch and -$5.59 before launch
   (`reports/event_study.json`); the conclusion does not change.
-- **Recommendation:** randomly hold out 10% of each target list
-  (`docs/experiment_design.md`).
+- **Recommendation:** a persistent randomised holdout from every target list, with the
+  campaigns analysed together (`docs/experiment_design.md`). At 5% significance and 80%
+  power a 10% holdout detects $4.44 per household per week across the 16 campaigns, not
+  the $3.12 Type C showed; a 30% holdout detects $2.88.
 
 ## Coupons: redemptions following an earlier purchase (proxy)
 

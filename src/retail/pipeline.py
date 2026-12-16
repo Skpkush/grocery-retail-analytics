@@ -12,6 +12,7 @@ from retail import (
     analytics,
     docs_gen,
     event_study,
+    experiment,
     export_powerbi,
     findings,
     ingest,
@@ -58,6 +59,7 @@ def run() -> dict:
     stats.run()
     sensitivity.write()
     event_study.write()
+    experiment.write()
     logger.info("6/6 insights report and Power BI export")
     analytics.write_report()
     findings.write()

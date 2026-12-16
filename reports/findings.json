@@ -28,7 +28,7 @@
     "id": "campaign_effect",
     "title": "Campaign effects cannot be measured with this data: 3 of 3 campaign types fail the pre-launch check",
     "evidence": "Type C shows +$3.12 per household per week at launch (95% CI +$0.26 to +$5.97) beside -$5.26 before launch (95% CI -$7.98 to -$2.54), against the 910 never-targeted households (17 campaigns launched in 2017 with 16 weeks of history): targeted households' spend was already moving differently before any campaign ran, so the launch figure cannot be read as a campaign effect. Type A: -$0.18 at launch (95% CI -$1.12 to +$0.77), -$2.75 before launch (95% CI -$3.63 to -$1.87); Type B: -$0.62 at launch (95% CI -$2.69 to +$1.45), -$2.78 before launch (95% CI -$4.25 to -$1.30). Every type fails the placebo test, so all are unsuitable for causal claims. Redemption rates differ by type (Type A 16.6%, Type B 6.5%), but redemption is not the same as extra spend.",
-    "recommendation": "Hold out a random 10% of every campaign's target list, so future campaigns have a valid comparison group (power calculation in docs/experiment_design.md).",
+    "recommendation": "Hold out a random set of households from every campaign's target list, so future campaigns have a valid comparison group, and analyse the campaigns together. A 10% holdout across the 16 campaigns detects $4.44 per household per week at 5% significance and 80% power, not the $3.12 Type C showed; a 30% holdout detects $2.88 (docs/experiment_design.md).",
     "caveat": "This does not say campaigns fail. It says targeting picks households whose spending was already changing, so their effect cannot be separated from that trend. The week-by-week chart shows the gap moving before launch.",
     "confidence": "Cannot conclude: the data cannot isolate the effect",
     "chart": "docs/images/campaign_event_study.svg",
@@ -37,7 +37,9 @@
       "src/retail/event_study.py",
       "reports/stats_results.json",
       "reports/event_study.json",
-      "docs/methodology.md"
+      "docs/methodology.md",
+      "docs/experiment_design.md",
+      "reports/experiment_power.json"
     ]
   },
   {

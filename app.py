@@ -17,6 +17,7 @@ st.set_page_config(page_title="Retail Analytics", page_icon="🛒", layout="wide
 
 from retail import analytics, audit  # noqa: E402
 from retail.config import QUALITY_REPORT_PATH, WAREHOUSE_PATH  # noqa: E402
+from retail.findings import holdout_recommendation  # noqa: E402
 from retail.sql_guard import SQLValidationError, execute_readonly_query  # noqa: E402
 
 TEAL, AMBER, SLATE = "#0F766E", "#D97706", "#475569"
@@ -243,9 +244,11 @@ def campaigns() -> None:
             fig.add_vline(x=-0.5, line_dash="dot", line_color=SLATE)
             fig.add_hline(y=0, line_color=SLATE)
             chart(fig, height=360)
-        note("Every campaign type fails the placebo test: targeted households were already moving "
+        rec = holdout_recommendation(report_json("experiment_power.json"))
+    note("Every campaign type fails the placebo test: targeted households were already moving "
              "differently from never-targeted ones before launch, so no launch figure (including Type C's "
-             "+$3.12) is a causal estimate. Recommendation: hold out a random 10% of every target list.")
+             "+$3.12) is a causal estimate. Recommendation: "
+             + rec[0].lower() + rec[1:])
 
 
 def promotions() -> None:

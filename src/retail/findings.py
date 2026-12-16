@@ -21,11 +21,29 @@ from retail.config import REPORTS_DIR
 JSON_PATH = REPORTS_DIR / "findings.json"
 MD_PATH = REPORTS_DIR / "findings.md"
 SENSITIVITY_PATH = REPORTS_DIR / "sensitivity.json"
+EXPERIMENT_PATH = REPORTS_DIR / "experiment_power.json"
 EVENT_STUDY_CHART = "docs/images/campaign_event_study.svg"
 
 
 def _load(path) -> dict:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def holdout_recommendation(exp: dict) -> str:
+    """Campaign recommendation, sized by the power calculation (R1-09, src/retail/experiment.py)."""
+    base = ("Hold out a random set of households from every campaign's target list, so future "
+            "campaigns have a valid comparison group")
+    allp = exp.get("pooled", {}).get("All types")
+    if not allp:
+        return base + " (power calculation in docs/experiment_design.md)."
+    text = (f"{base}, and analyse the campaigns together. A 10% holdout across the "
+            f"{allp['campaigns']} campaigns detects ${allp['mde']:.2f} per household per week at 5% "
+            f"significance and 80% power, not the ${exp['minimum_effect']:.2f} Type C showed")
+    smallest = allp.get("smallest_holdout_that_detects")
+    if smallest:
+        text += (f"; a {smallest:.0%} holdout detects "
+                 f"${allp['mde_by_holdout'][f'{smallest:.0%}']:.2f}")
+    return text + " (docs/experiment_design.md)."
 
 
 def _money(v: float) -> str:
@@ -135,15 +153,15 @@ def build() -> list[dict]:
                 f"(Type A {reach.loc['Type A', 'household_redemption_rate_pct']:.1f}%, Type B "
                 f"{reach.loc['Type B', 'household_redemption_rate_pct']:.1f}%), but redemption is not the "
                 "same as extra spend."),
-            "recommendation": "Hold out a random 10% of every campaign's target list, so future campaigns "
-                              "have a valid comparison group (power calculation in docs/experiment_design.md).",
+            "recommendation": holdout_recommendation(_load(EXPERIMENT_PATH)),
             "caveat": "This does not say campaigns fail. It says targeting picks households whose spending "
                       "was already changing, so their effect cannot be separated from that trend. The "
                       "week-by-week chart shows the gap moving before launch.",
             "confidence": CONFIDENCE["not_identified"],
             "chart": EVENT_STUDY_CHART,
             "sources": ["src/retail/stats.py", "src/retail/event_study.py", "reports/stats_results.json",
-                        "reports/event_study.json", "docs/methodology.md"],
+                        "reports/event_study.json", "docs/methodology.md", "docs/experiment_design.md",
+                        "reports/experiment_power.json"],
         })
 
     # 4. Promotions (observed association)

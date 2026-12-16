@@ -115,13 +115,13 @@ def headline_findings() -> list[str]:
         failed = [t for t, r in stats["campaign_did"].items() if r["placebo"]["p_value"] < 0.05]
         worst = min(r["placebo"]["effect_per_household_week"] for r in stats["campaign_did"].values())
         f.append(
-            "Campaign ROI cannot be measured reliably with the current design. A difference-in-differences "
+            "Campaign effects cannot be measured reliably with the current design. A difference-in-differences "
             "test against never-targeted households fails its placebo check for "
             f"{len(failed)} of {len(stats['campaign_did'])} campaign types: targeted households' spend was "
             f"already falling relative to controls before launch (by up to ${abs(worst):.2f} per "
             "household per week). Targeting is aimed at "
-            "declining shoppers, so any measured 'lift' is confounded. Recommendation: hold out a random "
-            "10% of each target list."
+            "declining shoppers, so any launch difference is confounded. Recommendation: a randomised "
+            "holdout from every target list, sized in docs/experiment_design.md."
         )
 
     if stats.get("promotion_lift"):

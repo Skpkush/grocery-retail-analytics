@@ -88,8 +88,10 @@ costs or margins, so no savings or ROI are claimed.
    the placebo test against the 910 never-targeted households. Type C shows +$3.12 per
    household per week at launch beside −$5.26 before launch: targeted households were
    already moving differently, so the launch figure is not a campaign effect
-   ([event-study chart](docs/images/campaign_event_study.svg)). Recommendation: hold out
-   a random 10% of every target list so future campaigns can be measured.
+   ([event-study chart](docs/images/campaign_event_study.svg)). Recommendation: a randomised
+   holdout from every target list, analysed across campaigns. At 5% significance and 80%
+   power a 10% holdout detects $4.44 per household per week, not $3.12; detecting $3.12
+   needs a 30% holdout ([experiment brief](docs/experiment_design.md)).
 4. **Promoted weeks are associated with higher sales, most with a display and a mailer
    together.** Against the same product in the same store in unpromoted weeks, sales were
    224.8% higher with both (95% CI 213.3–238.0%), 129.2% with a display only and 131.1%
@@ -195,7 +197,7 @@ sample_data/        CI sample (CSV), rebuilt by scripts/make_ci_sample.py
 src/retail/         ingest, dbt runner, quality report, statistics, Power BI export, app logic
 tests/              pytest suite (warehouse, reconciliation, SQL guard, copilot)
 powerbi/            Power BI project (PBIP), theme and report builder
-docs/               data model, data quality, KPI definitions, methodology, screenshots
+docs/               data model, data quality, KPI definitions, methodology, experiment brief, screenshots
 reports/            generated findings, insights and reconciliation
 dbt_project.yml  packages.yml  profiles.yml (no secrets: DuckDB is a local file)
 ```
