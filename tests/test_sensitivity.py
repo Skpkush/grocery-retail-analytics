@@ -66,3 +66,57 @@ def test_report_reproduces_the_published_coupon_figure():
     shares = [result["by_window"][w]["any_product"]["pct"] for w in sensitivity.WINDOWS]
     assert shares == sorted(shares)
     assert result["published"]["pct"] == pytest.approx(100 * published[0] / published[1], abs=0.05)
+
+
+@requires_warehouse
+def test_report_reproduces_the_published_promotion_figures():
+    import json
+
+    from retail import sql_guard
+    from retail.config import REPORTS_DIR
+    from retail.transform import connect
+
+    sql_guard.reset_connection()
+    con = connect(read_only=True)
+    try:
+        pairs = sensitivity.load_promotion_pairs(con)
+    finally:
+        con.close()
+    if pairs.empty:
+        pytest.skip("promotions were skipped in this warehouse")
+    published = json.loads((REPORTS_DIR / "stats_results.json").read_text(encoding="utf-8"))["promotion_lift"]
+    for state, label in sensitivity.PROMO_STATES.items():
+        d = sensitivity.promotion_difference(pairs, state, 0)
+        assert (d["pairs"], d["difference_pct"]) == (published[label]["pairs"], published[label]["lift_pct"])
+
+
+def _pairs() -> pd.DataFrame:
+    # Two products; product 1 in two stores. 51 weeks per pair.
+    rows = [
+        # product, store, dm_w, dm_s, d_w, d_s, m_w, m_s, b0_w, b0_s, b1_w, b1_s, b2_w, b2_s, b4_w, b4_s
+        (1, 10, 1, 30.0, 1, 20.0, 1, 20.0, 48, 480.0, 46, 470.0, 45, 465.0, 44, 460.0),
+        (1, 11, 1, 40.0, 0, 0.0, 2, 60.0, 48, 960.0, 46, 900.0, 45, 880.0, 44, 870.0),
+        (2, 10, 2, 50.0, 1, 10.0, 1, 10.0, 47, 235.0, 45, 220.0, 44, 215.0, 43, 210.0),
+    ]
+    cols = ["product_id", "store_id"]
+    for st in ("display_mailer", "display_only", "mailer_only"):
+        cols += [f"{st}_weeks", f"{st}_sales"]
+    for k in sensitivity.POST_WEEKS:
+        cols += [f"baseline_post{k}_weeks", f"baseline_post{k}_sales"]
+    return pd.DataFrame(rows, columns=cols)
+
+
+def test_promotion_difference_matches_the_published_formula():
+    pairs = _pairs()
+    d = sensitivity.promotion_difference(pairs, "display_mailer", 0)
+    promoted = 30 / 1 + 40 / 1 + 50 / 2
+    baseline = 480 / 48 + 960 / 48 + 235 / 47
+    assert d["pairs"] == 3 and d["products"] == 2
+    assert d["difference_pct"] == round(100 * (promoted / baseline - 1), 1)
+
+
+def test_common_pairs_need_every_promotion_type():
+    r = sensitivity.promotion_sensitivity(_pairs())
+    assert r["common"]["pairs"] == 2  # store 11 never had a display-only week
+    assert r["overlap"]["display_only"]["published_pairs"] == 2
+    assert r["overlap"]["display_mailer"]["pairs_covered_pct"] == 66.7

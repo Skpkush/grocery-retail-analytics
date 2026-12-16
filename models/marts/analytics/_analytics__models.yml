@@ -285,6 +285,38 @@ models:
       - name: days_since_same_product
         description: Days from the latest earlier purchase of the redeemed product (within 84 days) to the redemption.
 
+  - name: mart_promotion_pairs
+    description: >
+      One row per promoted product x store pair (promoted and sold at least once
+      in retail weeks 2-52): weeks and sales in each promotion state and in
+      unpromoted baseline weeks, with baselines that leave out 0, 1, 2 or 4 weeks
+      after a promotion. Input to the promotion section of reports/sensitivity.md.
+      Comparisons on it are observed associations, not causal effects.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [product_id, store_id]
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "display_mailer_weeks + display_only_weeks + mailer_only_weeks + baseline_post0_weeks = 51"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "display_mailer_weeks + display_only_weeks + mailer_only_weeks > 0"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "baseline_post0_weeks >= baseline_post1_weeks and baseline_post1_weeks >= baseline_post2_weeks and baseline_post2_weeks >= baseline_post4_weeks"
+    columns:
+      - name: product_id
+        description: Foreign key to dim_product.
+        data_tests: [not_null]
+      - name: store_id
+        description: Store.
+        data_tests: [not_null]
+      - name: baseline_post0_weeks
+        description: Unpromoted weeks (all of them).
+      - name: baseline_post4_weeks
+        description: Unpromoted weeks more than 4 weeks after the pair's latest promotion (or before its first).
+
   - name: mart_basket_affinity
     description: >
       Category pairs bought in the same basket, among the 40 categories in the

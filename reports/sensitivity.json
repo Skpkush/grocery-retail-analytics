@@ -407,5 +407,244 @@
         }
       }
     }
+  },
+  "promotions": {
+    "pairs": 366900,
+    "products": 25487,
+    "stores": 112,
+    "pairs_with_all_three": 72105,
+    "common": {
+      "pairs": 69903,
+      "products": 6199,
+      "stores": 112
+    },
+    "overlap": {
+      "display_mailer": {
+        "published_pairs": 123761,
+        "common_pairs": 69903,
+        "pairs_covered_pct": 56.5,
+        "promoted_weeks_covered_pct": 61.8,
+        "promoted_sales_covered_pct": 57.0
+      },
+      "display_only": {
+        "published_pairs": 155988,
+        "common_pairs": 69903,
+        "pairs_covered_pct": 44.8,
+        "promoted_weeks_covered_pct": 42.2,
+        "promoted_sales_covered_pct": 40.8
+      },
+      "mailer_only": {
+        "published_pairs": 311996,
+        "common_pairs": 69903,
+        "pairs_covered_pct": 22.4,
+        "promoted_weeks_covered_pct": 21.7,
+        "promoted_sales_covered_pct": 16.6
+      }
+    },
+    "published_population": {
+      "display_mailer": {
+        "pairs": 123761,
+        "products": 8650,
+        "stores": 112,
+        "promoted_weeks": 382110,
+        "avg_promoted_weekly_sales": 0.4,
+        "avg_baseline_weekly_sales": 0.12,
+        "difference_pct": 224.8,
+        "ci95_products_resampled": [
+          213.3,
+          238.0
+        ]
+      },
+      "display_only": {
+        "pairs": 155988,
+        "products": 18696,
+        "stores": 112,
+        "promoted_weeks": 893987,
+        "avg_promoted_weekly_sales": 0.26,
+        "avg_baseline_weekly_sales": 0.11,
+        "difference_pct": 129.2,
+        "ci95_products_resampled": [
+          121.9,
+          136.0
+        ]
+      },
+      "mailer_only": {
+        "pairs": 311996,
+        "products": 16760,
+        "stores": 112,
+        "promoted_weeks": 1613845,
+        "avg_promoted_weekly_sales": 0.29,
+        "avg_baseline_weekly_sales": 0.12,
+        "difference_pct": 131.1,
+        "ci95_products_resampled": [
+          123.3,
+          139.0
+        ]
+      }
+    },
+    "common_pairs": {
+      "display_mailer": {
+        "0": {
+          "pairs": 69903,
+          "products": 6199,
+          "stores": 112,
+          "promoted_weeks": 236027,
+          "avg_promoted_weekly_sales": 0.36,
+          "avg_baseline_weekly_sales": 0.12,
+          "difference_pct": 192.7,
+          "ci95_products_resampled": [
+            181.4,
+            203.9
+          ]
+        },
+        "1": {
+          "pairs": 69903,
+          "products": 6199,
+          "stores": 112,
+          "promoted_weeks": 236027,
+          "avg_promoted_weekly_sales": 0.36,
+          "avg_baseline_weekly_sales": 0.12,
+          "difference_pct": 206.4,
+          "ci95_products_resampled": [
+            194.4,
+            219.2
+          ]
+        },
+        "2": {
+          "pairs": 69903,
+          "products": 6199,
+          "stores": 112,
+          "promoted_weeks": 236027,
+          "avg_promoted_weekly_sales": 0.36,
+          "avg_baseline_weekly_sales": 0.12,
+          "difference_pct": 210.5,
+          "ci95_products_resampled": [
+            197.7,
+            223.9
+          ]
+        },
+        "4": {
+          "pairs": 69903,
+          "products": 6199,
+          "stores": 112,
+          "promoted_weeks": 236027,
+          "avg_promoted_weekly_sales": 0.36,
+          "avg_baseline_weekly_sales": 0.11,
+          "difference_pct": 215.4,
+          "ci95_products_resampled": [
+            201.0,
+            231.5
+          ]
+        }
+      },
+      "display_only": {
+        "0": {
+          "pairs": 69903,
+          "products": 6199,
+          "stores": 112,
+          "promoted_weeks": 377509,
+          "avg_promoted_weekly_sales": 0.25,
+          "avg_baseline_weekly_sales": 0.12,
+          "difference_pct": 99.8,
+          "ci95_products_resampled": [
+            92.5,
+            107.6
+          ]
+        },
+        "1": {
+          "pairs": 69903,
+          "products": 6199,
+          "stores": 112,
+          "promoted_weeks": 377509,
+          "avg_promoted_weekly_sales": 0.25,
+          "avg_baseline_weekly_sales": 0.12,
+          "difference_pct": 109.2,
+          "ci95_products_resampled": [
+            101.4,
+            117.6
+          ]
+        },
+        "2": {
+          "pairs": 69903,
+          "products": 6199,
+          "stores": 112,
+          "promoted_weeks": 377509,
+          "avg_promoted_weekly_sales": 0.25,
+          "avg_baseline_weekly_sales": 0.12,
+          "difference_pct": 112.0,
+          "ci95_products_resampled": [
+            103.6,
+            120.9
+          ]
+        },
+        "4": {
+          "pairs": 69903,
+          "products": 6199,
+          "stores": 112,
+          "promoted_weeks": 377509,
+          "avg_promoted_weekly_sales": 0.25,
+          "avg_baseline_weekly_sales": 0.11,
+          "difference_pct": 115.3,
+          "ci95_products_resampled": [
+            105.4,
+            125.2
+          ]
+        }
+      },
+      "mailer_only": {
+        "0": {
+          "pairs": 69903,
+          "products": 6199,
+          "stores": 112,
+          "promoted_weeks": 349446,
+          "avg_promoted_weekly_sales": 0.25,
+          "avg_baseline_weekly_sales": 0.12,
+          "difference_pct": 99.7,
+          "ci95_products_resampled": [
+            92.8,
+            107.5
+          ]
+        },
+        "1": {
+          "pairs": 69903,
+          "products": 6199,
+          "stores": 112,
+          "promoted_weeks": 349446,
+          "avg_promoted_weekly_sales": 0.25,
+          "avg_baseline_weekly_sales": 0.12,
+          "difference_pct": 109.0,
+          "ci95_products_resampled": [
+            101.8,
+            117.6
+          ]
+        },
+        "2": {
+          "pairs": 69903,
+          "products": 6199,
+          "stores": 112,
+          "promoted_weeks": 349446,
+          "avg_promoted_weekly_sales": 0.25,
+          "avg_baseline_weekly_sales": 0.12,
+          "difference_pct": 111.8,
+          "ci95_products_resampled": [
+            104.1,
+            120.7
+          ]
+        },
+        "4": {
+          "pairs": 69903,
+          "products": 6199,
+          "stores": 112,
+          "promoted_weeks": 349446,
+          "avg_promoted_weekly_sales": 0.25,
+          "avg_baseline_weekly_sales": 0.11,
+          "difference_pct": 115.1,
+          "ci95_products_resampled": [
+            106.2,
+            124.7
+          ]
+        }
+      }
+    }
   }
 }

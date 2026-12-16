@@ -22,6 +22,10 @@ vars:
   # Look-back windows compared in the coupon sensitivity analysis (R1-06), all on
   # one cohort: redemptions with at least the longest window of history.
   coupon_lookback_windows: [28, 56, 84]
+  # Promotion sensitivity (R1-07): weeks after a promotion left out of the
+  # unpromoted baseline, to test whether a post-promotion dip inflates the
+  # comparison. 0 = every unpromoted week, as in analyses/11_promotion_lift.sql.
+  promotion_post_weeks: [0, 1, 2, 4]
   # Late-arriving transaction lines are re-processed this many days back on
   # every incremental run of fct_sales.
   incremental_lookback_days: 3

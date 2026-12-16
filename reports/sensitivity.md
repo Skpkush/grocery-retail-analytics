@@ -87,3 +87,68 @@ Population: coupon redemptions by loyalty-card households, redeemed 2017-03-26 t
   only through same-day coupon-discounted lines.
 - The published 56-day, any-product figure is kept in mart_coupon_redemptions and the
   control totals; this report shows how much it moves when the definition changes.
+
+## Promotions: sales in promoted weeks against the same pair's unpromoted weeks
+
+For each product x store pair, average weekly sales in weeks with a given promotion
+are compared with its average weekly sales in weeks with no promotion; the ratio is
+summed over pairs (`analyses/11_promotion_lift.sql`). A week with no sale counts as
+$0. **These are observed associations, not causal effects**: the retailer chooses
+what and when to promote, often items already in season or trending, and the panel
+households' purchases are only part of each store's sales.
+
+Population: product x store pairs promoted in at least one of retail weeks 2-52 of 2017 and sold at least once in them; sales are the 2,467 loyalty-card panel households' only: 366,900 pairs (25,487 products, 112 stores).
+Intervals are 95%, resampling products (1,000 resamples, fixed seed), because a
+product's pairs across stores are not independent.
+
+### Overlap: the published figures compare different pairs
+
+Each published figure uses the pairs that had that promotion type. The common pairs
+had all three types and baseline weeks under every variant below: 69,903 pairs (6,199 products, 112 stores).
+
+| Promotion | Pairs in the published figure | Of which common pairs | Pairs covered | Promoted weeks covered | Promoted-week sales covered |
+|---|---:|---:|---:|---:|---:|
+| Display + mailer | 123,761 | 69,903 | 56.5% | 61.8% | 57.0% |
+| Display only | 155,988 | 69,903 | 44.8% | 42.2% | 40.8% |
+| Mailer only | 311,996 | 69,903 | 22.4% | 21.7% | 16.6% |
+
+### Change from the published figures (every unpromoted week as baseline)
+
+| Promotion | Published: pairs | Published: difference | 95% CI | Common pairs: difference | 95% CI | Change |
+|---|---:|---:|---:|---:|---:|---:|
+| Display + mailer | 123,761 | +224.8% | 213.3-238.0% | +192.7% | 181.4-203.9% | -32.1 points |
+| Display only | 155,988 | +129.2% | 121.9-136.0% | +99.8% | 92.5-107.6% | -29.4 points |
+| Mailer only | 311,996 | +131.1% | 123.3-139.0% | +99.7% | 92.8-107.5% | -31.4 points |
+
+The published intervals in `reports/stats_results.json` resample pairs. Resampling
+products, as here, gives wider intervals and allows for a product's stores moving together.
+
+### Post-promotion sensitivity (common pairs)
+
+If shoppers stock up during a promotion, the weeks just after it dip, which lowers the
+baseline and inflates the comparison. Each column leaves out unpromoted weeks within k
+weeks after the pair's latest promotion.
+
+| Promotion | Every unpromoted week | Excluding 1 week after | Excluding 2 weeks after | Excluding 4 weeks after |
+|---|---:|---:|---:|---:|
+| Display + mailer | +192.7% (181.4-203.9%) | +206.4% (194.4-219.2%) | +210.5% (197.7-223.9%) | +215.4% (201.0-231.5%) |
+| Display only | +99.8% (92.5-107.6%) | +109.2% (101.4-117.6%) | +112.0% (103.6-120.9%) | +115.3% (105.4-125.2%) |
+| Mailer only | +99.7% (92.8-107.5%) | +109.0% (101.8-117.6%) | +111.8% (104.1-120.7%) | +115.1% (106.2-124.7%) |
+
+Leaving out the weeks after a promotion makes every difference larger, not smaller: those weeks sold more than other unpromoted weeks. There is no sign of a post-promotion dip inflating the published comparison; sales stay higher around promotions, which fits promotions being timed to periods of higher demand.
+
+### Claims
+
+Population: product x store pairs promoted in at least one of retail weeks 2-52 of 2017 and sold at least once in them; sales are the 2,467 loyalty-card panel households' only. Period: retail weeks 2-52 of 2017. All are observed associations.
+
+1. In weeks with both an in-store display and a mailer, panel-household sales of a product in a store were 224.8% higher (95% CI 213.3-238.0%; 123,761 pairs, 8,650 products) than in the same pair's unpromoted weeks. This is the published 224.8%, with products resampled.
+2. On the common pairs that had all three promotion types, the same comparison gives: display + mailer 192.7% higher (95% CI 181.4-203.9%; 69,903 pairs, 6,199 products); display only 99.8% higher (95% CI 92.5-107.6%; 69,903 pairs, 6,199 products); mailer only 99.7% higher (95% CI 92.8-107.5%; 69,903 pairs, 6,199 products).
+3. Leaving out the 4 weeks after each promotion from the baseline, display + mailer weeks were 215.4% higher (95% CI 201.0-231.5%; 69,903 pairs, 6,199 products) than baseline, against 192.7% with every unpromoted week.
+
+### What this does and does not show
+
+- It shows how much higher sales were when a product was promoted than when the same
+  product in the same store was not. It does not show what the promotion caused:
+  promotions are timed to demand, so part of the difference would have happened anyway.
+- A causal estimate needs a test with randomly chosen stores or weeks held out
+  (docs/experiment_design.md, R1-09).
