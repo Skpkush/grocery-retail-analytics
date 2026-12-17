@@ -25,6 +25,15 @@ The data is 84.51° / dunnhumby's *The Complete Journey*: 1,469,307 transaction 
 2,469 loyalty-card households over calendar year 2017, plus products, demographics,
 27 campaigns, coupons and 20.9 million promotion listings.
 
+## Start here
+
+| You are | Read first | Then |
+|---|---|---|
+| A data analyst or hiring manager | [`reports/executive_brief.md`](reports/executive_brief.md): one page, every number listed with the query or test behind it | [`reports/findings.md`](reports/findings.md), [`reports/sensitivity.md`](reports/sensitivity.md), [`docs/experiment_design.md`](docs/experiment_design.md), [`docs/methodology.md`](docs/methodology.md), the queries in [`analyses/`](analyses) |
+| A Power BI developer | [`powerbi/Retail_Analytics.pbip`](powerbi) and [`docs/powerbi_design_guide.md`](docs/powerbi_design_guide.md) | [`docs/kpi_definitions.md`](docs/kpi_definitions.md) (SQL and DAX side by side), [`reports/reconciliation.md`](reports/reconciliation.md). The report pages' promotion and recommendation text predates the Release 1 rework; [`reports/findings.md`](reports/findings.md) has the current wording. |
+| An analytics engineer | [`models/`](models) and [`dbt_project.yml`](dbt_project.yml) | [`macros/replace_window.sql`](macros/replace_window.sql) (incremental strategy), [`tests/dbt/`](tests/dbt), [`tests/test_incremental.py`](tests/test_incremental.py), [`tests/test_replay.py`](tests/test_replay.py), [`docs/data_quality.md`](docs/data_quality.md), [`evidence/index.md`](evidence/index.md) |
+| Preparing to discuss it | [`docs/interview_qa.md`](docs/interview_qa.md) | |
+
 ---
 
 ## Architecture
@@ -38,7 +47,7 @@ flowchart LR
     E --> F["Power BI report<br/>45 DAX measures"]
     E --> G["Streamlit app"]
     E --> H["src/retail/stats.py<br/>DiD regression, CIs"]
-    T["102 data tests<br/>6 unit tests"] -.->|"dbt build"| E
+    T["152 data tests<br/>7 unit tests"] -.->|"dbt build"| E
 ```
 
 dbt-duckdb reads the landed Parquet files directly, so there is no load step and no
@@ -104,7 +113,7 @@ costs or margins, so no savings or ROI are claimed.
 
 ## Data quality and testing
 
-`dbt build` runs **102 data tests and 6 unit tests** and passes with 0 errors and
+`dbt build` runs **152 data tests and 7 unit tests** and passes with 0 errors and
 0 warnings on both the full data and the CI sample.
 
 - **24 business data quality checks**, migrated from the original Python quality gate and
@@ -191,14 +200,14 @@ models/
   marts/core/       dim_* and fct_* star schema (fct_sales, fct_promotions incremental)
   marts/analytics/  RFM segments, coupon redemptions, basket affinity, DiD panel and summary
   exposures.yml     Power BI report and Streamlit app
-tests/dbt/          14 singular dbt tests
+tests/dbt/          20 singular dbt tests
 analyses/           13 business-question queries (dbt analyses, use ref())
 sample_data/        CI sample (CSV), rebuilt by scripts/make_ci_sample.py
 src/retail/         ingest, dbt runner, quality report, statistics, Power BI export, app logic
 tests/              pytest suite (warehouse, reconciliation, SQL guard, copilot)
 powerbi/            Power BI project (PBIP), theme and report builder
-docs/               data model, data quality, KPI definitions, methodology, experiment brief, screenshots
-reports/            generated findings, insights and reconciliation
+docs/               data model, data quality, KPI definitions, methodology, experiment brief, interview Q&A, screenshots
+reports/            generated executive brief, findings, sensitivity, insights and reconciliation
 dbt_project.yml  packages.yml  profiles.yml (no secrets: DuckDB is a local file)
 ```
 

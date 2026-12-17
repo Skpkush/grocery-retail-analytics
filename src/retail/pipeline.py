@@ -10,6 +10,7 @@ import time
 
 from retail import (
     analytics,
+    brief,
     docs_gen,
     event_study,
     experiment,
@@ -63,6 +64,7 @@ def run() -> dict:
     logger.info("6/6 insights report and Power BI export")
     analytics.write_report()
     findings.write()
+    brief.write()
     # The export writes files, so it needs a connection with external access; DuckDB
     # allows only one configuration per file per process, so release the governed one.
     docs_gen.write()
