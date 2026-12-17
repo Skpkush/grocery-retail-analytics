@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "2. About half of coupon redemptions go to households already buying the product",
+                    "value": "2. Half of coupon redemptions follow a purchase of something the coupon covers; for the redeemed product itself it is about a quarter",
                     "textStyle": {
                       "fontSize": "12pt",
                       "color": "#0F766E",
@@ -32,7 +32,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "50.6% of 2,046 scored redemptions (95% CI 48.5-52.8%) came from households that bought a product covered by the coupon in the previous 56 days; 54.5% for Type A campaigns.",
+                    "value": "50.6% of 2,046 redemptions (95% CI 47.8-53.4%, households resampled) followed a purchase of any covered product in the previous 56 days; for the redeemed product itself, 24.9% (95% CI 21.9-28.3%).",
                     "textStyle": {
                       "fontSize": "8.5pt",
                       "color": "#0F172A",
@@ -53,7 +53,7 @@
                     }
                   },
                   {
-                    "value": "Leave a product's recent buyers out of its coupon mailings, and test the change with a holdout before rolling it out.",
+                    "value": "Define 'recent buyer' by the product redeemed before excluding anyone from a coupon mailing, and test the exclusion with a holdout.",
                     "textStyle": {
                       "fontSize": "8.5pt",
                       "color": "#0F172A",
@@ -74,7 +74,7 @@
                     }
                   },
                   {
-                    "value": "A habitual buyer may still buy more because of the coupon, so this does not measure lost incremental volume. It is a proxy for subsidised repeat purchases.",
+                    "value": "A proxy: an earlier purchase does not show that the coupon changed nothing.",
                     "textStyle": {
                       "fontSize": "8.5pt",
                       "color": "#475569",
@@ -116,7 +116,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Finding 2: About half of coupon redemptions go to households already buying the product'"
+                  "Value": "'Finding 2: Half of coupon redemptions follow a purchase of something the coupon covers; for the redeemed product itself it is about a quarter'"
                 }
               }
             }

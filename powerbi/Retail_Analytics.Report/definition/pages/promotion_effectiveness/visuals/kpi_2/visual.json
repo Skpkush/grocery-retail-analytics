@@ -93,7 +93,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'KPI card: Coupon redemptions by existing buyers'"
+                  "Value": "'KPI card: Redeemed after buying a covered product'"
                 }
               }
             }
@@ -113,7 +113,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Coupon redemptions by existing buyers'"
+                  "Value": "'Redeemed after buying a covered product'"
                 }
               }
             },

@@ -287,25 +287,25 @@ the default tooltip; don't build custom tooltip pages unless you need a chart in
 | 1 | Header | Text box | **Promotion Effectiveness** + subtitle | — | 20, 5, 1240, 70 |
 | 2 | KPI | Card | Sales sold on loyalty discount | `Promo Sales Share %` | 20, 80, 298, 95 |
 | 3 | KPI | Card | Retailer discount rate | `Discount Rate %` | 333, 80, 298, 95 |
-| 4 | KPI | Card | Coupon redemptions by existing buyers | `Habitual Redemption %` | 646, 80, 298, 95 |
+| 4 | KPI | Card | Redeemed after buying a covered product | `Habitual Redemption %` | 646, 80, 298, 95 |
 | 5 | KPI | Card | Coupon redemptions scored | `Scored Redemptions` | 959, 80, 298, 95 |
 | 6 | Deal segments | Clustered bar | Share of sales by deal dependence | Y: `Household[deal_segment]` · X: `Segment Sales Share %` · Tooltips: `Households`, `Sales per Household` | 20, 190, 410, 250 |
-| 7 | Coupons | Clustered column | Coupon redemptions by existing buyers, by campaign type | X: `Coupon Redemptions[campaign_type]` · Y: `Habitual Redemption %` · Tooltips: `Scored Redemptions`, `Habitual Redemptions` | 445, 190, 400, 250 |
-| 8 | Lift | Clustered column | Sales lift vs same product and store, unpromoted weeks | X: `Promotion Lift[promotion]` · Y: `Promotion Lift %` · Tooltips: `Lift CI Low %`, `Lift CI High %` | 860, 190, 400, 250 |
+| 7 | Coupons | Clustered column | Redeemed after buying a covered product in the prior 56 days, by campaign type (proxy) | X: `Coupon Redemptions[campaign_type]` · Y: `Habitual Redemption %` · Tooltips: `Scored Redemptions`, `Habitual Redemptions` | 445, 190, 400, 250 |
+| 8 | Promotions | Clustered column | Sales in promoted vs unpromoted weeks, same product and store (shown as Sales difference %, 95% CI low %, 95% CI high %) | X: `Promotion Lift[promotion]` · Y: `Promotion Lift %` · Tooltips: `Lift CI Low %`, `Lift CI High %` | 860, 190, 400, 250 |
 | 9 | Campaign test | Table | Campaign impact test (difference-in-differences)… | `Campaign Tests[campaign_type]`, `test`, `effect_per_household_week`, `ci_low`, `ci_high`, `p_value`, `significant` | 20, 455, 1240, 245 |
 
-**Subtitle:** *"Discounts, coupons and in-store promotions. Promotion lift is an association (upper bound); campaign tests show whether an effect can be identified."*
+**Subtitle:** *"Discounts, coupons and in-store promotions. Promotion results are observed associations, not causal effects; campaign tests show whether an effect can be identified."*
 
 **Design details**
-- **Lift chart:** add **error bars** (Format → Analytics → Error bars) with upper = `Lift CI High %` and lower = `Lift CI Low %` to show the 95% CI. Keep the bars teal.
+- **Promotion chart:** add **error bars** (Format → Analytics → Error bars) with upper = `Lift CI High %` and lower = `Lift CI Low %` to show the 95% CI. Keep the bars teal.
 - **Campaign table, so the failed placebo is visible at a glance:**
   - `significant`: conditional background **amber `#FEF3C7`** when TRUE on "Placebo (pre-launch)" rows.
   - `p_value`: 4 decimals.
   - `effect_per_household_week`: font colour red when negative, green when positive.
 - **Caption** (text box, 9 pt slate, under the table): *"A significant placebo means targeted households were already trending differently before launch, so the launch effect is not a causal estimate."*
-- Expected values: 46.8% of sales on loyalty discount · 50.6% habitual redemptions (Type A 54.5%) · lift: both +225%, mailer +131%, display +129%.
+- Expected values: 46.8% of sales on loyalty discount · 50.6% of scored redemptions after a purchase of any covered product (Type A 54.5%) · promoted vs unpromoted weeks: both +225% (95% CI 213-238%, products resampled), mailer +131%, display +129%.
 
-**Talking point:** "Half of coupon redemptions go to people who were already buying, and the campaign test shows why ROI can't be measured yet."
+**Talking point:** "Half of coupon redemptions follow a purchase of something the coupon covers, but only about a quarter follow a purchase of the redeemed product itself; and the campaign test shows why campaign effects can't be measured yet."
 
 ---
 
@@ -318,9 +318,9 @@ the default tooltip; don't build custom tooltip pages unless you need a chart in
 |---|---|---|---|---|
 | 1 | Header | Text box | **Business Recommendations** + subtitle | 20, 5, 1240, 60 |
 | 2 | Finding 1 | Text box | A small group of households drives most of the sales | 20, 70, 610, 205 |
-| 3 | Finding 2 | Text box | About half of coupon redemptions go to households already buying the product | 650, 70, 610, 205 |
-| 4 | Finding 3 | Text box | The data cannot show whether campaigns increase spending | 20, 285, 610, 205 |
-| 5 | Finding 4 | Text box | A display and a mailer together are linked to much higher sales than either alone | 650, 285, 610, 205 |
+| 3 | Finding 2 | Text box | Half of coupon redemptions follow a purchase of something the coupon covers; for the redeemed product itself it is about a quarter | 650, 70, 610, 205 |
+| 4 | Finding 3 | Text box | Campaign effects cannot be measured with this data: 3 of 3 campaign types fail the pre-launch check | 20, 285, 610, 205 |
+| 5 | Finding 4 | Text box | Promoted weeks are associated with higher sales, most with a display and a mailer together | 650, 285, 610, 205 |
 | 6 | Finding 5 | Text box | Fresh-produce and meal-ingredient categories are bought together | 20, 500, 610, 205 |
 | 7 | Limitations | Text box | Limitations (panel data, one year, no costs, not randomised, demographics coverage) | 650, 500, 610, 205 |
 
@@ -423,8 +423,8 @@ Follow the tables in sections 6 to 11, top to bottom:
 3. **Colour scale:** **Conditional formatting → Background color → Gradient**, minimum white, maximum `#99F6E4`.
 4. **Placebo highlight (Page 4):** `significant` column → Background color → Rules → if value = **True** then `#FEF3C7`.
 
-### Step 7: Error bars on the lift chart (Page 4)
-Select the lift chart → **Analytics pane (magnifying glass) → Error bars → Enable** → Upper bound `Lift CI High %`, Lower bound `Lift CI Low %` → bar colour `#0F172A`, width 2.
+### Step 7: Error bars on the promotion chart (Page 4)
+Select the promotion chart → **Analytics pane (magnifying glass) → Error bars → Enable** → Upper bound `Lift CI High %`, Lower bound `Lift CI Low %` → bar colour `#0F172A`, width 2.
 
 ### Step 8: Drill-through (Department Detail)
 1. Open the `Department Detail` page → **Visualizations → Build → Drill through** → drag `Product[department]` into the drill-through well. (It's already set up; just check it.)

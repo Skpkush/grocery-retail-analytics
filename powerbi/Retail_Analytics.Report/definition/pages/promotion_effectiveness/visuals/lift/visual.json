@@ -47,7 +47,8 @@
                 }
               },
               "queryRef": "Promotion Lift.Lift CI Low %",
-              "nativeQueryRef": "Lift CI Low %"
+              "nativeQueryRef": "Lift CI Low %",
+              "displayName": "95% CI low %"
             },
             {
               "field": {
@@ -61,7 +62,8 @@
                 }
               },
               "queryRef": "Promotion Lift.Lift CI High %",
-              "nativeQueryRef": "Lift CI High %"
+              "nativeQueryRef": "Lift CI High %",
+              "displayName": "95% CI high %"
             }
           ]
         },
@@ -79,7 +81,8 @@
                 }
               },
               "queryRef": "Promotion Lift.Promotion Lift %",
-              "nativeQueryRef": "Promotion Lift %"
+              "nativeQueryRef": "Promotion Lift %",
+              "displayName": "Sales difference %"
             }
           ]
         }
@@ -199,7 +202,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sales lift vs same product and store, unpromoted weeks'"
+                  "Value": "'Sales in promoted vs unpromoted weeks, same product and store'"
                 }
               }
             }
@@ -219,7 +222,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sales lift vs same product and store, unpromoted weeks'"
+                  "Value": "'Sales in promoted vs unpromoted weeks, same product and store'"
                 }
               }
             },
@@ -278,7 +281,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'95% CI: display + mailer 218-232%; display only 125-134%; mailer only 128-134%. Upper bound: promotions are not randomly assigned.'"
+                  "Value": "'95% CI, products resampled: display + mailer 213-238%; display only 122-136%; mailer only 123-139%. Observed association, not a causal effect: promotions are not randomly assigned.'"
                 }
               }
             },

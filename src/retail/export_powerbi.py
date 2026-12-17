@@ -45,9 +45,19 @@ def _stats_tables() -> dict[str, pd.DataFrame]:
     if not path.exists():
         return {}
     stats = json.loads(path.read_text(encoding="utf-8"))
+    # Intervals resample products, as in reports/findings.md (R1-07): a product's pairs across
+    # stores are not independent. The point estimates are the same in both files.
+    sens_path = REPORTS_DIR / "sensitivity.json"
+    sens = json.loads(sens_path.read_text(encoding="utf-8")) if sens_path.exists() else {}
+    by_product = sens.get("promotions", {}).get("published_population", {})
+    keys = {"Display + mailer": "display_mailer", "Display only": "display_only", "Mailer only": "mailer_only"}
+
+    def interval(name: str, v: dict) -> list[float]:
+        return by_product.get(keys.get(name, ""), {}).get("ci95_products_resampled", v["ci95_pct"])
+
     lift = pd.DataFrame([
-        {"promotion": k, "lift_pct": v["lift_pct"], "ci_low_pct": v["ci95_pct"][0],
-         "ci_high_pct": v["ci95_pct"][1], "product_store_pairs": v["pairs"]}
+        {"promotion": k, "lift_pct": v["lift_pct"], "ci_low_pct": interval(k, v)[0],
+         "ci_high_pct": interval(k, v)[1], "product_store_pairs": v["pairs"]}
         for k, v in stats.get("promotion_lift", {}).items()
     ], columns=["promotion", "lift_pct", "ci_low_pct", "ci_high_pct", "product_store_pairs"])
     tests = pd.DataFrame([

@@ -46,6 +46,19 @@ def holdout_recommendation(exp: dict) -> str:
     return text + " (docs/experiment_design.md)."
 
 
+def holdout_card(exp: dict) -> str:
+    """Short campaign recommendation for the Power BI card (same numbers as holdout_recommendation)."""
+    allp = exp.get("pooled", {}).get("All types")
+    if not allp:
+        return "Hold out a random set of households from every target list (docs/experiment_design.md)."
+    text = ("Hold out a random set of households from every target list and analyse campaigns together: "
+            f"a 10% holdout detects ${allp['mde']:.2f} per household per week")
+    smallest = allp.get("smallest_holdout_that_detects")
+    if smallest:
+        text += f", a {smallest:.0%} holdout ${allp['mde_by_holdout'][f'{smallest:.0%}']:.2f}"
+    return text + " (docs/experiment_design.md)."
+
+
 def _money(v: float) -> str:
     return f"{'+' if v >= 0 else '-'}${abs(v):.2f}"
 
@@ -123,6 +136,16 @@ def build() -> list[dict]:
                       "redemptions are not a random subset. The 28- and 84-day windows are in "
                       "reports/sensitivity.md.",
             "confidence": CONFIDENCE["proxy"],
+            # Shorter text for the fixed-size Power BI card; same numbers.
+            "card": {
+                "evidence": f"{pub['pct']:.1f}% of {pub['redemptions']:,} redemptions "
+                            f"({_ci(pub['ci95_clustered'])}, households resampled) followed a purchase of any "
+                            "covered product in the previous 56 days; for the redeemed product itself, "
+                            f"{same['pct']:.1f}% ({_ci(same['ci95_clustered'])}).",
+                "recommendation": "Define 'recent buyer' by the product redeemed before excluding anyone from "
+                                  "a coupon mailing, and test the exclusion with a holdout.",
+                "caveat": "A proxy: an earlier purchase does not show that the coupon changed nothing.",
+            },
             "sources": ["models/marts/analytics/mart_coupon_redemption_lookbacks.sql", "reports/sensitivity.md",
                         "reports/sensitivity.json"],
         })
@@ -158,6 +181,17 @@ def build() -> list[dict]:
                       "was already changing, so their effect cannot be separated from that trend. The "
                       "week-by-week chart shows the gap moving before launch.",
             "confidence": CONFIDENCE["not_identified"],
+            "card": {
+                "evidence": f"All {len(d)} campaign types fail the pre-launch (placebo) check against the "
+                            f"{best['control_households']} never-targeted households. {pos}: "
+                            f"{_money(best['effect_per_household_week'])} per household per week at launch "
+                            f"({_ci(best['ci95'], '$')}) beside {_money(plc['effect_per_household_week'])} "
+                            f"before launch ({_ci(plc['ci95'], '$')})." if len(failed) == len(d) else
+                            f"{len(failed)} of {len(d)} campaign types fail the pre-launch (placebo) check.",
+                "recommendation": holdout_card(_load(EXPERIMENT_PATH)),
+                "caveat": "This does not say campaigns fail: targeting picks households whose spending was "
+                          "already changing.",
+            },
             "chart": EVENT_STUDY_CHART,
             "sources": ["src/retail/stats.py", "src/retail/event_study.py", "reports/stats_results.json",
                         "reports/event_study.json", "docs/methodology.md", "docs/experiment_design.md",
@@ -188,6 +222,20 @@ def build() -> list[dict]:
                       "promote, and sales stay higher in the weeks around promotions too (no post-promotion "
                       "dip), which fits promotions timed to demand. Sales are the panel households' only.",
             "confidence": CONFIDENCE["association"],
+            "card": {
+                "evidence": "Against the same product and store in unpromoted weeks, sales were "
+                            f"{both['difference_pct']:.1f}% higher with a display and a mailer "
+                            f"({_ci(both['ci95_products_resampled'])}), "
+                            f"{pub['display_only']['difference_pct']:.1f}% with a display only and "
+                            f"{pub['mailer_only']['difference_pct']:.1f}% with a mailer only; "
+                            f"{both_c['difference_pct']:.1f}%, {common['display_only']['difference_pct']:.1f}% "
+                            f"and {common['mailer_only']['difference_pct']:.1f}% on the "
+                            f"{pr['common']['pairs']:,} pairs that had all three.",
+                "recommendation": "Before giving mailer items an in-store display as a rule, test display + "
+                                  "mailer against mailer only in randomly chosen stores.",
+                "caveat": "An observed association, not a causal effect: the retailer chooses what and when "
+                          "to promote.",
+            },
             "sources": ["analyses/11_promotion_lift.sql", "models/marts/analytics/mart_promotion_pairs.sql",
                         "reports/sensitivity.md", "reports/sensitivity.json"],
         })

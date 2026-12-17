@@ -18,6 +18,11 @@
     "recommendation": "Before excluding recent buyers from coupon mailings, define 'recent buyer' by the product redeemed, not by everything the coupon covers, and test the exclusion with a holdout.",
     "caveat": "A habitual redemption shows an earlier purchase, not that the coupon changed nothing: it may still have raised quantity or brought the purchase forward. The redeemed product is identified only through same-day coupon-discounted lines, and those redemptions are not a random subset. The 28- and 84-day windows are in reports/sensitivity.md.",
     "confidence": "Moderate: a proxy measure, not a direct test",
+    "card": {
+      "evidence": "50.6% of 2,046 redemptions (95% CI 47.8-53.4%, households resampled) followed a purchase of any covered product in the previous 56 days; for the redeemed product itself, 24.9% (95% CI 21.9-28.3%).",
+      "recommendation": "Define 'recent buyer' by the product redeemed before excluding anyone from a coupon mailing, and test the exclusion with a holdout.",
+      "caveat": "A proxy: an earlier purchase does not show that the coupon changed nothing."
+    },
     "sources": [
       "models/marts/analytics/mart_coupon_redemption_lookbacks.sql",
       "reports/sensitivity.md",
@@ -31,6 +36,11 @@
     "recommendation": "Hold out a random set of households from every campaign's target list, so future campaigns have a valid comparison group, and analyse the campaigns together. A 10% holdout across the 16 campaigns detects $4.44 per household per week at 5% significance and 80% power, not the $3.12 Type C showed; a 30% holdout detects $2.88 (docs/experiment_design.md).",
     "caveat": "This does not say campaigns fail. It says targeting picks households whose spending was already changing, so their effect cannot be separated from that trend. The week-by-week chart shows the gap moving before launch.",
     "confidence": "Cannot conclude: the data cannot isolate the effect",
+    "card": {
+      "evidence": "All 3 campaign types fail the pre-launch (placebo) check against the 910 never-targeted households. Type C: +$3.12 per household per week at launch (95% CI +$0.26 to +$5.97) beside -$5.26 before launch (95% CI -$7.98 to -$2.54).",
+      "recommendation": "Hold out a random set of households from every target list and analyse campaigns together: a 10% holdout detects $4.44 per household per week, a 30% holdout $2.88 (docs/experiment_design.md).",
+      "caveat": "This does not say campaigns fail: targeting picks households whose spending was already changing."
+    },
     "chart": "docs/images/campaign_event_study.svg",
     "sources": [
       "src/retail/stats.py",
@@ -49,6 +59,11 @@
     "recommendation": "Before giving mailer items an in-store display as a rule, test display + mailer against mailer only in randomly chosen stores.",
     "caveat": "An observed association, not a causal effect: the retailer chooses what and when to promote, and sales stay higher in the weeks around promotions too (no post-promotion dip), which fits promotions timed to demand. Sales are the panel households' only.",
     "confidence": "Moderate: an association, not proven cause and effect",
+    "card": {
+      "evidence": "Against the same product and store in unpromoted weeks, sales were 224.8% higher with a display and a mailer (95% CI 213.3-238.0%), 129.2% with a display only and 131.1% with a mailer only; 192.7%, 99.8% and 99.7% on the 69,903 pairs that had all three.",
+      "recommendation": "Before giving mailer items an in-store display as a rule, test display + mailer against mailer only in randomly chosen stores.",
+      "caveat": "An observed association, not a causal effect: the retailer chooses what and when to promote."
+    },
     "sources": [
       "analyses/11_promotion_lift.sql",
       "models/marts/analytics/mart_promotion_pairs.sql",

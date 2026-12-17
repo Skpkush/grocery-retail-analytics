@@ -3,19 +3,23 @@
 Report-as-code: every page, visual, binding, tooltip, filter and format is
 declared here, following docs/powerbi_design_guide.md, so the report is
 reviewable in a diff and rebuilds identically. The Business Recommendations
-page and the lift CI subtitle are generated from reports/*.json, the same
-sources as the README and the app, so no number is typed by hand.
+page and the promotion interval subtitle are generated from reports/*.json, the
+same sources as the README and the app, so no number is typed by hand.
 
-    python powerbi/tools/build_report.py
+    python powerbi/tools/build_report.py              # regenerate every page
+    python powerbi/tools/build_report.py --sync-text  # update wording only
 
-Warning: this regenerates every page. Do not run it after designing by hand
-in Power BI Desktop, or the manual design will be overwritten.
+Warning: a full build regenerates every page. Do not run it after designing by
+hand in Power BI Desktop, or the manual design will be overwritten. --sync-text
+changes only the text this file owns (titles, subtitles, labels, the
+recommendation cards) in the saved report and leaves layout and formatting alone.
 """
 
 from __future__ import annotations
 
 import json
 import shutil
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,6 +27,7 @@ REPORT_DIR = ROOT / "powerbi" / "Retail_Analytics.Report"
 DEFINITION = REPORT_DIR / "definition"
 FINDINGS_PATH = ROOT / "reports" / "findings.json"
 STATS_PATH = ROOT / "reports" / "stats_results.json"
+SENSITIVITY_PATH = ROOT / "reports" / "sensitivity.json"
 CUSTOM_THEME = ROOT / "powerbi" / "theme" / "grocery_retail_theme.json"
 BASE_THEME = "CY26SU04"
 BASE_THEME_SOURCE = Path(r"C:\Program Files\Microsoft Power BI Desktop\bin\WebView2Resources"
@@ -66,7 +71,20 @@ DISPLAY_NAMES = {
     "ci_high": "95% CI high", "p_value": "p-value", "significant": "Significant",
     "income_band": "Income band", "household_comp": "Household composition", "retail_week": "Retail week",
     "promotion": "Promotion",
+    # Measure names stay as they are in the model (DAX and reconciliation use them); the
+    # visuals show what they measure (R1-08 wording: observed association, not lift).
+    "Promotion Lift %": "Sales difference %", "Lift CI Low %": "95% CI low %",
+    "Lift CI High %": "95% CI high %", "Habitual Redemption %": "Redeemed after a covered purchase %",
 }
+
+# Wording owned by this file, shared by the full build and --sync-text.
+PROMO_SUBTITLE = ("Discounts, coupons and in-store promotions. Promotion results are observed associations, "
+                  "not causal effects; campaign tests show whether an effect can be identified.")
+PROMO_CHART_TITLE = "Sales in promoted vs unpromoted weeks, same product and store"
+HABITUAL_LABEL = "Redeemed after buying a covered product"
+HABITUAL_CHART_TITLE = "Redeemed after buying a covered product in the prior 56 days, by campaign type (proxy)"
+LIMITATION_RANDOMISED = ("- Promotions and campaigns are not randomised: promotion results are observed "
+                         "associations, and campaign effects are not identified.")
 
 
 def projection(field: dict) -> dict:
@@ -361,12 +379,21 @@ def add_header(page: Page, title: str, subtitle: str, nav: bool = True, height: 
 
 # --- report -------------------------------------------------------------------------
 
+def card_text(finding: dict) -> dict:
+    """A finding's card text: the short 'card' version when findings.json has one."""
+    card = finding.get("card", {})
+    return {k: card.get(k, finding[k]) for k in ("evidence", "recommendation", "caveat")}
+
+
 def lift_subtitle() -> str:
-    if not STATS_PATH.exists():
-        return "Upper bound: promotions are not randomly assigned."
-    lift = json.loads(STATS_PATH.read_text(encoding="utf-8")).get("promotion_lift", {})
-    parts = [f"{k.lower()} {v['ci95_pct'][0]:.0f}-{v['ci95_pct'][1]:.0f}%" for k, v in lift.items()]
-    return "95% CI: " + "; ".join(parts) + ". Upper bound: promotions are not randomly assigned."
+    note = "Observed association, not a causal effect: promotions are not randomly assigned."
+    if not SENSITIVITY_PATH.exists():
+        return note
+    pop = json.loads(SENSITIVITY_PATH.read_text(encoding="utf-8"))["promotions"]["published_population"]
+    labels = {"display_mailer": "display + mailer", "display_only": "display only", "mailer_only": "mailer only"}
+    parts = [f"{label} {pop[k]['ci95_products_resampled'][0]:.0f}-{pop[k]['ci95_products_resampled'][1]:.0f}%"
+             for k, label in labels.items()]
+    return "95% CI, products resampled: " + "; ".join(parts) + ". " + note
 
 
 def build_pages() -> list[Page]:
@@ -466,12 +493,10 @@ def build_pages() -> list[Page]:
 
     # 4. Promotion Effectiveness ------------------------------------------------
     p = Page("promotion_effectiveness", "4. Promotion Effectiveness")
-    add_header(p, "Promotion Effectiveness",
-               "Discounts, coupons and in-store promotions. Lift is an association (upper bound); "
-               "campaign tests show whether an effect can be identified.")
+    add_header(p, "Promotion Effectiveness", PROMO_SUBTITLE)
     kpi_row(p, "kpi", [("Promo Sales Share %", "Sales sold on loyalty discount"),
                        ("Discount Rate %", "Retailer discount rate"),
-                       ("Habitual Redemption %", "Coupon redemptions by existing buyers"),
+                       ("Habitual Redemption %", HABITUAL_LABEL),
                        ("Scored Redemptions", "Coupon redemptions scored")], 80)
     p.add("deal", 20, 190, 410, 235, chart(
         "clusteredBarChart", column("Household", "deal_segment"), [measure("Segment Sales Share %")],
@@ -480,13 +505,13 @@ def build_pages() -> list[Page]:
         sort_by=column("Household", "deal_segment"), descending=False))
     p.add("habitual", 445, 190, 400, 235, chart(
         "clusteredColumnChart", column("Coupon Redemptions", "campaign_type"),
-        [measure("Habitual Redemption %")], "Coupon redemptions by existing buyers, by campaign type",
+        [measure("Habitual Redemption %")], HABITUAL_CHART_TITLE,
         tooltips=[measure("Scored Redemptions"), measure("Habitual Redemptions")],
         sort_by=column("Coupon Redemptions", "campaign_type"), descending=False))
     p.add("lift", 860, 190, 400, 235, chart(
         "clusteredColumnChart", column("Promotion Lift", "promotion"),
         [measure("Promotion Lift %", "Promotion Lift")],
-        "Sales lift vs same product and store, unpromoted weeks", subtitle=lift_subtitle(),
+        PROMO_CHART_TITLE, subtitle=lift_subtitle(),
         tooltips=[measure("Lift CI Low %", "Promotion Lift"), measure("Lift CI High %", "Promotion Lift")],
         sort_by=measure("Promotion Lift %", "Promotion Lift")))
     p.add("tests", 20, 440, 1240, 237, table(
@@ -516,11 +541,12 @@ def build_pages() -> list[Page]:
         accent = TEAL if conf.startswith("High") else (AMBER if conf.startswith("Moderate") else MUTED)
         p.add(f"accent_{i}", x, y, 5, h, textbox([[run(" ", "6pt")]], alt=f"{conf} confidence marker",
                                                      background=accent))
+        text = card_text(f)
         p.add(f"finding_{i}", x + 8, y, 602, h, textbox([
             [run(f"{i + 1}. {f['title']}", "12pt", bold=True, colour=TEAL)],
-            [run(f["evidence"], "8.5pt")],
-            [run("Action: ", "8.5pt", bold=True), run(f["recommendation"], "8.5pt")],
-            [run("Caveat: ", "8.5pt", bold=True), run(f["caveat"], "8.5pt", colour=SLATE)],
+            [run(text["evidence"], "8.5pt")],
+            [run("Action: ", "8.5pt", bold=True), run(text["recommendation"], "8.5pt")],
+            [run("Caveat: ", "8.5pt", bold=True), run(text["caveat"], "8.5pt", colour=SLATE)],
             [run("Confidence: ", "8.5pt", bold=True), run(conf, "8.5pt", colour=SLATE)],
         ], alt=f"Finding {i + 1}: {f['title']}", card=True))
     p.add("accent_limits", 650, 516, 5, 186, textbox([[run(" ", "6pt")]], alt="Limitations marker",
@@ -529,7 +555,7 @@ def build_pages() -> list[Page]:
         [run("Limitations", "12pt", bold=True, colour=TEAL)],
         [run("- A loyalty panel of 2,469 households, not total store sales.", "9pt")],
         [run("- One year (2017). No cost or margin data, so no profitability analysis.", "9pt")],
-        [run("- Promotions and campaigns are not randomised, so lift is an association.", "9pt")],
+        [run(LIMITATION_RANDOMISED, "9pt")],
         [run("- Demographics cover 32% of households.", "9pt")],
         [run("Confidence bar: teal = high, amber = moderate, grey = cannot conclude.", "9pt", colour=SLATE)],
         [run("Methods and data quality: docs/methodology.md, docs/data_quality.md.", "9pt", colour=SLATE)],
@@ -559,6 +585,132 @@ def build_pages() -> list[Page]:
         "Categories in this department", sort_by=measure("Net Sales"), gradients=[measure("Net Sales")]))
     pages.append(p)
     return pages
+
+
+# --- wording sync for a report saved by Power BI Desktop ----------------------------
+
+def _dump_saved(data: dict) -> str:
+    """Power BI Desktop's own layout: 2-space indent, CRLF, no final newline."""
+    return json.dumps(data, indent=2, ensure_ascii=False).replace("\n", "\r\n")
+
+
+def _strings(node, path=()):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            yield from _strings(v, (*path, k))
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from _strings(v, (*path, i))
+    elif isinstance(node, str):
+        yield path, node
+
+
+def _save_edit(path: Path, before: dict, after: dict) -> bool:
+    """Write `after`, changing as little of the saved file as possible.
+
+    A file Desktop saves in the same layout json.dumps produces is rewritten whole.
+    Otherwise (for example coordinates with more digits than Python prints after a
+    visual was moved by hand), only the changed strings are replaced in the text,
+    and the result must parse to exactly `after`.
+    """
+    raw = path.read_bytes().decode("utf-8")
+    if after == before:
+        return False
+    if _dump_saved(before) == raw:
+        text = _dump_saved(after)
+    else:
+        old, new = dict(_strings(before)), dict(_strings(after))
+        if old.keys() != new.keys():
+            raise SystemExit(f"{path}: the edit adds fields; the file layout can't be kept.")
+        text = raw
+        for key in old:
+            if old[key] != new[key]:
+                text = text.replace(json.dumps(old[key], ensure_ascii=False),
+                                    json.dumps(new[key], ensure_ascii=False))
+        if json.loads(text) != after:
+            raise SystemExit(f"{path}: in-place text edit did not give the intended result.")
+    path.write_bytes(text.encode("utf-8"))
+    return True
+
+
+def _set_container_text(v: dict, obj: str, value: str) -> None:
+    v["visual"]["visualContainerObjects"][obj][0]["properties"]["text"] = lit(value)
+
+
+def _set_alt(v: dict, value: str) -> None:
+    v["visual"]["visualContainerObjects"]["general"][0]["properties"]["altText"] = lit(value)
+
+
+def _set_display_names(v: dict) -> None:
+    for role in v["visual"]["query"]["queryState"].values():
+        for proj in role["projections"]:
+            if proj["nativeQueryRef"] in DISPLAY_NAMES:
+                proj["displayName"] = DISPLAY_NAMES[proj["nativeQueryRef"]]
+
+
+def _runs(v: dict) -> list[list[dict]]:
+    return [para["textRuns"] for para in v["visual"]["objects"]["general"][0]["properties"]["paragraphs"]]
+
+
+def sync_text() -> list[Path]:
+    """Apply this file's wording to the saved report without touching layout or formatting."""
+    pages = DEFINITION / "pages"
+    edits: dict[str, callable] = {}
+
+    def heading_edit(v):
+        _runs(v)[1][0]["value"] = PROMO_SUBTITLE
+        _set_alt(v, f"Page title: Promotion Effectiveness. {PROMO_SUBTITLE}")
+    edits["promotion_effectiveness/heading"] = heading_edit
+
+    def lift_edit(v):
+        _set_container_text(v, "title", PROMO_CHART_TITLE)
+        _set_container_text(v, "subTitle", lift_subtitle())
+        _set_alt(v, PROMO_CHART_TITLE)
+        _set_display_names(v)
+    edits["promotion_effectiveness/lift"] = lift_edit
+
+    def habitual_edit(v):
+        _set_container_text(v, "title", HABITUAL_CHART_TITLE)
+        _set_alt(v, HABITUAL_CHART_TITLE)
+        _set_display_names(v)
+    edits["promotion_effectiveness/habitual"] = habitual_edit
+
+    def kpi_edit(v):
+        _set_container_text(v, "title", HABITUAL_LABEL)
+        _set_alt(v, f"KPI card: {HABITUAL_LABEL}")
+    edits["promotion_effectiveness/kpi_2"] = kpi_edit
+
+    def limitations_edit(v):
+        runs = _runs(v)
+        line = next(r for r in runs if "randomised" in r[0]["value"])
+        line[0]["value"] = LIMITATION_RANDOMISED
+    edits["recommendations/limitations"] = limitations_edit
+
+    findings = json.loads(FINDINGS_PATH.read_text(encoding="utf-8"))
+    for i, f in enumerate(findings):
+        def finding_edit(v, i=i, f=f):
+            conf = f["confidence"].split(":")[0]
+            runs = _runs(v)
+            if runs[4][1]["value"] != conf:
+                raise SystemExit(f"finding_{i}: confidence changed to {conf}; rebuild the page instead.")
+            text = card_text(f)
+            runs[0][0]["value"] = f"{i + 1}. {f['title']}"
+            runs[1][0]["value"] = text["evidence"]
+            runs[2][1]["value"] = text["recommendation"]
+            runs[3][1]["value"] = text["caveat"]
+            _set_alt(v, f"Finding {i + 1}: {f['title']}")
+        edits[f"recommendations/finding_{i}"] = finding_edit
+
+    changed = []
+    for key, edit in edits.items():
+        page, visual = key.split("/")
+        path = pages / page / "visuals" / visual / "visual.json"
+        before = json.loads(path.read_bytes().decode("utf-8"))
+        after = json.loads(json.dumps(before))
+        edit(after)
+        if _save_edit(path, before, after):
+            changed.append(path)
+    return changed
 
 
 def main() -> None:
@@ -603,4 +755,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if "--sync-text" in sys.argv[1:]:
+        for changed in sync_text():
+            print(f"updated {changed.relative_to(ROOT)}")
+    else:
+        main()

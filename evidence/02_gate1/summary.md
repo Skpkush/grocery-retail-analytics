@@ -20,7 +20,7 @@ committed file was restored, as with earlier runs.
 
 **Known open items, not gate failures:**
 
-- The Power BI report text (`powerbi/Retail_Analytics.Report`, `powerbi/tools/build_report.py`),
-  the Promotion Lift TMDL descriptions and `docs/powerbi_design_guide.md` still use the
-  pre-Release 1 wording ("lift", "upper bound"). The README's Power BI entry point says so.
+- Power BI wording: fixed after this check (see the "Power BI wording" row in `evidence/index.md`).
+  The model's object names (`Promotion Lift`, `Promotion Lift %`) keep the old word so DAX and the
+  reconciliation are unchanged; visuals show "Sales difference %" instead.
 - Nothing has run on Microsoft Fabric; that is Release 2.

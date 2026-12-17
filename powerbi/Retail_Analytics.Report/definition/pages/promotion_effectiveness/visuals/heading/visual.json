@@ -32,7 +32,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Discounts, coupons and in-store promotions. Lift is an association (upper bound); campaign tests show whether an effect can be identified.",
+                    "value": "Discounts, coupons and in-store promotions. Promotion results are observed associations, not causal effects; campaign tests show whether an effect can be identified.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#475569",
@@ -53,7 +53,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Page title: Promotion Effectiveness. Discounts, coupons and in-store promotions. Lift is an association (upper bound); campaign tests show whether an effect can be identified.'"
+                  "Value": "'Page title: Promotion Effectiveness. Discounts, coupons and in-store promotions. Promotion results are observed associations, not causal effects; campaign tests show whether an effect can be identified.'"
                 }
               }
             }
