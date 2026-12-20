@@ -18,14 +18,17 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import logging
 import re
 import string
 from dataclasses import asdict, dataclass
 
 import yaml
 
-from retail.config import LANDING_DIR, PROJECT_ROOT, REPORTS_DIR
+from retail.config import LANDING_DIR, PROJECT_ROOT, REPORTS_DIR, skipped_tables
 from retail.transform import connect
+
+logger = logging.getLogger(__name__)
 
 MD_PATH = REPORTS_DIR / "executive_brief.md"
 JSON_PATH = REPORTS_DIR / "executive_brief.json"
@@ -503,7 +506,21 @@ def render(template: str, facts: dict[str, Fact]) -> str:
     return body + "\n" + sources_table(facts, placeholders(template))
 
 
+def promotions_missing() -> bool:
+    """True when promotions were skipped (RETAIL_SKIP_TABLES), as on the CI data pipeline."""
+    if "promotions" in skipped_tables():
+        return True
+    path = REPORTS_DIR / "sensitivity.json"
+    return not path.exists() or not json.loads(path.read_text(encoding="utf-8")).get("promotions")
+
+
 def write() -> dict[str, Fact]:
+    """Write the brief and Q&A. Without promotions the brief would be partial, so the
+    committed full-data documents are kept as they are."""
+    if promotions_missing():
+        logger.warning("executive brief not rewritten: promotions were skipped, so the committed "
+                       "full-data brief is kept")
+        return load() if JSON_PATH.exists() else {}
     facts = collect()
     JSON_PATH.write_text(json.dumps({n: asdict(f) for n, f in facts.items()}, indent=2), encoding="utf-8")
     MD_PATH.write_text(render(BRIEF, facts), encoding="utf-8")

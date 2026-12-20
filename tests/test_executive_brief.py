@@ -6,7 +6,7 @@ import json
 import re
 
 import pytest
-from conftest import ROOT, requires_warehouse
+from conftest import ROOT, promotions_loaded, requires_promotions, requires_warehouse
 
 from retail import brief
 
@@ -35,6 +35,7 @@ def test_committed_documents_match_the_committed_facts():
     assert brief.QA_PATH.read_text(encoding="utf-8") == brief.render(brief.QA, facts)
 
 
+@requires_promotions  # without promotions the brief is not regenerated (brief.promotions_missing)
 def test_result_facts_match_the_results_files():
     committed = brief.load()
     for f in brief.result_facts():
@@ -53,7 +54,7 @@ def test_sql_facts_rerun_to_the_committed_values():
     con = connect(read_only=True)
     try:
         for name, (sql, _, _) in brief.QUERIES.items():
-            if "{landing}" in sql and not (LANDING_DIR / "promotions.parquet").exists():
+            if "promotion" in sql and not (promotions_loaded() and (LANDING_DIR / "promotions.parquet").exists()):
                 continue
             value = con.execute(sql.replace("{landing}", LANDING_DIR.as_posix())).fetchone()[0]
             assert float(value) == pytest.approx(float(committed[name].value), abs=0.005), name
@@ -79,6 +80,8 @@ def test_readme_findings_numbers_appear_in_generated_reports():
     section = text.split("## Key findings", 1)[1].split("\n---", 1)[0]
     generated = " ".join((ROOT / p).read_text(encoding="utf-8")
                          for p in ["reports/findings.md", "reports/executive_brief.md"])
+    if not promotions_loaded():  # the promotion finding is not regenerated without promotions
+        section = "\n".join(p for p in re.split(r"\n(?=\d\. )", section) if "romot" not in p)
     numbers = re.findall(r"\d[\d,]*(?:\.\d+)?", section)
     missing = sorted({n for n in numbers if n not in generated})
     assert missing == [], f"README numbers not in the generated reports: {missing}"

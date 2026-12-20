@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from conftest import requires_warehouse
+from conftest import promotions_loaded, requires_warehouse
 
 from retail import event_study
 
@@ -74,4 +74,5 @@ def test_committed_findings_state_the_type_c_comparison():
     campaign = findings["campaign_effect"]
     assert "+$3.12" in campaign["evidence"] and "-$5.26" in campaign["evidence"]
     assert "all are unsuitable for causal claims" in campaign["evidence"]
-    assert "observed association" in findings["promotion_lift"]["caveat"].lower()
+    if promotions_loaded():
+        assert "observed association" in findings["promotion_lift"]["caveat"].lower()

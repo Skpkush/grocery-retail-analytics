@@ -7,7 +7,7 @@ import json
 import shutil
 
 import pytest
-from conftest import ROOT
+from conftest import ROOT, requires_promotions
 
 REPORT = ROOT / "powerbi" / "Retail_Analytics.Report" / "definition"
 MODEL = ROOT / "powerbi" / "Retail_Analytics.SemanticModel" / "definition"
@@ -38,6 +38,7 @@ def test_no_retired_claims(path):
     assert [s for s in STALE if s in text] == []
 
 
+@requires_promotions
 def test_saved_report_already_has_the_generator_wording(tmp_path, monkeypatch):
     build = _build_report()
     copy = tmp_path / "definition"
@@ -46,6 +47,7 @@ def test_saved_report_already_has_the_generator_wording(tmp_path, monkeypatch):
     assert build.sync_text() == [], "run: python powerbi/tools/build_report.py --sync-text"
 
 
+@requires_promotions
 def test_recommendation_cards_match_findings():
     build = _build_report()
     findings = json.loads((ROOT / "reports" / "findings.json").read_text(encoding="utf-8"))
@@ -59,6 +61,7 @@ def test_recommendation_cards_match_findings():
             (text["evidence"], text["recommendation"], text["caveat"])
 
 
+@requires_promotions
 def test_exported_promotion_intervals_resample_products():
     from retail.export_powerbi import _stats_tables
 
