@@ -2,6 +2,6 @@ F03 rerun, fct_sales: EXCEPT ALL both ways = (0, 0)
 F03 rerun, fct_promotions: EXCEPT ALL both ways = (0, 0)
 F05 replacement (day 2017-12-30, week 53), fct_sales: 1,459,052 rows; incremental vs full rebuild EXCEPT ALL both ways = (0, 0)
 F05 replacement (day 2017-12-30, week 53), fct_promotions: 20,521,869 rows; incremental vs full rebuild EXCEPT ALL both ways = (0, 0)
-dbt output: C:\Users\sumit\AppData\Local\Temp\pytest-of-sumit\pytest-14\test_full_and_incremental_buil0\dbt_output.log
+dbt output: C:\Users\<user>\AppData\Local\Temp\pytest-of-<user>\pytest-14\test_full_and_incremental_buil0\dbt_output.log
 .
 1 passed in 165.58s (0:02:45)

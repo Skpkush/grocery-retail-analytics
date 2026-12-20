@@ -1,6 +1,6 @@
 F08: earlier months EXCEPT ALL (0, 0) in fct_household_rfm_monthly and mart_rfm_migration; December rows 9 -> 10
-.dbt output: C:\Users\sumit\AppData\Local\Temp\pytest-of-sumit\pytest-19\test_f08_a_december_trip_leave0\dbt_output.log
+.dbt output: C:\Users\<user>\AppData\Local\Temp\pytest-of-<user>\pytest-19\test_f08_a_december_trip_leave0\dbt_output.log
 F08: earlier months EXCEPT ALL (0, 0) in fct_household_rfm_monthly and mart_rfm_migration; December rows 2,467 -> 2,468
-dbt output: C:\Users\sumit\AppData\Local\Temp\pytest-of-sumit\pytest-19\test_f08_on_the_full_data0\dbt_output.log
+dbt output: C:\Users\<user>\AppData\Local\Temp\pytest-of-<user>\pytest-19\test_f08_on_the_full_data0\dbt_output.log
 .
 2 passed in 129.20s (0:02:09)

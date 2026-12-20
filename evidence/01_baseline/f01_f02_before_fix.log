@@ -2,7 +2,7 @@ F.FFFFFFF                                                                [100%]
 ================================== FAILURES ===================================
 _________________ test_first_land_records_mode_hash_and_rows __________________
 
-folders = (WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_first_land_records_mode_h0/raw'), WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_first_land_records_mode_h0/landing'))
+folders = (WindowsPath('C:/Users/<user>/AppData/Local/Temp/pytest-of-<user>/pytest-1/test_first_land_records_mode_h0/raw'), WindowsPath('C:/Users/<user>/AppData/Local/Temp/pytest-of-<user>/pytest-1/test_first_land_records_mode_h0/landing'))
 
     def test_first_land_records_mode_hash_and_rows(folders):
         raw, landing = folders
@@ -15,12 +15,12 @@ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 tests\test_ingest.py:47: in _manifest
     return json.loads((landing / "manifest.json").read_text())
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-C:\Users\sumit\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+C:\Users\<user>\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
     with self.open(mode='r', encoding=encoding, errors=errors) as f:
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_first_land_records_mode_h0/landing/manifest.json')
+self = WindowsPath('C:/Users/<user>/AppData/Local/Temp/pytest-of-<user>/pytest-1/test_first_land_records_mode_h0/landing/manifest.json')
 mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
 
     def open(self, mode='r', buffering=-1, encoding=None,
@@ -33,12 +33,12 @@ mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
             encoding = io.text_encoding(encoding)
 >       return io.open(self, mode, buffering, encoding, errors, newline)
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\sumit\\AppData\\Local\\Temp\\pytest-of-sumit\\pytest-1\\test_first_land_records_mode_h0\\landing\\manifest.json'
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\<user>\\AppData\\Local\\Temp\\pytest-of-<user>\\pytest-1\\test_first_land_records_mode_h0\\landing\\manifest.json'
 
-C:\Users\sumit\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+C:\Users\<user>\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
 _______________ test_f02_newer_placeholder_forces_reconversion ________________
 
-folders = (WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_f02_newer_placeholder_for0/raw'), WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_f02_newer_placeholder_for0/landing'))
+folders = (WindowsPath('C:/Users/<user>/AppData/Local/Temp/pytest-of-<user>/pytest-1/test_f02_newer_placeholder_for0/raw'), WindowsPath('C:/Users/<user>/AppData/Local/Temp/pytest-of-<user>/pytest-1/test_f02_newer_placeholder_for0/landing'))
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001A2C71EAF50>
 
     def test_f02_newer_placeholder_forces_reconversion(folders, monkeypatch):
@@ -59,12 +59,12 @@ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 tests\test_ingest.py:47: in _manifest
     return json.loads((landing / "manifest.json").read_text())
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-C:\Users\sumit\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+C:\Users\<user>\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
     with self.open(mode='r', encoding=encoding, errors=errors) as f:
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_f02_newer_placeholder_for0/landing/manifest.json')
+self = WindowsPath('C:/Users/<user>/AppData/Local/Temp/pytest-of-<user>/pytest-1/test_f02_newer_placeholder_for0/landing/manifest.json')
 mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
 
     def open(self, mode='r', buffering=-1, encoding=None,
@@ -77,12 +77,12 @@ mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
             encoding = io.text_encoding(encoding)
 >       return io.open(self, mode, buffering, encoding, errors, newline)
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\sumit\\AppData\\Local\\Temp\\pytest-of-sumit\\pytest-1\\test_f02_newer_placeholder_for0\\landing\\manifest.json'
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\<user>\\AppData\\Local\\Temp\\pytest-of-<user>\\pytest-1\\test_f02_newer_placeholder_for0\\landing\\manifest.json'
 
-C:\Users\sumit\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+C:\Users\<user>\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
 __________ test_f02_placeholder_without_manifest_forces_reconversion __________
 
-folders = (WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_f02_placeholder_without_m0/raw'), WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_f02_placeholder_without_m0/landing'))
+folders = (WindowsPath('C:/Users/<user>/AppData/Local/Temp/pytest-of-<user>/pytest-1/test_f02_placeholder_without_m0/raw'), WindowsPath('C:/Users/<user>/AppData/Local/Temp/pytest-of-<user>/pytest-1/test_f02_placeholder_without_m0/landing'))
 
     def test_f02_placeholder_without_manifest_forces_reconversion(folders):
         """A placeholder left by an older version (no manifest at all) is not trusted either."""
@@ -100,7 +100,7 @@ E         Use -v to get more diff
 tests\test_ingest.py:91: AssertionError
 __________________ test_changed_raw_file_forces_reconversion __________________
 
-folders = (WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_changed_raw_file_forces_r0/raw'), WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_changed_raw_file_forces_r0/landing'))
+folders = (WindowsPath('C:/Users/<user>/AppData/Local/Temp/pytest-of-<user>/pytest-1/test_changed_raw_file_forces_r0/raw'), WindowsPath('C:/Users/<user>/AppData/Local/Temp/pytest-of-<user>/pytest-1/test_changed_raw_file_forces_r0/landing'))
 
     def test_changed_raw_file_forces_reconversion(folders):
         raw, landing = folders
@@ -116,12 +116,12 @@ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 tests\test_ingest.py:47: in _manifest
     return json.loads((landing / "manifest.json").read_text())
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-C:\Users\sumit\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+C:\Users\<user>\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
     with self.open(mode='r', encoding=encoding, errors=errors) as f:
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_changed_raw_file_forces_r0/landing/manifest.json')
+self = WindowsPath('C:/Users/<user>/AppData/Local/Temp/pytest-of-<user>/pytest-1/test_changed_raw_file_forces_r0/landing/manifest.json')
 mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
 
     def open(self, mode='r', buffering=-1, encoding=None,
@@ -134,12 +134,12 @@ mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
             encoding = io.text_encoding(encoding)
 >       return io.open(self, mode, buffering, encoding, errors, newline)
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\sumit\\AppData\\Local\\Temp\\pytest-of-sumit\\pytest-1\\test_changed_raw_file_forces_r0\\landing\\manifest.json'
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\<user>\\AppData\\Local\\Temp\\pytest-of-<user>\\pytest-1\\test_changed_raw_file_forces_r0\\landing\\manifest.json'
 
-C:\Users\sumit\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+C:\Users\<user>\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
 _________ test_parquet_overwritten_behind_the_manifest_is_reconverted _________
 
-folders = (WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_parquet_overwritten_behin0/raw'), WindowsPath('C:/Users/sumit/AppData/Local/Temp/pytest-of-sumit/pytest-1/test_parquet_overwritten_behin0/landing'))
+folders = (WindowsPath('C:/Users/<user>/AppData/Local/Temp/pytest-of-<user>/pytest-1/test_parquet_overwritten_behin0/raw'), WindowsPath('C:/Users/<user>/AppData/Local/Temp/pytest-of-<user>/pytest-1/test_parquet_overwritten_behin0/landing'))
 
     def test_parquet_overwritten_behind_the_manifest_is_reconverted(folders):
         raw, landing = folders
@@ -182,7 +182,7 @@ E        +    where scalar = <test_incremental.Sandbox object at 0x000001A2E0140
 
 tests\test_incremental.py:110: AssertionError
 -------------------------- Captured stdout teardown ---------------------------
-dbt output: C:\Users\sumit\AppData\Local\Temp\pytest-of-sumit\pytest-1\test_f01_promotions_recover_af0\dbt_output.log
+dbt output: C:\Users\<user>\AppData\Local\Temp\pytest-of-<user>\pytest-1\test_f01_promotions_recover_af0\dbt_output.log
 ________________ test_f01_sales_recover_after_an_empty_target _________________
 
 sandbox = <test_incremental.Sandbox object at 0x000001A2E014C950>
@@ -198,7 +198,7 @@ E        +  where '\x1b[0m12:05:49  Running with dbt=1.12.8\n\x1b[0m12:05:49  Re
 
 tests\test_incremental.py:119: AssertionError
 -------------------------- Captured stdout teardown ---------------------------
-dbt output: C:\Users\sumit\AppData\Local\Temp\pytest-of-sumit\pytest-1\test_f01_sales_recover_after_a0\dbt_output.log
+dbt output: C:\Users\<user>\AppData\Local\Temp\pytest-of-<user>\pytest-1\test_f01_sales_recover_after_a0\dbt_output.log
 ________ test_f01_empty_promotions_without_a_skip_flag_block_the_build ________
 
 sandbox = <test_incremental.Sandbox object at 0x000001A2E0194E10>
@@ -213,7 +213,7 @@ E        +  where 0 = CompletedProcess(args=['C:\\portfolioprojects\\RetailAnaly
 
 tests\test_incremental.py:142: AssertionError
 -------------------------- Captured stdout teardown ---------------------------
-dbt output: C:\Users\sumit\AppData\Local\Temp\pytest-of-sumit\pytest-1\test_f01_empty_promotions_with0\dbt_output.log
+dbt output: C:\Users\<user>\AppData\Local\Temp\pytest-of-<user>\pytest-1\test_f01_empty_promotions_with0\dbt_output.log
 =========================== short test summary info ===========================
 FAILED tests/test_ingest.py::test_first_land_records_mode_hash_and_rows - Fil...
 FAILED tests/test_ingest.py::test_f02_newer_placeholder_forces_reconversion

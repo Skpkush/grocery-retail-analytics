@@ -299,12 +299,12 @@ E         [0m13:06:49
 E         [0m13:06:49  [[31mERROR[0m]: in test assert_sales_value_reconciles_to_the_cent (tests/dbt\assert_sales_value_reconciles_to_the_cent.sql)
 E         [0m13:06:49    Got 1974 results, configured to fail if != 0
 E         [0m13:06:49  
-E         [0m13:06:49    compiled code at C:\Users\sumit\AppData\Local\Temp\pytest-of-sumit\pytest-12\test_f05_a_day_withdrawn_from_0\target\compiled\grocery_retail\tests/dbt\assert_sales_value_reconciles_to_the_cent.sql
+E         [0m13:06:49    compiled code at C:\Users\<user>\AppData\Local\Temp\pytest-of-<user>\pytest-12\test_f05_a_day_withdrawn_from_0\target\compiled\grocery_retail\tests/dbt\assert_sales_value_reconciles_to_the_cent.sql
 E         [0m13:06:49  
 E         [0m13:06:49  [[31mERROR[0m]: in test assert_transaction_rows_reconcile (tests/dbt\assert_transaction_rows_reconcile.sql)
 E         [0m13:06:49    Got 9 results, configured to fail if != 0
 E         [0m13:06:49  
-E         [0m13:06:49    compiled code at C:\Users\sumit\AppData\Local\Temp\pytest-of-sumit\pytest-12\test_f05_a_day_withdrawn_from_0\target\compiled\grocery_retail\tests/dbt\assert_transaction_rows_reconcile.sql
+E         [0m13:06:49    compiled code at C:\Users\<user>\AppData\Local\Temp\pytest-of-<user>\pytest-12\test_f05_a_day_withdrawn_from_0\target\compiled\grocery_retail\tests/dbt\assert_transaction_rows_reconcile.sql
 E         [0m13:06:49  
 E         [0m13:06:49  Done. PASS=131 WARN=0 ERROR=2 SKIP=0 NO-OP=2 REUSED=0 TOTAL=135
 E         
@@ -313,7 +313,7 @@ E        +  where 1 = CompletedProcess(args=['C:\\portfolioprojects\\RetailAnaly
 
 tests\test_replay.py:78: AssertionError
 -------------------------- Captured stdout teardown ---------------------------
-dbt output: C:\Users\sumit\AppData\Local\Temp\pytest-of-sumit\pytest-12\test_f05_a_day_withdrawn_from_0\dbt_output.log
+dbt output: C:\Users\<user>\AppData\Local\Temp\pytest-of-<user>\pytest-12\test_f05_a_day_withdrawn_from_0\dbt_output.log
 ______ test_f05_a_promotion_week_withdrawn_from_a_replacement_is_cleared ______
 
 sandbox = <dbt_sandbox.Sandbox object at 0x00000235886D7310>
@@ -334,7 +334,7 @@ E        +    where scalar = <dbt_sandbox.Sandbox object at 0x00000235886D7310>.
 
 tests\test_replay.py:97: AssertionError
 -------------------------- Captured stdout teardown ---------------------------
-dbt output: C:\Users\sumit\AppData\Local\Temp\pytest-of-sumit\pytest-12\test_f05_a_promotion_week_with0\dbt_output.log
+dbt output: C:\Users\<user>\AppData\Local\Temp\pytest-of-<user>\pytest-12\test_f05_a_promotion_week_with0\dbt_output.log
 =========================== short test summary info ===========================
 FAILED tests/test_replay.py::test_f05_a_day_withdrawn_from_a_replacement_is_cleared
 FAILED tests/test_replay.py::test_f05_a_promotion_week_withdrawn_from_a_replacement_is_cleared
