@@ -2,7 +2,7 @@
 
 with merch_lines as (
     select * from {{ ref('fct_sales') }}
-    where is_merch
+    where {{ is_true('is_merch') }}
 ),
 
 basket_start as (
@@ -14,10 +14,10 @@ basket_start as (
 
 select
     l.basket_id,
-    any_value(l.household_id)                                    as household_id,
-    any_value(l.store_id)                                        as store_id,
+    {{ dbt.any_value('l.household_id') }}                        as household_id,
+    {{ dbt.any_value('l.store_id') }}                            as store_id,
     min(l.business_date)                                         as business_date,
-    any_value(b.basket_started_at_local)                         as basket_started_at_local,
+    {{ dbt.any_value('b.basket_started_at_local') }}             as basket_started_at_local,
     count(*)                                                     as lines,
     sum(l.units)                                                 as units,
     sum(l.sales_value)                                           as sales_value,
@@ -25,5 +25,5 @@ select
     sum(l.retail_disc + l.coupon_disc + l.coupon_match_disc)     as total_discount
 from merch_lines as l
 left join basket_start as b
-    using (basket_id)
+    on b.basket_id = l.basket_id
 group by l.basket_id

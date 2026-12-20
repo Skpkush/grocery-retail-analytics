@@ -4,16 +4,16 @@
 with base as (
     select
         household_id,
-        datediff('day', max(business_date),
-                 cast('{{ var("data_end_date") }}' as date) + interval 1 day) as recency_days,
+        {{ days_between('max(business_date)',
+                        add_days("cast('" ~ var('data_end_date') ~ "' as date)", 1)) }} as recency_days,
         count(distinct basket_id)                                            as frequency,
         sum(sales_value)                                                     as monetary,
         sum(case when retail_disc > 0 then sales_value else 0 end)
             / nullif(sum(sales_value), 0)                                    as promo_share
     from {{ ref('int_transactions__enriched') }}
-    where not is_orphan_product
-      and not is_fuel
-      and not is_non_merch
+    where {{ is_false('is_orphan_product') }}
+      and {{ is_false('is_fuel') }}
+      and {{ is_false('is_non_merch') }}
     group by household_id
 )
 

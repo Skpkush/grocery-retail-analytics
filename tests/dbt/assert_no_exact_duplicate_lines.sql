@@ -12,5 +12,6 @@ select
     sales_value, retail_disc, coupon_disc,
     count(*) - 1 as extra_copies
 from {{ ref('fct_sales') }}
-group by all
+group by household_id, store_id, basket_id, product_id, units,
+         sales_value, retail_disc, coupon_disc
 having count(*) > 1

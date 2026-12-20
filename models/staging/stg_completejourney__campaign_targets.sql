@@ -5,6 +5,6 @@ with source as (
 )
 
 select distinct
-    cast(campaign_id as varchar)  as campaign_id,
-    cast(household_id as varchar) as household_id
+    cast(campaign_id as {{ string_type() }})  as campaign_id,
+    cast(household_id as {{ string_type() }}) as household_id
 from source

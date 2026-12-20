@@ -8,4 +8,4 @@ select
     c.end_date
 from {{ ref('stg_completejourney__campaign_targets') }} as t
 inner join {{ ref('dim_campaign') }} as c
-    using (campaign_id)
+    on c.campaign_id = t.campaign_id

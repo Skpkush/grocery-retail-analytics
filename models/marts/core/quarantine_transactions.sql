@@ -5,4 +5,4 @@ select
     *,
     'product_id not in product master' as reason
 from {{ ref('int_transactions__enriched') }}
-where is_orphan_product
+where {{ is_true('is_orphan_product') }}

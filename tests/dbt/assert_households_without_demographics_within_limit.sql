@@ -8,4 +8,4 @@
 -- Known source limitation, tracked with a ceiling: warns if it grows past 2,000.
 
 select * from {{ ref('dim_household') }}
-where not has_demographics
+where {{ is_false('has_demographics') }}

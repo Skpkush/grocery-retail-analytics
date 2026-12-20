@@ -24,7 +24,7 @@
 with quarter_trips as (
     select
         d.quarter_number,
-        any_value(d.quarter_name)  as quarter_name,
+        {{ dbt.any_value('d.quarter_name') }} as quarter_name,
         count(*)                   as trips
     from {{ ref('fct_baskets') }} as b
     inner join {{ ref('dim_date') }} as d
@@ -43,7 +43,7 @@ segment_sales as (
         on p.product_id = s.product_id
     inner join {{ ref('dim_date') }} as d
         on d.date_key = s.business_date
-    where s.is_merch
+    where {{ is_true('s.is_merch') }}
     group by d.quarter_number, p.department, p.brand
 ),
 
@@ -85,12 +85,12 @@ grid as (
 )
 
 select
-    base_quarter_name || ' to ' || compare_quarter_name                  as bridge,
+    concat(base_quarter_name, ' to ', compare_quarter_name)              as bridge,
     base_quarter,
     compare_quarter,
     department,
     brand,
-    brand = 'Private'                                                     as is_own_brand,
+    {{ to_bool("brand = 'Private'") }}                                    as is_own_brand,
     base_trips,
     compare_trips,
     base_sales,

@@ -23,6 +23,12 @@ fixture instead of the full data), **pending** or **blocked**.
 | R1-11 | Checkpoint without AI: rebuild the bridge, explain the clustered bootstrap, notes | pending (moved to the end of the project by the owner on 20 Dec 2026; see Plan changes) | `01_checkpoint/` |
 | Baseline | Control totals on the full data | passed (23 of 23, bridge included) | `01_baseline/control_totals.md`, `scripts/control_totals.py` |
 
+## Release 2: AE on Fabric (`release/2-fabric`)
+
+| Task | What | Status | Evidence |
+|---|---|---|---|
+| R2-01 | Cross-database macros (booleans, time zone, dates, types) and a `fabric` target in `profiles.yml` | passed for DuckDB and the offline compile (30 of 30 relations identical to the Release 1 baseline, doubles to 6 dp; 34 models and 152 data tests compile for Fabric with no connection, T-SQL lint clean). Not yet run on Fabric: that is R2-07 | `02_parity/README.md`, `02_parity/duckdb_r2_vs_r1_baseline.md`, `02_parity/fabric_compile.md`, `tests/test_fabric_compile.py` |
+
 ## Failure test matrix
 
 | ID | Release | Status | Where |

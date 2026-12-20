@@ -27,6 +27,10 @@ jobs:
         run: dbt build --target ci
       - name: Check the docs site compiles
         run: dbt docs generate --target ci
+      - name: Compile for Fabric offline and lint the T-SQL (R2-01)
+        run: |
+          pip install -r requirements-fabric.txt
+          python scripts/fabric_compile_offline.py
       - name: Keep the dbt results
         if: always()
         uses: actions/upload-artifact@v4

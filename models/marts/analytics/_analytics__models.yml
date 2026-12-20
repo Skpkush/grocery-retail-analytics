@@ -126,13 +126,13 @@ models:
             combination_of_columns: [snapshot_date, household_id]
       - dbt_utils.expression_is_true:
           arguments:
-            expression: "is_scored = (window_start >= date '{{ var(\"data_start_date\") }}')"
+            expression: "(is_scored = 1 and window_start >= cast('{{ var(\"data_start_date\") }}' as date)) or (is_scored = 0 and window_start < cast('{{ var(\"data_start_date\") }}' as date))"
       - dbt_utils.expression_is_true:
           arguments:
-            expression: "is_scored = (rfm_segment is not null)"
+            expression: "(is_scored = 1 and rfm_segment is not null) or (is_scored = 0 and rfm_segment is null)"
       - dbt_utils.expression_is_true:
           arguments:
-            expression: "is_scored or (r_score is null and f_score is null and m_score is null)"
+            expression: "is_scored = 1 or (r_score is null and f_score is null and m_score is null)"
       - dbt_utils.expression_is_true:
           arguments:
             expression: "first_trip_date <= snapshot_date and last_trip_date <= snapshot_date"
@@ -250,16 +250,16 @@ models:
     data_tests:
       - dbt_utils.expression_is_true:
           arguments:
-            expression: "(not any_product_prior_28d or any_product_prior_56d) and (not any_product_prior_56d or any_product_prior_84d)"
+            expression: "(any_product_prior_28d = 0 or any_product_prior_56d = 1) and (any_product_prior_56d = 0 or any_product_prior_84d = 1)"
       - dbt_utils.expression_is_true:
           arguments:
-            expression: "same_product_prior_84d is null or ((not same_product_prior_28d or same_product_prior_56d) and (not same_product_prior_56d or same_product_prior_84d))"
+            expression: "same_product_prior_84d is null or ((same_product_prior_28d = 0 or same_product_prior_56d = 1) and (same_product_prior_56d = 0 or same_product_prior_84d = 1))"
       - dbt_utils.expression_is_true:
           arguments:
-            expression: "(product_match = 'no match') = (same_product_prior_56d is null)"
+            expression: "(product_match = 'no match' and same_product_prior_56d is null) or (product_match <> 'no match' and same_product_prior_56d is not null)"
       - dbt_utils.expression_is_true:
           arguments:
-            expression: "not coalesce(same_product_prior_84d, false) or any_product_prior_84d"
+            expression: "same_product_prior_84d is null or same_product_prior_84d = 0 or any_product_prior_84d = 1"
     columns:
       - name: redemption_id
         description: Primary key, the same id as in mart_coupon_redemptions.

@@ -1,0 +1,5 @@
+# Fabric Warehouse target (profiles.yml: fabric), on top of requirements.txt:
+#   pip install -r requirements.txt -r requirements-fabric.txt
+# Not needed for the local DuckDB build. The dbt workflow installs it for the
+# offline Fabric compile check (scripts/fabric_compile_offline.py).
+dbt-fabric>=1.12,<2

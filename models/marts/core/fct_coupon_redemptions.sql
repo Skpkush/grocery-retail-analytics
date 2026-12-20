@@ -8,4 +8,4 @@ select
     c.campaign_type
 from {{ ref('stg_completejourney__coupon_redemptions') }} as r
 inner join {{ ref('dim_campaign') }} as c
-    using (campaign_id)
+    on c.campaign_id = r.campaign_id

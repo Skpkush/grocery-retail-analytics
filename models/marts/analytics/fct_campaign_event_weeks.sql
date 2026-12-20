@@ -19,7 +19,8 @@ with campaigns as (
         c.campaign_id,
         c.campaign_type,
         c.start_date,
-        least(c.end_date, cast('{{ var("data_end_date") }}' as date)) as end_date
+        case when c.end_date < cast('{{ var("data_end_date") }}' as date)
+             then c.end_date else cast('{{ var("data_end_date") }}' as date) end as end_date
     from {{ ref('dim_campaign') }} as c
     where c.campaign_id in (select distinct campaign_id from {{ ref('fct_campaign_spend_panel') }})
 ),
@@ -28,13 +29,13 @@ weeks as (
     select
         c.campaign_id,
         c.campaign_type,
-        k.k                                                         as event_week,
-        cast(c.start_date + to_days(cast(7 * k.k as integer)) as date)     as week_start,
-        cast(c.start_date + to_days(cast(7 * k.k + 6 as integer)) as date) as week_end
+        k.n                                                         as event_week,
+        cast({{ add_days('c.start_date', '7 * k.n') }} as date)     as week_start,
+        cast({{ add_days('c.start_date', '7 * k.n + 6') }} as date) as week_end
     from campaigns as c
-    cross join range(-{{ 2 * pre_weeks }}, {{ var('event_study_post_weeks') }}) as k(k)
-    where k.k < 0
-       or c.start_date + to_days(cast(7 * k.k + 6 as integer)) <= c.end_date
+    cross join {{ integer_series(-2 * pre_weeks, var('event_study_post_weeks')) }} as k
+    where k.n < 0
+       or {{ add_days('c.start_date', '7 * k.n + 6') }} <= c.end_date
 ),
 
 households as (
@@ -45,7 +46,7 @@ households as (
 daily_spend as (
     select household_id, business_date, sum(sales_value) as sales
     from {{ ref('fct_sales') }}
-    where is_merch
+    where {{ is_true('is_merch') }}
     group by household_id, business_date
 ),
 

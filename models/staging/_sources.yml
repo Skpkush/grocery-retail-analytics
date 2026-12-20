@@ -8,6 +8,10 @@ version: 2
 # The `ci` target (`dbt build --target ci`) reads the small committed sample in
 # sample_data/*.csv instead, so the same models run in GitHub Actions.
 #
+# On the `fabric` target the same tables are Delta tables in the Lakehouse
+# (loaded by src/retail/fabric_load.py, R2-04), read by the Warehouse through
+# three-part names: <lakehouse>.dbo.<table>.
+#
 # Freshness: not configured. The dataset is a fixed snapshot of calendar year 2017,
 # so a freshness check would always fail and tell us nothing. On a live feed,
 # transactions would get `loaded_at_field: transaction_timestamp` with
@@ -16,6 +20,8 @@ version: 2
 sources:
   - name: completejourney
     description: Raw Complete Journey tables, one file per table, as published.
+    database: "{{ env_var('FABRIC_LAKEHOUSE', 'retail_lakehouse') if target.type == 'fabric' else target.database }}"
+    schema: "{{ 'dbo' if target.type == 'fabric' else target.schema }}"
     meta:
       external_location: "{{ 'sample_data/{name}.csv' if target.name == 'ci' else env_var('RETAIL_LANDING_DIR', 'data/landing') ~ '/{name}.parquet' }}"
     tables:

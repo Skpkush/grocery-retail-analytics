@@ -24,7 +24,7 @@ quarter_sales as (
     select d.quarter_number, sum(s.sales_value) as sales
     from {{ ref('fct_sales') }} as s
     inner join {{ ref('dim_date') }} as d on d.date_key = s.business_date
-    where s.is_merch
+    where {{ is_true('s.is_merch') }}
     group by d.quarter_number
 ),
 
@@ -38,7 +38,7 @@ quarter_trips as (
 totals as (
     select q.quarter_number, q.sales, t.trips, q.sales / t.trips as basket_value
     from quarter_sales as q
-    inner join quarter_trips as t using (quarter_number)
+    inner join quarter_trips as t on t.quarter_number = q.quarter_number
 ),
 
 expected as (

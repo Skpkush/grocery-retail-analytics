@@ -8,4 +8,4 @@
 -- Known source limitation, tracked with a ceiling: warns if it grows past 20,000.
 
 select * from {{ ref('fct_sales') }}
-where is_merch and sales_value = 0
+where {{ is_true('is_merch') }} and sales_value = 0

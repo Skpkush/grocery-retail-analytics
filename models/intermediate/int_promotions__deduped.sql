@@ -6,10 +6,10 @@ select
     product_id,
     store_id,
     week,
-    min(display_location) filter (where display_location <> '0') as display_location,
-    min(mailer_location) filter (where mailer_location <> '0')   as mailer_location,
-    bool_or(display_location <> '0')                              as on_display,
-    bool_or(mailer_location <> '0')                               as in_mailer,
+    min(case when display_location <> '0' then display_location end) as display_location,
+    min(case when mailer_location <> '0' then mailer_location end)   as mailer_location,
+    {{ any_true("display_location <> '0'") }}                         as on_display,
+    {{ any_true("mailer_location <> '0'") }}                          as in_mailer,
     count(*)                                                      as source_rows
 from {{ ref('stg_completejourney__promotions') }}
 group by product_id, store_id, week

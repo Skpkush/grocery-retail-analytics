@@ -11,6 +11,15 @@ macro-paths: ["macros"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages", "logs"]
 
+# On Fabric, dbt-fabric ships T-SQL versions of the dbt_utils and dbt_expectations
+# tests in dbt's own namespace. Searching "dbt" first picks them up; on DuckDB
+# there is nothing there for these macros, so the packages' own versions run.
+dispatch:
+  - macro_namespace: dbt_utils
+    search_order: ["grocery_retail", "dbt", "dbt_utils"]
+  - macro_namespace: dbt_expectations
+    search_order: ["grocery_retail", "dbt", "dbt_expectations"]
+
 vars:
   # The dataset covers calendar year 2017. Recency for RFM is measured from the
   # first day after the data ends, so the newest shoppers get recency 0-1.
