@@ -18,7 +18,8 @@ select
     {{ dbt.any_value('l.store_id') }}                            as store_id,
     min(l.business_date)                                         as business_date,
     {{ dbt.any_value('b.basket_started_at_local') }}             as basket_started_at_local,
-    count(*)                                                     as lines,
+    -- Counts are cast to BIGINT: T-SQL COUNT(*) is INT, DuckDB's is BIGINT (model contract).
+    cast(count(*) as bigint)                                     as lines,
     sum(l.units)                                                 as units,
     sum(l.sales_value)                                           as sales_value,
     sum(l.gross_sales)                                           as gross_sales,

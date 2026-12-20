@@ -200,7 +200,9 @@ models/
   marts/core/       dim_* and fct_* star schema (fct_sales, fct_promotions incremental)
   marts/analytics/  RFM segments, coupon redemptions, basket affinity, DiD panel and summary
   exposures.yml     Power BI report and Streamlit app
-tests/dbt/          20 singular dbt tests
+  marts/_semantic_layer.yml  dbt Semantic Layer: 6 semantic models, 16 metrics (MetricFlow)
+tests/dbt/          14 singular dbt tests
+tests/dbt/generic/  count_within_limit: a known source limitation, tolerated up to a ceiling
 analyses/           13 business-question queries (dbt analyses, use ref())
 sample_data/        CI sample (CSV), rebuilt by scripts/make_ci_sample.py
 src/retail/         ingest, dbt runner, quality report, statistics, Power BI export, app logic

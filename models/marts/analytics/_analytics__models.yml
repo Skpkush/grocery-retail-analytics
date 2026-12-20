@@ -5,12 +5,16 @@ version: 2
 
 models:
   - name: mart_rfm_segments
+    config:
+      contract:
+        enforced: true
     description: >
       One row per household with merchandise purchases (2,467 on the full data):
       RFM scores and segment, plus a deal segment from the share of spend made
       on a loyalty discount.
     columns:
       - name: household_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: Primary key; foreign key to dim_household.
         data_tests:
           - unique
@@ -20,6 +24,7 @@ models:
                 to: ref('dim_household')
                 field: household_id
       - name: recency_days
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
         description: Days from the last merchandise purchase to 1 Jan 2018.
         data_tests:
           - dbt_utils.accepted_range:
@@ -27,12 +32,16 @@ models:
                 min_value: 0
                 max_value: 366
       - name: baskets
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
         description: Number of merchandise baskets in 2017.
       - name: annual_sales
+        data_type: "{{ var('contract_types')[target.type].double }}"
         description: Merchandise sales in 2017.
       - name: promo_share
+        data_type: "{{ var('contract_types')[target.type].double }}"
         description: Share of merchandise sales made with a loyalty discount (0-1).
       - name: r_score
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
         description: Recency quintile, 5 = most recent.
         data_tests: &quintile
           - accepted_values:
@@ -40,12 +49,15 @@ models:
                 values: [1, 2, 3, 4, 5]
                 quote: false
       - name: f_score
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
         description: Frequency quintile, 5 = most baskets.
         data_tests: *quintile
       - name: m_score
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
         description: Monetary quintile, 5 = highest spend.
         data_tests: *quintile
       - name: rfm_segment
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: Segment from the R, F and M scores.
         data_tests:
           - not_null
@@ -54,6 +66,7 @@ models:
                 values: ["1. Champions", "2. Loyal", "3. At risk", "4. New / occasional",
                          "5. Lapsed", "6. Needs attention"]
       - name: deal_segment
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: Full-price, balanced, deal-leaning or deal-dependent; null with no positive spend.
         data_tests:
           - accepted_values:
@@ -62,6 +75,9 @@ models:
                          "3. Deal-leaning (40-55%)", "4. Deal-dependent (55%+)"]
 
   - name: mart_revenue_bridge
+    config:
+      contract:
+        enforced: true
     description: >
       Revenue bridge: the change in merchandise sales between consecutive
       quarters, split into a trips effect and a basket value effect with the
@@ -74,41 +90,56 @@ models:
             combination_of_columns: [base_quarter, department, brand]
     columns:
       - name: bridge
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: Label, for example "Q3 2017 to Q4 2017".
         data_tests: [not_null]
       - name: base_quarter
+        data_type: "{{ var('contract_types')[target.type].int }}"
         description: Quarter number the change is measured from.
       - name: compare_quarter
+        data_type: "{{ var('contract_types')[target.type].int }}"
         description: The next quarter (base_quarter + 1).
       - name: department
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: Store department.
         data_tests: [not_null]
       - name: brand
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: National or Private (own brand).
         data_tests:
           - accepted_values:
               arguments:
                 values: ["National", "Private"]
       - name: is_own_brand
+        data_type: "{{ var('contract_types')[target.type].boolean }}"
         description: True for own-brand (Private) products.
       - name: base_trips
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
         description: Store-wide merchandise baskets in the base quarter (the same on every row of a pair).
       - name: compare_trips
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
         description: Store-wide merchandise baskets in the compare quarter.
       - name: base_sales
+        data_type: "{{ var('contract_types')[target.type].double }}"
         description: The segment's merchandise sales in the base quarter.
       - name: compare_sales
+        data_type: "{{ var('contract_types')[target.type].double }}"
         description: The segment's merchandise sales in the compare quarter.
       - name: base_spend_per_trip
+        data_type: "{{ var('contract_types')[target.type].double }}"
         description: Segment sales per store-wide trip in the base quarter; summed over segments, the basket value.
       - name: compare_spend_per_trip
+        data_type: "{{ var('contract_types')[target.type].double }}"
         description: Segment sales per store-wide trip in the compare quarter.
       - name: sales_change
+        data_type: "{{ var('contract_types')[target.type].double }}"
         description: compare_sales - base_sales; always equals trips_effect + basket_value_effect.
       - name: trips_effect
+        data_type: "{{ var('contract_types')[target.type].double }}"
         description: Change in trips x the segment's average spend per trip over the two quarters.
         data_tests: [not_null]
       - name: basket_value_effect
+        data_type: "{{ var('contract_types')[target.type].double }}"
         description: Change in the segment's spend per trip x the average trip count over the two quarters.
         data_tests: [not_null]
 
@@ -170,6 +201,9 @@ models:
                 values: ["1. Champions", "2. Loyal", "3. At risk", "4. New / occasional", "5. Lapsed", "6. Needs attention"]
 
   - name: mart_rfm_migration
+    config:
+      contract:
+        enforced: true
     description: >
       Households moving between RFM segments from one scored month-end to the
       next. Entrants (first trip during the month) come from
@@ -180,12 +214,15 @@ models:
             combination_of_columns: [snapshot_date, from_segment, to_segment]
     columns:
       - name: snapshot_date
+        data_type: "{{ var('contract_types')[target.type].date }}"
         description: The month-end households moved to.
         data_tests: [not_null]
       - name: previous_snapshot_date
+        data_type: "{{ var('contract_types')[target.type].date }}"
         description: The scored month-end before it.
         data_tests: [not_null]
       - name: from_segment
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: Segment last month, or '0. First trip this month'.
         data_tests:
           - accepted_values:
@@ -193,6 +230,7 @@ models:
                 values: ["0. First trip this month", "1. Champions", "2. Loyal", "3. At risk",
                          "4. New / occasional", "5. Lapsed", "6. Needs attention"]
       - name: to_segment
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: Segment this month.
         data_tests:
           - not_null
@@ -200,8 +238,10 @@ models:
               arguments:
                 values: ["1. Champions", "2. Loyal", "3. At risk", "4. New / occasional", "5. Lapsed", "6. Needs attention"]
       - name: is_unchanged
+        data_type: "{{ var('contract_types')[target.type].boolean }}"
         description: True when the household stayed in the same segment.
       - name: households
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
         description: Households making this move.
         data_tests:
           - dbt_utils.accepted_range:
@@ -209,6 +249,9 @@ models:
                 min_value: 1
 
   - name: mart_coupon_redemptions
+    config:
+      contract:
+        enforced: true
     description: >
       One row per coupon redemption, flagged habitual when the household bought
       any product the coupon covers in the 56 days before (the published
@@ -216,26 +259,40 @@ models:
       redeemed-product versions are in mart_coupon_redemption_lookbacks.
     columns:
       - name: redemption_id
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
         description: Primary key, stable across runs (ordered by date, household, coupon, campaign).
         data_tests: [unique, not_null]
       - name: household_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: Foreign key to dim_household.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_household')
                 field: household_id
+      - name: coupon_upc
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        description: Coupon redeemed.
       - name: campaign_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: Foreign key to dim_campaign.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_campaign')
                 field: campaign_id
+      - name: campaign_type
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        description: "Type A, B or C: the type of the coupon's campaign."
+      - name: redemption_date
+        data_type: "{{ var('contract_types')[target.type].date }}"
+        description: Day the coupon was redeemed.
       - name: is_scored
+        data_type: "{{ var('contract_types')[target.type].boolean }}"
         description: False for redemptions before 26 Feb 2017, which lack a full 56-day look-back.
         data_tests: [not_null]
       - name: is_habitual
+        data_type: "{{ var('contract_types')[target.type].boolean }}"
         description: True when a covered product was bought in the 56 days before redeeming.
         data_tests: [not_null]
 
@@ -352,6 +409,9 @@ models:
         data_tests: [not_null]
 
   - name: mart_basket_affinity
+    config:
+      contract:
+        enforced: true
     description: >
       Category pairs bought in the same basket, among the 40 categories in the
       most baskets, kept when seen together in 500+ baskets.
@@ -363,17 +423,27 @@ models:
           arguments:
             expression: "category_a < category_b"
     columns:
+      - name: category_a
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        description: First category of the pair (alphabetically first).
+      - name: category_b
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        description: Second category of the pair.
       - name: baskets_together
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
         description: Baskets containing both categories.
         data_tests:
           - dbt_utils.accepted_range:
               arguments:
                 min_value: 500
       - name: support_pct
+        data_type: "{{ var('contract_types')[target.type].double }}"
         description: Share of all baskets containing both categories, in percent.
       - name: confidence_a_to_b_pct
+        data_type: "{{ var('contract_types')[target.type].double }}"
         description: Of baskets with category A, the percent that also contain B.
       - name: lift
+        data_type: "{{ var('contract_types')[target.type].double }}"
         description: How many times more often the pair appears than if bought independently.
         data_tests:
           - dbt_utils.accepted_range:
@@ -382,6 +452,9 @@ models:
                 inclusive: false
 
   - name: fct_campaign_spend_panel
+    config:
+      contract:
+        enforced: true
     description: >
       Household x campaign x period panel of weekly merchandise spend, the input
       to the difference-in-differences test. Treated = targeted by the campaign;
@@ -392,13 +465,18 @@ models:
             combination_of_columns: [campaign_id, household_id, period]
     columns:
       - name: campaign_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: Foreign key to dim_campaign.
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_campaign')
                 field: campaign_id
+      - name: campaign_type
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        description: Type A, B or C.
       - name: household_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: Foreign key to dim_household.
         data_tests:
           - relationships:
@@ -406,6 +484,7 @@ models:
                 to: ref('dim_household')
                 field: household_id
       - name: treated
+        data_type: "{{ var('contract_types')[target.type].int }}"
         description: 1 if the campaign targeted this household, 0 for the never-targeted control group.
         data_tests:
           - accepted_values:
@@ -413,12 +492,23 @@ models:
                 values: [0, 1]
                 quote: false
       - name: period
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: placebo_pre, pre or post.
         data_tests:
           - accepted_values:
               arguments:
                 values: ["placebo_pre", "pre", "post"]
+      - name: window_start
+        data_type: "{{ var('contract_types')[target.type].date }}"
+        description: First day of the period.
+      - name: window_end
+        data_type: "{{ var('contract_types')[target.type].date }}"
+        description: Last day of the period.
+      - name: weeks
+        data_type: "{{ var('contract_types')[target.type].double }}"
+        description: Length of the period in weeks (days / 7).
       - name: weekly_spend
+        data_type: "{{ var('contract_types')[target.type].double }}"
         description: Merchandise sales in the window divided by its length in weeks; 0 if nothing bought.
         data_tests:
           - not_null
@@ -427,6 +517,9 @@ models:
                 min_value: 0
 
   - name: mart_campaign_did
+    config:
+      contract:
+        enforced: true
     description: >
       Difference-in-differences by campaign type as plain 2x2 means, for the
       launch and for a placebo window before launch. Confidence intervals and
@@ -437,18 +530,42 @@ models:
             combination_of_columns: [campaign_type, test]
     columns:
       - name: campaign_type
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: Type A, B or C.
         data_tests:
           - accepted_values:
               arguments:
                 values: ["Type A", "Type B", "Type C"]
       - name: test
+        data_type: "{{ var('contract_types')[target.type].text }}"
         description: launch (pre vs campaign window) or placebo (two windows before launch).
         data_tests:
           - accepted_values:
               arguments:
                 values: ["launch", "placebo"]
+      - name: campaigns
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
+        description: Campaigns of this type in the test.
+      - name: treated_households
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
+        description: Distinct households targeted by these campaigns.
+      - name: control_households
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
+        description: Distinct never-targeted control households.
+      - name: treated_before_weekly_spend
+        data_type: "{{ var('contract_types')[target.type].double }}"
+        description: Mean weekly merchandise spend of treated households, before.
+      - name: treated_after_weekly_spend
+        data_type: "{{ var('contract_types')[target.type].double }}"
+        description: Mean weekly merchandise spend of treated households, after.
+      - name: control_before_weekly_spend
+        data_type: "{{ var('contract_types')[target.type].double }}"
+        description: Mean weekly merchandise spend of control households, before.
+      - name: control_after_weekly_spend
+        data_type: "{{ var('contract_types')[target.type].double }}"
+        description: Mean weekly merchandise spend of control households, after.
       - name: did_weekly_spend
+        data_type: "{{ var('contract_types')[target.type].double }}"
         description: >
           (treated after - treated before) - (control after - control before), in
           dollars per household per week. A non-zero placebo value means the

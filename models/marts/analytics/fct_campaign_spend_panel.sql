@@ -79,9 +79,10 @@ select
     w.period,
     w.window_start,
     w.window_end,
-    ({{ days_between('w.window_start', 'w.window_end') }} + 1) / 7.0             as weeks,
-    coalesce(s.sales, 0) / (({{ days_between('w.window_start', 'w.window_end') }} + 1) / 7.0)
-                                                                                  as weekly_spend
+    -- DOUBLE on both engines (T-SQL makes int / 7.0 a NUMERIC): model contract.
+    cast(({{ days_between('w.window_start', 'w.window_end') }} + 1) / 7.0 as {{ double_type() }}) as weeks,
+    cast(coalesce(s.sales, 0) / (({{ days_between('w.window_start', 'w.window_end') }} + 1) / 7.0)
+         as {{ double_type() }})                                                  as weekly_spend
 from windows as w
 inner join panel_households as p
     on p.campaign_id = w.campaign_id

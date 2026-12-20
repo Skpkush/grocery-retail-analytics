@@ -1,0 +1,27 @@
+14:59:14  Running with dbt=1.12.8
+14:59:15  Registered adapter: duckdb=1.11.1
+14:59:16  Unable to do partial parsing because config vars, config profile, or config target have changed
+14:59:16  Unable to do partial parsing because profile has changed
+14:59:24  Found 34 models, 13 analyses, 152 data tests, 8 sources, 2 exposures, 16 metrics, 1013 macros, 6 semantic models, 7 unit tests
+14:59:24  
+14:59:24  Concurrency: 4 threads (target='dev')
+14:59:24  
+14:59:24  1 of 8 START freshness of completejourney.campaign_descriptions ................ [RUN]
+14:59:24  2 of 8 START freshness of completejourney.campaigns ............................ [RUN]
+14:59:24  3 of 8 START freshness of completejourney.coupon_redemptions ................... [RUN]
+14:59:24  4 of 8 START freshness of completejourney.coupons .............................. [RUN]
+14:59:24  3 of 8 PASS freshness of completejourney.coupon_redemptions .................... [PASS in 0.09s]
+14:59:24  1 of 8 PASS freshness of completejourney.campaign_descriptions ................. [PASS in 0.09s]
+14:59:24  2 of 8 PASS freshness of completejourney.campaigns ............................. [PASS in 0.09s]
+14:59:24  4 of 8 PASS freshness of completejourney.coupons ............................... [PASS in 0.09s]
+14:59:24  5 of 8 START freshness of completejourney.demographics ......................... [RUN]
+14:59:24  6 of 8 START freshness of completejourney.products ............................. [RUN]
+14:59:24  7 of 8 START freshness of completejourney.promotions ........................... [RUN]
+14:59:24  8 of 8 START freshness of completejourney.transactions ......................... [RUN]
+14:59:24  5 of 8 PASS freshness of completejourney.demographics .......................... [PASS in 0.08s]
+14:59:24  6 of 8 PASS freshness of completejourney.products .............................. [PASS in 0.08s]
+14:59:24  7 of 8 PASS freshness of completejourney.promotions ............................ [PASS in 0.08s]
+14:59:24  8 of 8 PASS freshness of completejourney.transactions .......................... [PASS in 0.08s]
+14:59:24  
+14:59:24  Finished running 8 sources in 0 hours 0 minutes and 0.52 seconds (0.52s).
+14:59:24  Done.

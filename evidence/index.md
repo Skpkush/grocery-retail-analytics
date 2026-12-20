@@ -28,6 +28,7 @@ fixture instead of the full data), **pending** or **blocked**.
 | Task | What | Status | Evidence |
 |---|---|---|---|
 | R2-01 | Cross-database macros (booleans, time zone, dates, types) and a `fabric` target in `profiles.yml` | passed for DuckDB and the offline compile (30 of 30 relations identical to the Release 1 baseline, doubles to 6 dp; 34 models and 152 data tests compile for Fabric with no connection, T-SQL lint clean). Not yet run on Fabric: that is R2-07 | `02_parity/README.md`, `02_parity/duckdb_r2_vs_r1_baseline.md`, `02_parity/fabric_compile.md`, `tests/test_fabric_compile.py` |
+| R2-02 | Contracts on the 14 published marts, generic `count_within_limit` test, dbt Semantic Layer, delivery freshness, slim CI | passed on DuckDB (contracts enforced: a type change stops the build; 30 of 30 relations still identical to R1; MetricFlow reproduces 22 of 22 metric checks against the control totals; freshness passes, warns at 10 days and errors at 20; slim CI builds 20 parents and tests only the changed mart). Fabric contract types are checked at the first Fabric run (R2-07); the pull-request path runs on GitHub at the next PR | `02_contracts/README.md`, `02_contracts/metric_checks.md`, `models/marts/_semantic_layer.yml`, `scripts/slim_ci.sh`, `tests/test_r2_contracts.py` |
 
 ## Failure test matrix
 

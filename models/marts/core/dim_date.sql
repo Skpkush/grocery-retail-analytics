@@ -19,7 +19,7 @@ select
     cast({{ date_part_of('quarter', 'date_day') }} as int)                 as quarter_number,
     concat('Q', {{ date_part_of('quarter', 'date_day') }}, ' ', {{ date_part_of('year', 'date_day') }})
                                                                             as quarter_name,
-    {{ iso_day_of_week('date_day') }}                                       as day_of_week,
+    cast({{ iso_day_of_week('date_day') }} as bigint)                       as day_of_week,
     {{ day_label('date_day') }}                                             as day_name,
     case date_day
         when cast('2017-02-05' as date) then 'Super Bowl'

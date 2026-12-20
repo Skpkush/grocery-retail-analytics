@@ -3,8 +3,9 @@
 
 select
     household_id,
-    recency_days,
-    frequency                       as baskets,
+    -- BIGINT on both engines (T-SQL DATEDIFF and COUNT return INT): model contract.
+    cast(recency_days as bigint)    as recency_days,
+    cast(frequency as bigint)       as baskets,
     round(monetary, 2)              as annual_sales,
     round(promo_share, 4)           as promo_share,
     r_score,

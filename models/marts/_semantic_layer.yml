@@ -1,0 +1,288 @@
+version: 2
+
+# dbt Semantic Layer (R2-02): the headline metrics defined once, queryable with
+# MetricFlow (`mf query`). Time spine: dim_date (models/marts/core/_core__models.yml).
+#
+# MetricFlow runs on the DuckDB warehouse. It has no Fabric engine, so on Fabric
+# the same definitions are served by the Power BI model's measures (Release 3);
+# evidence/02_semantic_layer/ shows these metrics reproducing the control totals.
+#
+# Filters are written as `flag = 1`, which DuckDB and T-SQL both accept.
+
+semantic_models:
+  - name: baskets
+    description: One row per shopping trip (merchandise baskets only), from fct_baskets.
+    model: ref('fct_baskets')
+    defaults:
+      agg_time_dimension: business_date
+    entities:
+      - name: basket
+        type: primary
+        expr: basket_id
+      - name: household
+        type: foreign
+        expr: household_id
+      - name: store
+        type: foreign
+        expr: store_id
+    dimensions:
+      - name: business_date
+        type: time
+        type_params:
+          time_granularity: day
+    measures:
+      - name: trips
+        description: Merchandise baskets.
+        agg: count
+        expr: basket_id
+      - name: merchandise_sales
+        description: Net merchandise sales (after loyalty and coupon-match discounts).
+        agg: sum
+        expr: sales_value
+      - name: merchandise_units
+        description: Units in merchandise baskets (fuel excluded).
+        agg: sum
+        expr: units
+      - name: gross_sales
+        description: Shelf price before the loyalty and coupon-match discounts.
+        agg: sum
+        expr: gross_sales
+      - name: total_discount
+        description: Loyalty, manufacturer coupon and coupon-match discounts.
+        agg: sum
+        expr: total_discount
+      - name: shelf_value
+        description: Net sales plus every discount, the price before any discount.
+        agg: sum
+        expr: sales_value + total_discount
+      - name: shopping_households
+        description: Households with at least one merchandise trip.
+        agg: count_distinct
+        expr: household_id
+
+  - name: sales_lines
+    description: >
+      One row per transaction line with a known product, from fct_sales. Lines
+      have no ID of their own (identical lines are legitimate), so the entity is
+      declared without a key column. Used for product cuts such as own brand.
+    model: ref('fct_sales')
+    primary_entity: sales_line
+    defaults:
+      agg_time_dimension: business_date
+    entities:
+      - name: product
+        type: foreign
+        expr: product_id
+      - name: household
+        type: foreign
+        expr: household_id
+    dimensions:
+      - name: business_date
+        type: time
+        type_params:
+          time_granularity: day
+    measures:
+      - name: line_merchandise_sales
+        description: Net sales of merchandise lines (same total as merchandise_sales).
+        agg: sum
+        expr: case when is_merch = 1 then sales_value else 0 end
+
+  - name: products
+    description: Product master, from dim_product.
+    model: ref('dim_product')
+    entities:
+      - name: product
+        type: primary
+        expr: product_id
+    dimensions:
+      - name: department
+        type: categorical
+      - name: brand
+        type: categorical
+        description: National or Private (the retailer's own brand).
+      - name: product_category
+        type: categorical
+
+  - name: households
+    description: Every shopping household, from dim_household.
+    model: ref('dim_household')
+    entities:
+      - name: household
+        type: primary
+        expr: household_id
+    dimensions:
+      - name: income_band
+        type: categorical
+      - name: age
+        type: categorical
+      - name: has_demographics
+        type: categorical
+
+  - name: rfm_segments
+    description: RFM and deal segment of each merchandise household, from mart_rfm_segments.
+    model: ref('mart_rfm_segments')
+    entities:
+      - name: household
+        type: primary
+        expr: household_id
+    dimensions:
+      - name: rfm_segment
+        type: categorical
+      - name: deal_segment
+        type: categorical
+
+  - name: coupon_redemptions
+    description: One row per coupon redemption, from mart_coupon_redemptions.
+    model: ref('mart_coupon_redemptions')
+    defaults:
+      agg_time_dimension: redemption_date
+    entities:
+      - name: redemption
+        type: primary
+        expr: redemption_id
+      - name: household
+        type: foreign
+        expr: household_id
+    dimensions:
+      - name: redemption_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: campaign_type
+        type: categorical
+    measures:
+      - name: redemptions
+        description: Coupon redemptions.
+        agg: count
+        expr: redemption_id
+      - name: scored_redemptions
+        description: Redemptions with a full 56-day look-back inside the data.
+        agg: sum
+        expr: case when is_scored = 1 then 1 else 0 end
+      - name: habitual_scored_redemptions
+        description: Scored redemptions by a household that bought a covered product in the 56 days before.
+        agg: sum
+        expr: case when is_scored = 1 and is_habitual = 1 then 1 else 0 end
+
+metrics:
+  - name: merchandise_sales
+    label: Merchandise sales
+    description: Net merchandise sales in dollars. Full year 2017 control total $4,198,539.71.
+    type: simple
+    type_params:
+      measure: merchandise_sales
+
+  - name: trips
+    label: Trips
+    description: Merchandise baskets. Full year 2017 control total 141,180.
+    type: simple
+    type_params:
+      measure: trips
+
+  - name: basket_value
+    label: Basket value
+    description: Merchandise sales per trip, the second factor of the revenue bridge.
+    type: ratio
+    type_params:
+      numerator: merchandise_sales
+      denominator: trips
+
+  - name: shopping_households
+    label: Shopping households
+    description: Distinct households with a merchandise trip. Full year 2017 control total 2,467.
+    type: simple
+    type_params:
+      measure: shopping_households
+
+  - name: sales_per_household
+    label: Sales per household
+    type: ratio
+    type_params:
+      numerator: merchandise_sales
+      denominator: shopping_households
+
+  - name: merchandise_units
+    label: Merchandise units
+    type: simple
+    type_params:
+      measure: merchandise_units
+
+  - name: gross_sales
+    label: Gross sales
+    description: Shelf price before the loyalty and coupon-match discounts.
+    type: simple
+    type_params:
+      measure: gross_sales
+
+  - name: total_discount
+    label: Total discount
+    type: simple
+    type_params:
+      measure: total_discount
+
+  - name: discount_rate
+    label: Discount rate
+    description: Share of the pre-discount price given away as discounts.
+    type: derived
+    type_params:
+      expr: total_discount / shelf_value
+      metrics:
+        - name: total_discount
+        - name: shelf_value
+
+  - name: shelf_value
+    label: Shelf value
+    description: Net sales plus every discount.
+    type: simple
+    type_params:
+      measure: shelf_value
+
+  - name: own_brand_share
+    label: Own-brand share of sales
+    description: Share of merchandise sales from the retailer's own brand (brand = Private).
+    type: ratio
+    type_params:
+      numerator:
+        name: line_merchandise_sales
+        filter: "{{ Dimension('product__brand') }} = 'Private'"
+        alias: own_brand_sales
+      denominator: line_merchandise_sales
+
+  - name: line_merchandise_sales
+    label: Merchandise sales (line level)
+    description: Same total as merchandise_sales, from the lines, so it can be cut by product.
+    type: simple
+    type_params:
+      measure: line_merchandise_sales
+
+  - name: coupon_redemptions
+    label: Coupon redemptions
+    description: Control total 2,102.
+    type: simple
+    type_params:
+      measure: redemptions
+
+  - name: scored_redemptions
+    label: Scored coupon redemptions
+    description: Redemptions with a full look-back window. Control total 2,046.
+    type: simple
+    type_params:
+      measure: scored_redemptions
+
+  - name: habitual_scored_redemptions
+    label: Habitual scored redemptions
+    description: Control total 1,036.
+    type: simple
+    type_params:
+      measure: habitual_scored_redemptions
+
+  - name: habitual_redemption_rate
+    label: Habitual redemption rate
+    description: >
+      Share of scored redemptions where the household bought a covered product
+      in the 56 days before (1,036 of 2,046, 50.6%). A proxy: an earlier
+      purchase does not show the coupon changed nothing.
+    type: ratio
+    type_params:
+      numerator: habitual_scored_redemptions
+      denominator: scored_redemptions

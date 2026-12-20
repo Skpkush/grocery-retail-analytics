@@ -55,9 +55,11 @@ pairs as (
 select
     pairs.category_a,
     pairs.category_b,
-    pairs.together                                                        as baskets_together,
-    round(100.0 * pairs.together / total.n, 2)                            as support_pct,
-    round(100.0 * pairs.together / ta.baskets, 1)                         as confidence_a_to_b_pct,
+    -- Explicit types for the model contract: T-SQL makes COUNT(*) an INT and
+    -- 100.0 * a / b a NUMERIC, where DuckDB gives BIGINT and DOUBLE.
+    cast(pairs.together as bigint)                                        as baskets_together,
+    cast(round(100.0 * pairs.together / total.n, 2) as {{ double_type() }}) as support_pct,
+    cast(round(100.0 * pairs.together / ta.baskets, 1) as {{ double_type() }}) as confidence_a_to_b_pct,
     -- Doubles before multiplying: on T-SQL, COUNT(*) is a 32-bit INT and these products overflow it.
     round(pairs.together * cast(total.n as {{ double_type() }})
           / (cast(ta.baskets as {{ double_type() }}) * tb.baskets), 2)  as lift

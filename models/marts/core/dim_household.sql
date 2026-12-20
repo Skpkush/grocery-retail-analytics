@@ -36,7 +36,7 @@ select
     coalesce(d.household_size, 'Unknown')   as household_size,
     coalesce(d.household_comp, 'Unknown')   as household_comp,
     coalesce(d.kids_count, 'Unknown')       as kids_count,
-    coalesce(t.campaigns_received, 0)       as campaigns_received
+    cast(coalesce(t.campaigns_received, 0) as bigint) as campaigns_received
 from shoppers as s
 left join demographics as d on d.household_id = s.household_id
 left join targeted as t on t.household_id = s.household_id

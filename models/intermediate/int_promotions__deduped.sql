@@ -10,6 +10,6 @@ select
     min(case when mailer_location <> '0' then mailer_location end)   as mailer_location,
     {{ any_true("display_location <> '0'") }}                         as on_display,
     {{ any_true("mailer_location <> '0'") }}                          as in_mailer,
-    count(*)                                                      as source_rows
+    cast(count(*) as bigint)                                      as source_rows
 from {{ ref('stg_completejourney__promotions') }}
 group by product_id, store_id, week

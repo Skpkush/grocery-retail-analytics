@@ -29,7 +29,7 @@ moves as (
         m.previous_snapshot_date,
         coalesce(p.rfm_segment, '0. First trip this month')   as from_segment,
         c.rfm_segment                                         as to_segment,
-        count(*)                                              as households
+        cast(count(*) as bigint)                              as households
     from scored_months as m
     inner join scored as c
         on c.snapshot_date = m.snapshot_date

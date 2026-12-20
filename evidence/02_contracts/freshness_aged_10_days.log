@@ -1,0 +1,26 @@
+14:40:54  Running with dbt=1.12.8
+14:40:54  Registered adapter: duckdb=1.11.1
+14:40:55  Unable to do partial parsing because saved manifest not found. Starting full parse.
+14:41:03  Found 34 models, 13 analyses, 152 data tests, 8 sources, 2 exposures, 16 metrics, 1013 macros, 6 semantic models, 7 unit tests
+14:41:03  
+14:41:03  Concurrency: 4 threads (target='dev')
+14:41:03  
+14:41:04  1 of 8 START freshness of completejourney.campaign_descriptions ................ [RUN]
+14:41:04  2 of 8 START freshness of completejourney.campaigns ............................ [RUN]
+14:41:04  3 of 8 START freshness of completejourney.coupon_redemptions ................... [RUN]
+14:41:04  4 of 8 START freshness of completejourney.coupons .............................. [RUN]
+14:41:04  2 of 8 PASS freshness of completejourney.campaigns ............................. [PASS in 0.17s]
+14:41:04  3 of 8 PASS freshness of completejourney.coupon_redemptions .................... [PASS in 0.17s]
+14:41:04  4 of 8 PASS freshness of completejourney.coupons ............................... [PASS in 0.17s]
+14:41:04  1 of 8 PASS freshness of completejourney.campaign_descriptions ................. [PASS in 0.18s]
+14:41:04  5 of 8 START freshness of completejourney.demographics ......................... [RUN]
+14:41:04  6 of 8 START freshness of completejourney.products ............................. [RUN]
+14:41:04  7 of 8 START freshness of completejourney.promotions ........................... [RUN]
+14:41:04  8 of 8 START freshness of completejourney.transactions ......................... [RUN]
+14:41:04  5 of 8 PASS freshness of completejourney.demographics .......................... [PASS in 0.11s]
+14:41:04  6 of 8 PASS freshness of completejourney.products .............................. [PASS in 0.13s]
+14:41:04  8 of 8 WARN freshness of completejourney.transactions .......................... [WARN in 0.12s]
+14:41:04  7 of 8 PASS freshness of completejourney.promotions ............................ [PASS in 0.13s]
+14:41:04  
+14:41:04  Finished running 8 sources in 0 hours 0 minutes and 0.80 seconds (0.80s).
+14:41:04  Done.

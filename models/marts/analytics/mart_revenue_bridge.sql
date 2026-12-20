@@ -25,7 +25,7 @@ with quarter_trips as (
     select
         d.quarter_number,
         {{ dbt.any_value('d.quarter_name') }} as quarter_name,
-        count(*)                   as trips
+        cast(count(*) as bigint)   as trips
     from {{ ref('fct_baskets') }} as b
     inner join {{ ref('dim_date') }} as d
         on d.date_key = b.business_date

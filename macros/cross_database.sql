@@ -251,7 +251,8 @@
 {%- endmacro %}
 
 {% macro fabric__month_label(date_expression) -%}
-    concat(left(datename(month, {{ date_expression }}), 3), ' ', datename(year, {{ date_expression }}))
+    {#- DATENAME returns NVARCHAR; cast so the column type matches the contract. -#}
+    cast(concat(left(datename(month, {{ date_expression }}), 3), ' ', datename(year, {{ date_expression }})) as varchar(8000))
 {%- endmacro %}
 
 
@@ -265,7 +266,7 @@
 {%- endmacro %}
 
 {% macro fabric__day_label(date_expression) -%}
-    left(datename(weekday, {{ date_expression }}), 3)
+    cast(left(datename(weekday, {{ date_expression }}), 3) as varchar(8000))
 {%- endmacro %}
 
 

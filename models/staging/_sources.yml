@@ -12,16 +12,26 @@ version: 2
 # (loaded by src/retail/fabric_load.py, R2-04), read by the Warehouse through
 # three-part names: <lakehouse>.dbo.<table>.
 #
-# Freshness: not configured. The dataset is a fixed snapshot of calendar year 2017,
-# so a freshness check would always fail and tell us nothing. On a live feed,
-# transactions would get `loaded_at_field: transaction_timestamp` with
-# warn_after 1 day / error_after 2 days.
+# Freshness (R2-02) measures delivery, not business time. The dataset is a fixed
+# snapshot of 2017, so max(transaction_timestamp) would always be years old and
+# say nothing. What can go stale is the delivery: each table should be landed at
+# least weekly. `loaded_at_query` reads the time each table was last landed from
+# the delivery manifest (macros/landed_at.sql): data/landing/manifest.json on
+# DuckDB, <lakehouse>.dbo.delivery_manifest on Fabric (R2-04).
+# Run with `dbt source freshness` (not part of `dbt build`). Not run on the `ci`
+# target: the committed CSV sample has no delivery manifest.
 
 sources:
   - name: completejourney
     description: Raw Complete Journey tables, one file per table, as published.
     database: "{{ env_var('FABRIC_LAKEHOUSE', 'retail_lakehouse') if target.type == 'fabric' else target.database }}"
     schema: "{{ 'dbo' if target.type == 'fabric' else target.schema }}"
+    config:
+      freshness:
+        warn_after: {count: 8, period: day}
+        error_after: {count: 15, period: day}
+      # Rendered when freshness runs, so macros and source_node are available.
+      loaded_at_query: "{{ landed_at_query(source_node.name) }}"
     meta:
       external_location: "{{ 'sample_data/{name}.csv' if target.name == 'ci' else env_var('RETAIL_LANDING_DIR', 'data/landing') ~ '/{name}.parquet' }}"
     tables:
