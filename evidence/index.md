@@ -20,6 +20,7 @@ fixture instead of the full data), **pending** or **blocked**.
 | R1-10 | Executive brief, README entry points (DA / Power BI / AE), interview Q&A | passed (62 facts, each from a warehouse query, an analysis or a tested results file, listed with its check; the templates contain no typed-in numbers; SQL facts re-run to the committed values; README test counts match the dbt manifest and its findings numbers appear in the generated reports; insights coupon and promotion items reworded to match R1-06/R1-07) | `reports/executive_brief.md`, `reports/executive_brief.json`, `docs/interview_qa.md`, `tests/test_executive_brief.py` |
 | Power BI wording | Report text, model descriptions and design guide brought in line with R1-06 to R1-08 before tagging v2.1 | passed (no retired claim in any report visual, TMDL file, the generator or the design guide; the saved report already has the generator's wording; recommendation cards match `findings.json`; exported promotion intervals resample products; the 58 reconciled values unchanged) | `tests/test_powerbi_wording.py`, `powerbi/tools/build_report.py --sync-text` |
 | Gate 1 pre-check | Full pipeline, both dbt builds, control totals, full test suite including the full-data tests | passed (dbt 189 pass / 0 error on the full data and the CI sample; 23 of 23 control totals; pytest 80 passed + 3 full-data passed; ruff clean) | `02_gate1/summary.md` and its logs |
+| R1-11 | Checkpoint without AI: rebuild the bridge, explain the clustered bootstrap, notes | pending (moved to the end of the project by the owner on 20 Dec 2026; see Plan changes) | `01_checkpoint/` |
 | Baseline | Control totals on the full data | passed (23 of 23, bridge included) | `01_baseline/control_totals.md`, `scripts/control_totals.py` |
 
 ## Failure test matrix
@@ -31,3 +32,9 @@ fixture instead of the full data), **pending** or **blocked**.
 | F03 | R1 | passed (CI sample and full data) | `01_baseline/failure_tests.md` |
 | F05 | R1 | passed (CI sample and full data) | `01_baseline/failure_tests.md` |
 | F08 | R1 | passed (CI sample and full data) | `01_baseline/rfm_migration.md` |
+
+## Plan changes
+
+| Date | Change | Why | Effect |
+|---|---|---|---|
+| 20 Dec 2026 | Release 2 and 3 work starts before R1-11, PR #1 merge and the v2.1 tag; R1-11, R2-09 and R3-07 (the checkpoints done without AI) move to the end | Owner's decision: build the complete project first, then study and pass the checkpoints | `release/2-fabric` branches from `release/1-da`, not `main`. v2.1 is not tagged until R1-11 passes, so "v2.1" is not claimed anywhere yet |
