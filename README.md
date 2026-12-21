@@ -209,7 +209,7 @@ sample_data/        CI sample (CSV), rebuilt by scripts/make_ci_sample.py
 src/retail/         ingest, Lakehouse loader, dbt and release runners, quality report, statistics, Power BI export, app logic
 tests/              pytest suite (warehouse, reconciliation, SQL guard, copilot)
 powerbi/            Power BI project (PBIP), theme and report builder
-docs/               data model, data quality, KPI definitions, methodology, recovery runbook, experiment brief, interview Q&A, screenshots
+docs/               data model, data quality, KPI definitions, methodology, recovery runbook, Fabric setup and access, experiment brief, interview Q&A, screenshots
 reports/            generated executive brief, findings, sensitivity, insights and reconciliation
 dbt_project.yml  packages.yml  profiles.yml (no secrets: DuckDB is a local file)
 ```
