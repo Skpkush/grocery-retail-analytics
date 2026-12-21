@@ -1,0 +1,97 @@
+# Recovery: releases, failed runs and how to get back to a good state
+
+This is the runbook for the warehouse that Power BI and the app read. It covers how
+a release goes live, what happens when one fails, and what to do about it.
+Release gating is R2-05; the rehearsal on Fabric is R2-08.
+
+## How a release goes live
+
+```
+landing files ──► dbt build in <schema>_staging ──► every test passed? ──► promote ──► <schema>
+                  (models, seeds, snapshots,           │ no                 one transaction
+                   every data and unit test)           ▼                   (all tables or none)
+                                                     blocked: nothing
+                                                     promoted, logged
+```
+
+| Step | Command | What it touches |
+|---|---|---|
+| 1. Staged build | `python -m retail.release` runs `dbt build --vars '{release_stage: true}'` | Only `<schema>_staging`: `main_staging` on DuckDB, `retail_staging` on Fabric (`generate_schema_name` in `macros/release.sql`) |
+| 2. Gate | the runner reads the staged build's `run_results.json` | Any error, failed test or skipped node blocks the release. Warnings do not; they are reported. |
+| 3. Promote | `dbt run-operation promote_release` | Inside **one transaction**, every published table (22 tables: models materialized as tables or incremental, seeds, snapshots) is replaced by its staged copy, and the release is written to `<schema>.release_log`. |
+
+- **Run a release:** `python -m retail.release`, or `python -m retail.release --target fabric`.
+- **Build and test only:** add `--stage-only`; nothing is promoted.
+- **Outcome:** the runner writes `target/release.json` and exits with 0 when the release is promoted, 1 when it is blocked or fails.
+- **Development builds:** a plain `dbt build` still builds straight into the live schema, as in Release 1. Use the release runner for anything people read.
+- **What readers see:** Power BI, the app and the app's SQL assistant read the live schema. The assistant's schema description lists only `main`, and unqualified table names resolve to `main`.
+- **Views:** the `stg_*` views read the sources directly. They exist only in the staging schema, as build-time objects, and nothing outside dbt reads them.
+
+## The release log
+
+`<schema>.release_log` holds one row per release attempt:
+
+| Column | Meaning |
+|---|---|
+| `release_id` | UTC time plus git commit, e.g. `20261221T093654Z-657b592` |
+| `status` | `promoted`, `blocked` (a test failed; nothing changed) or `failed` (the promotion failed and was rolled back; nothing changed) |
+| `tables_promoted` | 22 for a promotion, 0 otherwise |
+| `detail` | The failed nodes, or the promotion error |
+| `logged_at` | When the row was written |
+
+**The live schema always holds the newest `promoted` release in this log.** A
+`blocked` or `failed` row never changes the live tables.
+
+```sql
+select * from main.release_log order by logged_at desc;      -- DuckDB
+select * from retail.release_log order by logged_at desc;    -- Fabric
+```
+
+## Failure scenarios
+
+### F09: a test fails, or the run fails after staging
+
+| What happens | What the reader sees | What to do |
+|---|---|---|
+| A delivery breaks a test (for example duplicate product keys) | The last good release, unchanged. The staging schema holds the half-built, blocked state; dbt skips everything downstream of the failed test. | Read `detail` in `release_log` and `target/run_results.json`. Fix the cause (usually ask for a corrected delivery), then rerun `python -m retail.release`. |
+| The promotion fails part-way (lost connection, capacity paused, a lock) | The last good release, unchanged: the transaction rolls back every table it had already replaced. | Rerun `python -m retail.release`. Nothing needs cleaning up first. |
+| The staged build itself crashes or is cancelled | The last good release, unchanged: nothing is promoted. There may be no `release_log` row, because the runner did not get that far. | Rerun `python -m retail.release`. |
+
+**Why a retry is safe:**
+- The staged build is idempotent. Incremental models replace their window rather than appending (R1-03, F03 and F05).
+- Promotion replaces whole tables. So the same command can run any number of times, and it never doubles a row.
+
+**Tested** in `tests/test_release.py` on the CI sample, with four releases in a row on one warehouse:
+1. A good release is promoted, and the live tables equal the staged ones.
+2. A bad products delivery is blocked by `unique_stg_completejourney__products_product_id`. 135 nodes are skipped, and all 5 checked live tables are unchanged (EXCEPT ALL 0 / 0 against a snapshot).
+3. A corrected delivery passes, but the promotion is stopped on purpose after 5 of 22 tables (`--rehearse-fault-after 5`). It is rolled back, so the live tables are again unchanged.
+4. The retry is promoted. It has the same `fct_sales` row count, and the live tables equal a clean build from scratch on the same data.
+
+The release log reads `promoted, blocked, failed, promoted`.
+
+### Earlier scenarios (Release 1)
+
+| Scenario | Protection | Evidence |
+|---|---|---|
+| F01: empty target, then real data | An empty required source blocks the build; incremental models recover on the next run | `evidence/01_baseline/failure_tests.md` |
+| F02: stale or placeholder landing file | The landing manifest; placeholders are never loaded as data (also in the Lakehouse loader, R2-04) | same |
+| F03 / F05: replayed or replaced batch | Incremental models replace a 3-day window; reruns equal a full rebuild | same |
+| Repeated Lakehouse delivery | Unchanged tables are not rewritten; 0 rows added (R2-04) | `evidence/02_lakehouse/README.md` |
+
+## Getting back to a known good state
+
+| Situation | Action |
+|---|---|
+| A release was blocked or failed | Nothing to undo. Fix the cause and rerun. |
+| A promoted release turns out to be wrong (bad data that passed every test) | Land the corrected delivery and run a new release. Also add a test that would have caught it, so it cannot pass again. |
+| Need the previous numbers back now (DuckDB) | Restore the warehouse file from the copy taken before the release, or rebuild that release's commit: `git checkout <commit>` and then `python -m retail.release`. |
+| Need the previous numbers back now (Fabric) | Run a release from the previous commit (the `release_id` names it) on the same landed data. Or restore the whole warehouse from a Fabric restore point taken before the release. Table-level time travel cannot help here: the promotion drops and recreates each table, so the new table has no earlier history. Both routes are for the R2-08 rehearsal. |
+| The staging schema is in a bad state | Drop it (`drop schema main_staging cascade` on DuckDB). The next release rebuilds it from scratch; incremental models then do a full build. |
+
+## Costs and limits
+
+- **Storage.** Staging keeps a second copy of every table. The full-data DuckDB file was 233 MB before releases, 562 MB after the first one and 383 MB after the second: the dropped live tables leave free blocks that DuckDB reclaims later, so the file settles at roughly the size of both copies. On Fabric, storage is billed on OneLake, and the staging copy roughly doubles the warehouse's share.
+- **Copy, not swap.** The promotion copies each staged table (`create table ... as select`). Neither engine can rename a table across schemas, and the copy keeps the whole promotion inside one transaction. On the full data the promotion took 23 seconds on DuckDB, dbt start-up included.
+- **Constraints.** dbt contracts are enforced when the staged tables are built. The live copies keep the same column names and types, but not the NOT NULL constraints; the tests have already checked those values.
+- **Readers during a promotion.** On DuckDB, the app and Power BI export are separate processes that cannot open the file while the release writes to it. On Fabric, DDL inside a transaction takes schema-modification locks, so a query against a table being replaced waits until the commit. It never sees half a release.
+- **Not yet run on Fabric.** The promotion batch compiles to T-SQL and passes the offline lint (`scripts/fabric_compile_offline.py`, release pass): `set xact_abort on`, `begin transaction`, `drop table` and `create table as select` for each table, the log insert, then `commit`. Fabric documents DDL as allowed inside explicit transactions. Whether this exact batch commits and rolls back as it does on DuckDB is proved by R2-07 (first run) and R2-08 (recovery rehearsal with `--rehearse-fault-after`).

@@ -44,7 +44,8 @@ def table_counts() -> dict[str, int]:
     try:
         tables = con.execute(
             "SELECT table_name FROM information_schema.tables "
-            "WHERE table_type = 'BASE TABLE' ORDER BY table_name"
+            "WHERE table_type = 'BASE TABLE' AND table_schema = 'main' "  # the live release, not main_staging
+            "ORDER BY table_name"
         ).fetchall()
         return {t: con.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0] for (t,) in tables}
     finally:

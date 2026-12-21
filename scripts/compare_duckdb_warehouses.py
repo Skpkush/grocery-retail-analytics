@@ -34,7 +34,8 @@ import duckdb
 def relations(con: duckdb.DuckDBPyConnection, db: str) -> dict[str, str]:
     rows = con.execute(
         "select table_name, table_type from information_schema.tables "
-        "where table_catalog = ? and table_schema = 'main' order by table_name",
+        "where table_catalog = ? and table_schema = 'main' and table_name <> 'release_log' "
+        "order by table_name",  # release_log: the R2-05 release record, not a model
         [db],
     ).fetchall()
     return {name: kind for name, kind in rows}

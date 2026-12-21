@@ -79,7 +79,8 @@ def test_contract_column_order_matches_the_warehouse():
         for name in PUBLISHED_MARTS:
             built = [r[0] for r in con.execute(
                 "select column_name from information_schema.columns where table_name = ? "
-                "order by ordinal_position", [name]).fetchall()]
+                "and table_schema = 'main' order by ordinal_position",  # not main_staging (R2-05)
+                [name]).fetchall()]
             assert built == [c["name"] for c in entries[name]["columns"]], name
     finally:
         con.close()

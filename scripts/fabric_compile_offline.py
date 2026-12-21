@@ -17,6 +17,11 @@ R2-01 acceptance test: "offline Fabric compile clean". Two steps:
 A third pass compiles the Type 2 history demo (R2-03), which is disabled unless
 --vars '{type2_demo: true}': its delivery view, snapshot query and tests.
 
+A fourth pass renders the release statements (R2-05, macros/release.sql) with
+`dbt compile --inline`: the release log, and the promotion batch that replaces
+every live table inside one transaction. It is written to release_promotion.sql
+and linted like the models.
+
 This is a compile and a lint, not a run: whether Fabric executes the SQL is
 proved by the first green Fabric run (R2-07).
 
@@ -39,6 +44,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGET_PATH = ROOT / "target" / "fabric_offline"
 INCREMENTAL_PATH = ROOT / "target" / "fabric_offline_incremental"
 TYPE2_DEMO_PATH = ROOT / "target" / "fabric_offline_type2_demo"
+RELEASE_PATH = ROOT / "target" / "fabric_offline_release"
 
 # Pattern -> why T-SQL (Fabric Warehouse) rejects it.
 DUCKDB_ONLY = {
@@ -125,6 +131,7 @@ def compile_offline(target_path: Path, mode: str) -> tuple[bool, str]:
         "full": ["--exclude", "resource_type:unit_test", "resource_type:analysis"],
         "incremental": ["--select", "config.materialized:incremental"],
         "type2_demo": ["--select", "tag:type2_demo", "--vars", '{"type2_demo": true}'],
+        "release": ["--inline", "{{ release_sql_preview(fault_after=3) }}"],
     }[mode]
     args = [
         "compile", "--target", "fabric", "--target-path", str(target_path),
@@ -132,6 +139,9 @@ def compile_offline(target_path: Path, mode: str) -> tuple[bool, str]:
         *selection, "--no-populate-cache", "--quiet",
     ]
     result = dbtRunner().invoke(args)
+    if result.success and mode == "release":
+        sql = result.result.results[0].node.compiled_code
+        (target_path / "release_promotion.sql").write_text(sql, encoding="utf-8")
     if result.success:
         return True, ""
     return False, str(result.exception or "dbt compile failed; see the dbt log")
@@ -151,6 +161,11 @@ def compiled_nodes(target_path: Path = TARGET_PATH) -> dict[Path, str]:
     return nodes
 
 
+def release_tables(target_path: Path) -> int:
+    sql = (target_path / "release_promotion.sql").read_text(encoding="utf-8")
+    return len(re.findall(r"^\s*create table ", sql, flags=re.MULTILINE | re.IGNORECASE)) - 1  # minus release_log
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, help="write the summary as markdown to this file")
@@ -158,7 +173,7 @@ def main() -> int:
 
     lines = ["# Offline Fabric compile", ""]
     passes = [("first build", TARGET_PATH, "full"), ("incremental run", INCREMENTAL_PATH, "incremental"),
-              ("Type 2 demo", TYPE2_DEMO_PATH, "type2_demo")]
+              ("Type 2 demo", TYPE2_DEMO_PATH, "type2_demo"), ("release promotion", RELEASE_PATH, "release")]
     clean = True
     for label, target_path, mode in passes:
         ok, error = compile_offline(target_path, mode)
@@ -166,7 +181,10 @@ def main() -> int:
             lines += [f"Compile ({label}): **failed**: {error}", ""]
             print("\n".join(lines))
             return 1
-        nodes = compiled_nodes(target_path)
+        if mode == "release":
+            nodes = {target_path / "release_promotion.sql": "release"}
+        else:
+            nodes = compiled_nodes(target_path)
         kinds = Counter(nodes.values())
         problems = {p: lint(p.read_text(encoding="utf-8")) for p in sorted(nodes)}
         problems = {p: f for p, f in problems.items() if f}
@@ -179,7 +197,11 @@ def main() -> int:
                            "treated as existing, so is_incremental() is true",
             "type2_demo": f"the demo's {models} model, {kinds['snapshot']} snapshot and {kinds['test']} data tests "
                           "with --vars type2_demo: true",
+            "release": "the release log and the promotion batch ({} tables replaced in one transaction, "
+                       "with the rehearsal fault after 3)",
         }[mode]
+        if mode == "release":
+            what = what.format(release_tables(target_path))
         lines += [
             f"Compile ({label}): **passed**, {what}, `--target fabric`, no connection opened.",
             f"T-SQL lint ({label}): **{'clean' if not problems else f'{sum(map(len, problems.values()))} findings'}** "
