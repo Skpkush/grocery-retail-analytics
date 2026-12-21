@@ -44,10 +44,10 @@ flowchart LR
     B --> C["dbt staging<br/>8 views"]
     C --> D["dbt intermediate<br/>4 ephemeral models"]
     D --> E["dbt marts<br/>star schema + analytics marts"]
-    E --> F["Power BI report<br/>45 DAX measures"]
+    E --> F["Power BI report<br/>52 DAX measures"]
     E --> G["Streamlit app"]
     E --> H["src/retail/stats.py<br/>DiD regression, CIs"]
-    T["178 data tests<br/>7 unit tests"] -.->|"dbt build"| E
+    T["184 data tests<br/>7 unit tests"] -.->|"dbt build"| E
 ```
 
 dbt-duckdb reads the landed Parquet files directly, so there is no load step and no
@@ -113,7 +113,7 @@ costs or margins, so no savings or ROI are claimed.
 
 ## Data quality and testing
 
-`dbt build` runs **178 data tests and 7 unit tests** and passes with 0 errors and
+`dbt build` runs **184 data tests and 7 unit tests** and passes with 0 errors and
 0 warnings on both the full data and the CI sample.
 
 - **24 business data quality checks**, migrated from the original Python quality gate and
@@ -155,8 +155,12 @@ The report reads the dbt marts (exported to Parquet by `src/retail/export_powerb
 | **Customer Analytics:** RFM segments and spend by income and household type. | **Promotion Effectiveness:** discount share, coupon habitual rate and the campaign tests, with failed placebo checks highlighted. |
 
 The model is a star schema (Sales fact with Product, Household and Date dimensions) with
-45 DAX measures; the report layout is generated from code
-([`powerbi/tools/build_report.py`](powerbi/tools/build_report.py)).
+52 DAX measures, including a revenue bridge (trips and basket value effects by department)
+and RFM migration; a Time Comparison calculation group (quarter, month, to-date, week and
+rolling 4-week items) and a Metric field parameter; the report layout is generated from code
+([`powerbi/tools/build_report.py`](powerbi/tools/build_report.py)). The same model runs in
+Direct Lake on the Fabric Warehouse ([`powerbi/tools/make_direct_lake.py`](powerbi/tools/make_direct_lake.py));
+[`reports/filter_matrix.md`](reports/filter_matrix.md) shows what each slicer filters.
 
 ---
 

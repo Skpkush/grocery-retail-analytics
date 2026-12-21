@@ -1,7 +1,9 @@
-// The reconciled measure values (reports/reconciliation.md), as one query: one row per
-// value, keyed like reports/powerbi_dax_results.json. Runs unchanged on the Import model
-// (Power BI Desktop) and the Direct Lake model (Fabric). Results are written to the JSON by
-// powerbi/tools/dax_results.py and compared with SQL by `python -m retail.reconcile`.
+// The reconciled measure values (reports/reconciliation.md) as one query: one row per value,
+// keyed like reports/powerbi_dax_results.json. The original 58 from Release 1 come first, then
+// the R3-02 measures: Time Comparison, the partial-week rule, the revenue bridge and RFM
+// migration. Runs unchanged on the Import model (Power BI Desktop) and the Direct Lake model
+// (Fabric). powerbi/tools/dax_results.py writes the result to the JSON, and
+// `python -m retail.reconcile` compares it with SQL.
 DEFINE
 VAR Overall =
     {
@@ -75,9 +77,78 @@ VAR Lift =
         "Key", "promotion_lift/" & 'Promotion Lift'[promotion],
         "Value", CALCULATE ( [Promotion Lift %] )
     )
+VAR TimeComparison =
+    {
+        ( "time_comparison/Q4 2017/Net Sales/Prior Quarter", CALCULATE ( [Net Sales], 'Date'[quarter_number] = 4, 'Time Comparison'[Comparison] = "Prior Quarter" ) ),
+        ( "time_comparison/Q4 2017/Net Sales/QoQ Change %", CALCULATE ( [Net Sales], 'Date'[quarter_number] = 4, 'Time Comparison'[Comparison] = "QoQ Change %" ) ),
+        ( "time_comparison/Q4 2017/Avg Basket Value/QoQ Change %", CALCULATE ( [Avg Basket Value], 'Date'[quarter_number] = 4, 'Time Comparison'[Comparison] = "QoQ Change %" ) ),
+        ( "time_comparison/Q3 2017/Net Sales/Year to Date", CALCULATE ( [Net Sales], 'Date'[quarter_number] = 3, 'Time Comparison'[Comparison] = "Year to Date" ) ),
+        ( "time_comparison/December/Net Sales/Prior Month", CALCULATE ( [Net Sales], 'Date'[month_number] = 12, 'Time Comparison'[Comparison] = "Prior Month" ) ),
+        ( "time_comparison/December/Net Sales/MoM Change %", CALCULATE ( [Net Sales], 'Date'[month_number] = 12, 'Time Comparison'[Comparison] = "MoM Change %" ) ),
+        ( "time_comparison/November/Net Sales/Quarter to Date", CALCULATE ( [Net Sales], 'Date'[month_number] = 11, 'Time Comparison'[Comparison] = "Quarter to Date" ) ),
+        ( "time_comparison/week 52/Net Sales/WoW Change %", CALCULATE ( [Net Sales], 'Date'[retail_week] = 52, 'Time Comparison'[Comparison] = "WoW Change %" ) ),
+        ( "time_comparison/week 53/Net Sales/Rolling 4-Week Average", CALCULATE ( [Net Sales], 'Date'[retail_week] = 53, 'Time Comparison'[Comparison] = "Rolling 4-Week Average" ) )
+    }
+VAR PartialWeek =
+    {
+        ( "partial_week/weeks with WoW Growth %", COUNTROWS ( FILTER ( VALUES ( 'Date'[retail_week] ), NOT ISBLANK ( [WoW Growth %] ) ) ) ),
+        ( "partial_week/weeks with Rolling 4-Week Sales", COUNTROWS ( FILTER ( VALUES ( 'Date'[retail_week] ), NOT ISBLANK ( [Rolling 4-Week Sales] ) ) ) ),
+        ( "partial_week/WoW Growth %/week 3", CALCULATE ( [WoW Growth %], 'Date'[retail_week] = 3 ) ),
+        ( "partial_week/WoW Growth %/week 53", CALCULATE ( [WoW Growth %], 'Date'[retail_week] = 53 ) ),
+        ( "partial_week/Rolling 4-Week Sales/week 5", CALCULATE ( [Rolling 4-Week Sales], 'Date'[retail_week] = 5 ) ),
+        ( "partial_week/Rolling 4-Week Sales/week 53", CALCULATE ( [Rolling 4-Week Sales], 'Date'[retail_week] = 53 ) )
+    }
+VAR BridgeTotals =
+    {
+        ( "bridge/Q4 2017/total/Sales Change", CALCULATE ( [Bridge Sales Change], 'Date'[quarter_number] = 4 ) ),
+        ( "bridge/Q4 2017/total/Trips Effect", CALCULATE ( [Bridge Trips Effect], 'Date'[quarter_number] = 4 ) ),
+        ( "bridge/Q4 2017/total/Basket Value Effect", CALCULATE ( [Bridge Basket Value Effect], 'Date'[quarter_number] = 4 ) ),
+        ( "bridge/Q4 2017/own brand/Sales Change", CALCULATE ( [Bridge Sales Change], 'Date'[quarter_number] = 4, Product[brand] = "Private" ) ),
+        ( "bridge/Q4 2017/own brand/Trips Effect", CALCULATE ( [Bridge Trips Effect], 'Date'[quarter_number] = 4, Product[brand] = "Private" ) ),
+        ( "bridge/Q4 2017/own brand/Basket Value Effect", CALCULATE ( [Bridge Basket Value Effect], 'Date'[quarter_number] = 4, Product[brand] = "Private" ) ),
+        ( "bridge/Q2 2017/total/Trips Effect", CALCULATE ( [Bridge Trips Effect], 'Date'[quarter_number] = 2 ) ),
+        ( "bridge/Q2 2017/total/Basket Value Effect", CALCULATE ( [Bridge Basket Value Effect], 'Date'[quarter_number] = 2 ) )
+    }
+VAR BridgeDepartments =
+    SELECTCOLUMNS (
+        GENERATE (
+            FILTER ( VALUES ( Product[department] ), Product[department] IN { "GROCERY", "DRUG GM", "PRODUCE", "MEAT" } ),
+            VAR d = Product[department]
+            RETURN
+                {
+                    ( "bridge/Q4 2017/" & d & "/Trips Effect", CALCULATE ( [Bridge Trips Effect], 'Date'[quarter_number] = 4 ) ),
+                    ( "bridge/Q4 2017/" & d & "/Basket Value Effect", CALCULATE ( [Bridge Basket Value Effect], 'Date'[quarter_number] = 4 ) )
+                }
+        ),
+        "Key", [Value1], "Value", [Value2]
+    )
+VAR MigrationAtRisk =
+    SELECTCOLUMNS (
+        FILTER (
+            ADDCOLUMNS (
+                VALUES ( 'RFM Migration'[from_segment] ),
+                "@hh", CALCULATE ( [Migrating Households], 'RFM Migration'[to_segment] = "3. At risk" )
+            ),
+            NOT ISBLANK ( [@hh] )
+        ),
+        "Key", "migration/December 2017/3. At risk/from " & 'RFM Migration'[from_segment],
+        "Value", [@hh]
+    )
+VAR Migration =
+    {
+        ( "migration/December 2017/3. At risk/Moved In %", CALCULATE ( [Moved In %], 'RFM Migration'[to_segment] = "3. At risk" ) ),
+        ( "migration/December 2017/1. Champions/Stayed %", CALCULATE ( [Stayed %], 'RFM Migration'[from_segment] = "1. Champions" ) ),
+        ( "migration/December 2017/all/Migrating Households", [Migrating Households] ),
+        ( "migration/September 2017/3. At risk/Migrating Households", CALCULATE ( [Migrating Households], 'RFM Migration'[to_segment] = "3. At risk", 'Date'[quarter_number] = 3 ) )
+    }
 EVALUATE
 UNION (
     SELECTCOLUMNS ( Overall, "Key", [Value1], "Value", [Value2] ),
-    Rfm, Deal, Habitual, Departments, Lift
+    Rfm, Deal, Habitual, Departments, Lift,
+    SELECTCOLUMNS ( TimeComparison, "Key", [Value1], "Value", [Value2] ),
+    SELECTCOLUMNS ( PartialWeek, "Key", [Value1], "Value", [Value2] ),
+    SELECTCOLUMNS ( BridgeTotals, "Key", [Value1], "Value", [Value2] ),
+    BridgeDepartments, MigrationAtRisk,
+    SELECTCOLUMNS ( Migration, "Key", [Value1], "Value", [Value2] )
 )
 ORDER BY [Key]

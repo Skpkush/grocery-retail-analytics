@@ -4,19 +4,19 @@ table 'Promotion Lift'
 
 	/// How much higher sales were in promoted weeks than in the same product x store's unpromoted weeks. An observed association, not a causal effect.
 	measure 'Promotion Lift %' = DIVIDE ( MAX ( 'Promotion Lift'[lift_pct] ), 100 )
-		formatString: 0%
+		formatString: 0.0%
 		displayFolder: Promotions
 		lineageTag: 1a6108f0-ef92-4afc-a637-e91430c2f2c8
 
 	/// Low end of the 95% interval, products resampled.
 	measure 'Lift CI Low %' = DIVIDE ( MAX ( 'Promotion Lift'[ci_low_pct] ), 100 )
-		formatString: 0%
+		formatString: 0.0%
 		displayFolder: Promotions
 		lineageTag: 6ec3e066-ecf8-45da-9118-b958dc75adbb
 
 	/// High end of the 95% interval, products resampled.
 	measure 'Lift CI High %' = DIVIDE ( MAX ( 'Promotion Lift'[ci_high_pct] ), 100 )
-		formatString: 0%
+		formatString: 0.0%
 		displayFolder: Promotions
 		lineageTag: a6fa442a-1524-453c-8c5a-3afb0a402b8a
 

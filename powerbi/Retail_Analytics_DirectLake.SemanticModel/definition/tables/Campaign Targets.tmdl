@@ -23,7 +23,7 @@ table 'Campaign Targets'
 	column campaign_start_date
 		dataType: dateTime
 		isHidden
-		formatString: yyyy-mm-dd
+		formatString: mmm d, yyyy
 		lineageTag: 7c4e2b9a-3f6d-4185-a2e0-9b1d5c8f6e27
 		summarizeBy: none
 		sourceColumn: campaign_start_date

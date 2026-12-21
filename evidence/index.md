@@ -39,6 +39,7 @@ fixture instead of the full data), **pending** or **blocked**.
 | Task | What | Status | Evidence |
 |---|---|---|---|
 | R3-01 | Direct Lake model generated from the Import model (Import kept as the local fallback), on 10 `pbi_*` Warehouse tables; date roles for purchase, redemption and targeting on one shared Date table; Campaign table and campaign relationships | passed on the Import model: **the original 58 values still match** (58 of 58, refreshed in Power BI Desktop from the `pbi_*` export, which is identical to the previous export, EXCEPT ALL 0 / 0); **filter matrix written** (9 single-direction relationships, no ambiguous path). Both models load offline; the Direct Lake model has not run on Fabric yet: R2-07 / R3-06 | `03_model/README.md`, `../reports/filter_matrix.md`, `../reports/reconciliation.md`, `tests/test_powerbi_model.py` |
+| R3-02 | Time Comparison calculation group (9 items), Metric field parameter, revenue bridge and RFM migration measures, partial-week fix (week 1 is one day), en-US formats | passed: **new measures reconciled against SQL**, 99 of 99 values (the original 58 and 41 new) from the refreshed model in Power BI Desktop; the bridge closes to the control totals; the weekly table no longer shows week 2 at +762.9%; every visible number and date has an explicit en-US format | `03_measures/README.md`, `../reports/reconciliation.md`, `tests/test_powerbi_model.py` |
 
 ## Failure test matrix
 

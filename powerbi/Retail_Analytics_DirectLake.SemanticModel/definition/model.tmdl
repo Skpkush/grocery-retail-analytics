@@ -1,5 +1,6 @@
 model Retail_Analytics
 	culture: en-US
+	discourageImplicitMeasures
 	defaultPowerBIDataSourceVersion: powerBI_V3
 	sourceQueryCulture: en-US
 	dataAccessOptions
@@ -9,7 +10,7 @@ model Retail_Analytics
 annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
 
 
-annotation __PBI_TimeIntelligenceEnabled = 1
+annotation __PBI_TimeIntelligenceEnabled = 0
 
 ref table Sales
 ref table Product
@@ -21,6 +22,9 @@ ref table 'Campaign Targets'
 ref table 'Basket Affinity'
 ref table 'Promotion Lift'
 ref table 'Campaign Tests'
+ref table 'RFM Migration'
+ref table 'Time Comparison'
+ref table Metric
 
 ref cultureInfo en-US
 

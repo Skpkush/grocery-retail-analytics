@@ -39,3 +39,9 @@ relationship Targets_Campaign
 relationship Redemptions_Campaign
 	fromColumn: 'Coupon Redemptions'.campaign_id
 	toColumn: Campaign.campaign_id
+
+relationship Migration_Date
+	fromColumn: 'RFM Migration'.snapshot_date
+	toColumn: Date.date_key
+
+	annotation DateRole = snapshot

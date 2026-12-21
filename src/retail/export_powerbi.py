@@ -39,6 +39,7 @@ EXPORTS = {
     "basket_affinity": "pbi_basket_affinity",
     "promotion_lift": "pbi_promotion_lift",
     "campaign_tests": "pbi_campaign_tests",
+    "rfm_migration": "pbi_rfm_migration",
 }
 SEEDS_DIR = PROJECT_ROOT / "seeds" / "powerbi"
 

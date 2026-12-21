@@ -1,0 +1,34 @@
+12:06:08  Running with dbt=1.12.8
+12:06:10  Registered adapter: duckdb=1.11.1
+12:06:15  Found 45 models, 13 analyses, 184 data tests, 2 seeds, 8 sources, 2 exposures, 16 metrics, 1029 macros, 6 semantic models, 7 unit tests
+12:06:15  
+12:06:15  Concurrency: 4 threads (target='dev')
+12:06:15  
+12:06:19  1 of 11 START sql table model main.pbi_date .................................... [RUN]
+12:06:19  2 of 11 START sql table model main.pbi_rfm_migration ........................... [RUN]
+12:06:21  2 of 11 OK created sql table model main.pbi_rfm_migration ...................... [OK in 1.04s]
+12:06:21  3 of 11 START test dbt_utils_equal_rowcount_pbi_rfm_migration__ref_mart_rfm_migration_  [RUN]
+12:06:21  4 of 11 START test dbt_utils_unique_combination_of_columns_pbi_rfm_migration_snapshot_date__from_segment__to_segment  [RUN]
+12:06:21  5 of 11 START test not_null_pbi_rfm_migration_snapshot_date .................... [RUN]
+12:06:21  1 of 11 OK created sql table model main.pbi_date ............................... [OK in 1.11s]
+12:06:21  6 of 11 START test accepted_values_pbi_date_days_in_week__False__1__2__3__4__5__6__7  [RUN]
+12:06:21  5 of 11 PASS not_null_pbi_rfm_migration_snapshot_date .......................... [PASS in 0.37s]
+12:06:21  4 of 11 PASS dbt_utils_unique_combination_of_columns_pbi_rfm_migration_snapshot_date__from_segment__to_segment  [PASS in 0.38s]
+12:06:21  3 of 11 PASS dbt_utils_equal_rowcount_pbi_rfm_migration__ref_mart_rfm_migration_  [PASS in 0.40s]
+12:06:21  6 of 11 PASS accepted_values_pbi_date_days_in_week__False__1__2__3__4__5__6__7 . [PASS in 0.25s]
+12:06:21  7 of 11 START test not_null_pbi_date_date_key .................................. [RUN]
+12:06:21  8 of 11 START test not_null_pbi_date_days_in_week .............................. [RUN]
+12:06:21  9 of 11 START test relationships_pbi_rfm_migration_snapshot_date__date_key__ref_pbi_date_  [RUN]
+12:06:21  10 of 11 START test relationships_pbi_sales_business_date__date_key__ref_pbi_date_  [RUN]
+12:06:21  7 of 11 PASS not_null_pbi_date_date_key ........................................ [PASS in 0.30s]
+12:06:21  8 of 11 PASS not_null_pbi_date_days_in_week .................................... [PASS in 0.30s]
+12:06:21  9 of 11 PASS relationships_pbi_rfm_migration_snapshot_date__date_key__ref_pbi_date_  [PASS in 0.30s]
+12:06:21  10 of 11 PASS relationships_pbi_sales_business_date__date_key__ref_pbi_date_ ... [PASS in 0.32s]
+12:06:21  11 of 11 START test unique_pbi_date_date_key ................................... [RUN]
+12:06:21  11 of 11 PASS unique_pbi_date_date_key ......................................... [PASS in 0.08s]
+12:06:21  
+12:06:21  Finished running 2 table models, 9 data tests in 0 hours 0 minutes and 6.83 seconds (6.83s).
+12:06:22  
+12:06:22  Completed successfully
+12:06:22  
+12:06:22  Done. PASS=11 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=11

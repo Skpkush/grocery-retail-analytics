@@ -22,7 +22,7 @@ table Campaign
 	/// First day of the campaign: the targeting date of its households.
 	column start_date
 		dataType: dateTime
-		formatString: yyyy-mm-dd
+		formatString: mmm d, yyyy
 		lineageTag: c2a7e9d4-6f1b-4a38-9e52-1d4b7c8f3a06
 		summarizeBy: none
 		sourceColumn: start_date
@@ -33,7 +33,7 @@ table Campaign
 
 	column end_date
 		dataType: dateTime
-		formatString: yyyy-mm-dd
+		formatString: mmm d, yyyy
 		lineageTag: 9d3b6f1e-4a2c-47e8-b1d5-0e7c2a9f4b63
 		summarizeBy: none
 		sourceColumn: end_date
@@ -44,7 +44,7 @@ table Campaign
 
 	column duration_days
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 4a8c1e5f-7b2d-4936-8c0a-5f1e3d7b2c94
 		summarizeBy: none
 		sourceColumn: duration_days

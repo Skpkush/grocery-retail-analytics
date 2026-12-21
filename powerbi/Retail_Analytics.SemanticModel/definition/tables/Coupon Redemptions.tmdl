@@ -27,7 +27,7 @@ table 'Coupon Redemptions'
 	column redemption_date
 		dataType: dateTime
 		isHidden
-		formatString: yyyy-mm-dd
+		formatString: mmm d, yyyy
 		lineageTag: f2900470-fd0e-4af7-8809-df9eadea19e2
 		summarizeBy: none
 		sourceColumn: redemption_date

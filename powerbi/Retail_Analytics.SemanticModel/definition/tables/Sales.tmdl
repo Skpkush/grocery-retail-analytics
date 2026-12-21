@@ -53,7 +53,7 @@ table Sales
 		lineageTag: 8ed941e4-c304-49fb-9bc2-ad5c472d2b49
 
 	measure 'Units per Basket' = DIVIDE ( [Units Sold], [Baskets] )
-		formatString: 0.00
+		formatString: #,0.00
 		displayFolder: Core
 		lineageTag: 82df1127-1e14-45a3-a43e-2759270a9dda
 
@@ -105,20 +105,23 @@ table Sales
 		displayFolder: Time comparison
 		lineageTag: 628a0ecf-9a90-42dc-9aa2-342461320db0
 
-	/// Week over week, by retail week (matches 02_weekly_trend.sql).
+	/// Week over week, by retail week (matches 02_weekly_trend.sql). Blank when this week or the
+	/// week before is partial (fewer than 7 days in the data: week 1, 1 January 2017).
 	measure 'WoW Growth %' =
 			VAR Wk = MAX ( 'Date'[retail_week] )
+			VAR FullWeeks = CALCULATE ( COUNTROWS ( 'Date' ), REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] IN { Wk - 1, Wk } )
 			VAR Prior = CALCULATE ( [Net Sales], REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] = Wk - 1 )
-			RETURN IF ( HASONEVALUE ( 'Date'[retail_week] ), DIVIDE ( [Net Sales] - Prior, Prior ) )
+			RETURN IF ( HASONEVALUE ( 'Date'[retail_week] ) && FullWeeks = 14, DIVIDE ( [Net Sales] - Prior, Prior ) )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Time comparison
 		lineageTag: 29b14ec3-501b-4539-87b0-aef9ca09ed1e
 
 	/// Average weekly sales over the current and 3 prior retail weeks (matches 02_weekly_trend.sql).
+	/// Blank unless all four are full weeks, so the partial week 1 never enters an average.
 	measure 'Rolling 4-Week Sales' =
 			VAR Wk = MAX ( 'Date'[retail_week] )
-			VAR Weeks = CALCULATETABLE ( VALUES ( 'Date'[retail_week] ), REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] > Wk - 4, 'Date'[retail_week] <= Wk )
-			RETURN AVERAGEX ( Weeks, VAR w = 'Date'[retail_week] RETURN CALCULATE ( [Net Sales], REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] = w ) )
+			VAR Weeks = CALCULATETABLE ( VALUES ( 'Date'[retail_week] ), REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] > Wk - 4, 'Date'[retail_week] <= Wk, 'Date'[days_in_week] = 7 )
+			RETURN IF ( COUNTROWS ( Weeks ) = 4, AVERAGEX ( Weeks, VAR w = 'Date'[retail_week] RETURN CALCULATE ( [Net Sales], REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] = w ) ) )
 		formatString: \$#,0
 		displayFolder: Time comparison
 		lineageTag: 02ecf1f7-3d15-4b55-ac54-b2e6fe58264d
@@ -159,7 +162,7 @@ table Sales
 
 	/// Shopping trips per household in the selected period.
 	measure 'Baskets per Household' = DIVIDE ( [Baskets], [Households] )
-		formatString: 0.0
+		formatString: #,0.0
 		displayFolder: Customers
 		lineageTag: 0a6da42b-5530-469e-9293-f890dc2721aa
 
@@ -246,10 +249,53 @@ table Sales
 		displayFolder: Time comparison
 		lineageTag: 43cce52d-bd83-4470-805b-9954a6cc7c57
 
+	/// Revenue bridge (R3-02, mart_revenue_bridge): trips are merchandise baskets across the
+	/// whole store, whatever product filter is set, so department and own-brand rows add up
+	/// to the store total. Kept hidden: it only feeds the two effects.
+	measure 'Bridge Trips' = CALCULATE ( [Baskets], REMOVEFILTERS ( Product ) )
+		formatString: #,0
+		isHidden
+		displayFolder: Revenue bridge
+		lineageTag: ba3b9588-e48f-4251-9b21-d6cc829bcc92
+
+	/// Sales change from the previous quarter. Needs one quarter in the filter.
+	measure 'Bridge Sales Change' =
+			VAR Prior = CALCULATE ( [Net Sales], DATEADD ( 'Date'[date_key], -1, QUARTER ) )
+			VAR Trips1 = CALCULATE ( [Bridge Trips], DATEADD ( 'Date'[date_key], -1, QUARTER ) )
+			RETURN IF ( HASONEVALUE ( 'Date'[quarter_number] ) && Trips1 > 0, [Net Sales] - Prior )
+		formatString: +\$#,0.00;-\$#,0.00;\$0.00
+		displayFolder: Revenue bridge
+		lineageTag: 554f4a10-4270-4c47-9aac-ff92972b56d2
+
+	/// Part of the sales change from the number of trips: (trips 2 - trips 1) x average spend
+	/// per trip over the two quarters (midpoint decomposition, mart_revenue_bridge). With the
+	/// basket value effect it adds up to Bridge Sales Change exactly.
+	measure 'Bridge Trips Effect' =
+			VAR T2 = [Bridge Trips]
+			VAR T1 = CALCULATE ( [Bridge Trips], DATEADD ( 'Date'[date_key], -1, QUARTER ) )
+			VAR S2 = [Net Sales]
+			VAR S1 = CALCULATE ( [Net Sales], DATEADD ( 'Date'[date_key], -1, QUARTER ) )
+			RETURN IF ( HASONEVALUE ( 'Date'[quarter_number] ) && T1 > 0 && T2 > 0, ( T2 - T1 ) * ( DIVIDE ( S1, T1 ) + DIVIDE ( S2, T2 ) ) / 2 )
+		formatString: +\$#,0.00;-\$#,0.00;\$0.00
+		displayFolder: Revenue bridge
+		lineageTag: fad73d47-637f-4040-b1db-eb638416ab39
+
+	/// Part of the sales change from spend per trip: (spend per trip 2 - spend per trip 1) x
+	/// average trips over the two quarters (midpoint decomposition, mart_revenue_bridge).
+	measure 'Bridge Basket Value Effect' =
+			VAR T2 = [Bridge Trips]
+			VAR T1 = CALCULATE ( [Bridge Trips], DATEADD ( 'Date'[date_key], -1, QUARTER ) )
+			VAR S2 = [Net Sales]
+			VAR S1 = CALCULATE ( [Net Sales], DATEADD ( 'Date'[date_key], -1, QUARTER ) )
+			RETURN IF ( HASONEVALUE ( 'Date'[quarter_number] ) && T1 > 0 && T2 > 0, ( DIVIDE ( S2, T2 ) - DIVIDE ( S1, T1 ) ) * ( T1 + T2 ) / 2 )
+		formatString: +\$#,0.00;-\$#,0.00;\$0.00
+		displayFolder: Revenue bridge
+		lineageTag: 84d9bf31-8120-450d-bd2b-e603751dadfa
+
 	column business_date
 		dataType: dateTime
 		isHidden
-		formatString: yyyy-mm-dd
+		formatString: mmm d, yyyy
 		lineageTag: 99329ead-5360-445f-8f7c-8d92c52c026f
 		summarizeBy: none
 		sourceColumn: business_date

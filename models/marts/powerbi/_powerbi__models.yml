@@ -113,7 +113,7 @@ models:
     config:
       contract:
         enforced: true
-    description: "Power BI table 'Date'. 2017 calendar shared by three date roles: purchase, redemption and targeting."
+    description: "Power BI table 'Date'. 2017 calendar shared by four date roles: purchase, redemption, targeting and the RFM snapshot."
     columns:
       - name: date_key
         data_type: "{{ var('contract_types')[target.type].date }}"
@@ -136,6 +136,15 @@ models:
         data_type: "{{ var('contract_types')[target.type].text }}"
       - name: holiday_name
         data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: days_in_week
+        description: "Days of this retail week inside the data calendar; fewer than 7 marks a partial week (week 1)."
+        data_type: "{{ var('contract_types')[target.type].int }}"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7]
+                quote: false
 
   - name: pbi_campaign
     config:
@@ -270,3 +279,35 @@ models:
         data_type: "{{ var('contract_types')[target.type].double }}"
       - name: significant
         data_type: "{{ var('contract_types')[target.type].boolean }}"
+
+  - name: pbi_rfm_migration
+    config:
+      contract:
+        enforced: true
+    description: "Power BI table 'RFM Migration'. Households moving from each RFM segment to each segment between consecutive month-ends (mart_rfm_migration)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [snapshot_date, from_segment, to_segment]
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: "{{ ref('mart_rfm_migration') }}"
+    columns:
+      - name: snapshot_date
+        data_type: "{{ var('contract_types')[target.type].date }}"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('pbi_date')
+                field: date_key
+      - name: previous_snapshot_date
+        data_type: "{{ var('contract_types')[target.type].date }}"
+      - name: from_segment
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: to_segment
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: is_unchanged
+        data_type: "{{ var('contract_types')[target.type].boolean }}"
+      - name: households
+        data_type: "{{ var('contract_types')[target.type].bigint }}"

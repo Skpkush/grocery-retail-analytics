@@ -16,6 +16,7 @@ A Date slicer therefore means a different event on each fact:
 | purchase | Sales | `business_date` | lines bought on those days |
 | redemption | Coupon Redemptions | `redemption_date` | coupons redeemed on those days |
 | targeting | Campaign Targets | `campaign_start_date` | households in campaigns that started on those days |
+| snapshot | RFM Migration | `snapshot_date` | segment moves into the month-ends among those days |
 
 Consequences to keep in mind when reading a page with a date filter:
 
@@ -25,20 +26,25 @@ Consequences to keep in mind when reading a page with a date filter:
   Use it without a date filter, or by Campaign, for the per-campaign rate.
 - One campaign starts on 14 Nov 2016, before the 2017 calendar. Its 147 target rows match no
   date, so any date filter drops them; with no date filter they count.
+- The RFM Migration measures read the latest month-end in the filter: a quarter shows the
+  moves into its last month (Q4: November to December). A filter with no month-end in it,
+  such as one week mid-month, leaves them blank.
 - Basket Affinity, Promotion Lift and Campaign Tests are whole-period analysis results with no
   relationships: no slicer filters them.
+- Time Comparison (a calculation group) and Metric (a field parameter) have no relationships
+  by design: they change which calculation or measure a visual shows, not which rows it reads.
 
 ## Matrix
 
 Rows are the table a filter is set on; columns are the tables it reaches. Each cell is the
 path (the many-side columns the filter passes through); a blank cell means no effect.
 
-| Filter on ↓ / reaches → | Campaign Targets | Coupon Redemptions | Sales |
-|---|---|---|---|
-| **Campaign** | Campaign Targets[campaign_id] | Coupon Redemptions[campaign_id] |  |
-| **Date** | Campaign Targets[campaign_start_date] | Coupon Redemptions[redemption_date] | Sales[business_date] |
-| **Household** | Campaign Targets[household_id] | Coupon Redemptions[household_id] | Sales[household_id] |
-| **Product** |  |  | Sales[product_id] |
+| Filter on ↓ / reaches → | Campaign Targets | Coupon Redemptions | RFM Migration | Sales |
+|---|---|---|---|---|
+| **Campaign** | Campaign Targets[campaign_id] | Coupon Redemptions[campaign_id] |  |  |
+| **Date** | Campaign Targets[campaign_start_date] | Coupon Redemptions[redemption_date] | RFM Migration[snapshot_date] | Sales[business_date] |
+| **Household** | Campaign Targets[household_id] | Coupon Redemptions[household_id] |  | Sales[household_id] |
+| **Product** |  |  |  | Sales[product_id] |
 
 ## Relationships
 
@@ -53,5 +59,6 @@ path (the many-side columns the filter passes through); a blank cell means no ef
 | Targets_Date | Campaign Targets[campaign_start_date] | Date[date_key] | single | yes | targeting |
 | Targets_Campaign | Campaign Targets[campaign_id] | Campaign[campaign_id] | single | yes |  |
 | Redemptions_Campaign | Coupon Redemptions[campaign_id] | Campaign[campaign_id] | single | yes |  |
+| Migration_Date | RFM Migration[snapshot_date] | Date[date_key] | single | yes | snapshot |
 
-Tables with no relationship (not filtered by any slicer): Basket Affinity, Campaign Tests, Promotion Lift.
+Tables with no relationship: Basket Affinity, Campaign Tests, Metric, Promotion Lift, Time Comparison.

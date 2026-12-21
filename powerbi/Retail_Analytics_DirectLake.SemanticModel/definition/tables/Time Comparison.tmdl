@@ -1,0 +1,65 @@
+/// Time comparisons for any measure (R3-02): put Comparison on a slicer, a column or a
+/// filter. Quarter and month items shift the dates in the filter; week items use retail
+/// weeks and skip the partial week 1, as the WoW Growth % and Rolling 4-Week Sales
+/// measures do. Formatting measures (names starting "Color ") are left unchanged.
+table 'Time Comparison'
+	lineageTag: 098c4fd5-409e-4908-ab3b-cde4c39862b9
+
+	calculationGroup
+		precedence: 10
+
+		calculationItem Current = SELECTEDMEASURE ()
+
+		calculationItem 'Prior Quarter' = IF ( LEFT ( SELECTEDMEASURENAME (), 6 ) = "Color ", SELECTEDMEASURE (), CALCULATE ( SELECTEDMEASURE (), DATEADD ( 'Date'[date_key], -1, QUARTER ) ) )
+
+		calculationItem 'QoQ Change %' =
+				VAR Prior = CALCULATE ( SELECTEDMEASURE (), DATEADD ( 'Date'[date_key], -1, QUARTER ) )
+				RETURN IF ( LEFT ( SELECTEDMEASURENAME (), 6 ) = "Color ", SELECTEDMEASURE (), DIVIDE ( SELECTEDMEASURE () - Prior, Prior ) )
+
+			formatStringDefinition = IF ( LEFT ( SELECTEDMEASURENAME (), 6 ) = "Color ", SELECTEDMEASUREFORMATSTRING (), "+0.0%;-0.0%;0.0%" )
+
+		calculationItem 'Prior Month' = IF ( LEFT ( SELECTEDMEASURENAME (), 6 ) = "Color ", SELECTEDMEASURE (), IF ( HASONEVALUE ( 'Date'[month_number] ), CALCULATE ( SELECTEDMEASURE (), DATEADD ( 'Date'[date_key], -1, MONTH ) ) ) )
+
+		calculationItem 'MoM Change %' =
+				VAR Prior = CALCULATE ( SELECTEDMEASURE (), DATEADD ( 'Date'[date_key], -1, MONTH ) )
+				RETURN IF ( LEFT ( SELECTEDMEASURENAME (), 6 ) = "Color ", SELECTEDMEASURE (), IF ( HASONEVALUE ( 'Date'[month_number] ), DIVIDE ( SELECTEDMEASURE () - Prior, Prior ) ) )
+
+			formatStringDefinition = IF ( LEFT ( SELECTEDMEASURENAME (), 6 ) = "Color ", SELECTEDMEASUREFORMATSTRING (), "+0.0%;-0.0%;0.0%" )
+
+		calculationItem 'Quarter to Date' = IF ( LEFT ( SELECTEDMEASURENAME (), 6 ) = "Color ", SELECTEDMEASURE (), CALCULATE ( SELECTEDMEASURE (), DATESQTD ( 'Date'[date_key] ) ) )
+
+		calculationItem 'Year to Date' = IF ( LEFT ( SELECTEDMEASURENAME (), 6 ) = "Color ", SELECTEDMEASURE (), CALCULATE ( SELECTEDMEASURE (), DATESYTD ( 'Date'[date_key] ) ) )
+
+		calculationItem 'WoW Change %' =
+				VAR Wk = MAX ( 'Date'[retail_week] )
+				VAR FullWeeks = CALCULATE ( COUNTROWS ( 'Date' ), REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] IN { Wk - 1, Wk } )
+				VAR Prior = CALCULATE ( SELECTEDMEASURE (), REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] = Wk - 1 )
+				RETURN IF ( LEFT ( SELECTEDMEASURENAME (), 6 ) = "Color ", SELECTEDMEASURE (), IF ( HASONEVALUE ( 'Date'[retail_week] ) && FullWeeks = 14, DIVIDE ( SELECTEDMEASURE () - Prior, Prior ) ) )
+
+			formatStringDefinition = IF ( LEFT ( SELECTEDMEASURENAME (), 6 ) = "Color ", SELECTEDMEASUREFORMATSTRING (), "+0.0%;-0.0%;0.0%" )
+
+		calculationItem 'Rolling 4-Week Average' =
+				VAR Wk = MAX ( 'Date'[retail_week] )
+				VAR Weeks = CALCULATETABLE ( VALUES ( 'Date'[retail_week] ), REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] > Wk - 4, 'Date'[retail_week] <= Wk, 'Date'[days_in_week] = 7 )
+				RETURN IF ( LEFT ( SELECTEDMEASURENAME (), 6 ) = "Color ", SELECTEDMEASURE (), IF ( COUNTROWS ( Weeks ) = 4, AVERAGEX ( Weeks, VAR w = 'Date'[retail_week] RETURN CALCULATE ( SELECTEDMEASURE (), REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] = w ) ) ) )
+
+	column Comparison
+		dataType: string
+		lineageTag: 6c8445a0-c02f-4dfc-ae8e-362a51f80182
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ordinal
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d4a728be-79f1-452c-b6d0-5b5814fc4755
+		summarizeBy: sum
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Time Comparison' = calculationGroup

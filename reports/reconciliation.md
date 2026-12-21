@@ -1,6 +1,6 @@
 # Power BI to SQL reconciliation
 
-**58 of 58 values match** (relative tolerance 1e-06).
+**99 of 99 values match** (relative tolerance 1e-06).
 
 DAX values come from the live Power BI model (`reports/powerbi_dax_results.json`). SQL values are recomputed independently against the DuckDB warehouse by `python -m retail.reconcile`. `tests/test_reconciliation.py` repeats the check on every test run.
 
@@ -64,3 +64,44 @@ DAX values come from the live Power BI model (`reports/powerbi_dax_results.json`
 | promotion_lift/Display + mailer | 2.248000 | 2.248000 | yes |
 | promotion_lift/Display only | 1.292000 | 1.292000 | yes |
 | promotion_lift/Mailer only | 1.311000 | 1.311000 | yes |
+| bridge/Q2 2017/total/Basket Value Effect | -20,252 | -20,252 | yes |
+| bridge/Q2 2017/total/Trips Effect | 39,720 | 39,720 | yes |
+| bridge/Q4 2017/DRUG GM/Basket Value Effect | 25,878 | 25,878 | yes |
+| bridge/Q4 2017/DRUG GM/Trips Effect | -1,705 | -1,705 | yes |
+| bridge/Q4 2017/GROCERY/Basket Value Effect | 46,544 | 46,544 | yes |
+| bridge/Q4 2017/GROCERY/Trips Effect | -6,579 | -6,579 | yes |
+| bridge/Q4 2017/MEAT/Basket Value Effect | 4,855 | 4,855 | yes |
+| bridge/Q4 2017/MEAT/Trips Effect | -870.855787 | -870.855787 | yes |
+| bridge/Q4 2017/own brand/Basket Value Effect | 11,990 | 11,990 | yes |
+| bridge/Q4 2017/own brand/Sales Change | 9,428 | 9,428 | yes |
+| bridge/Q4 2017/own brand/Trips Effect | -2,562 | -2,562 | yes |
+| bridge/Q4 2017/PRODUCE/Basket Value Effect | -4,383 | -4,383 | yes |
+| bridge/Q4 2017/PRODUCE/Trips Effect | -906.858517 | -906.858517 | yes |
+| bridge/Q4 2017/total/Basket Value Effect | 76,299 | 76,299 | yes |
+| bridge/Q4 2017/total/Sales Change | 64,390 | 64,390 | yes |
+| bridge/Q4 2017/total/Trips Effect | -11,909 | -11,909 | yes |
+| migration/December 2017/1. Champions/Stayed % | 0.684783 | 0.684783 | yes |
+| migration/December 2017/3. At risk/from 1. Champions | 48 | 48 | yes |
+| migration/December 2017/3. At risk/from 2. Loyal | 128 | 128 | yes |
+| migration/December 2017/3. At risk/from 3. At risk | 60 | 60 | yes |
+| migration/December 2017/3. At risk/from 5. Lapsed | 8 | 8 | yes |
+| migration/December 2017/3. At risk/from 6. Needs attention | 6 | 6 | yes |
+| migration/December 2017/3. At risk/Moved In % | 0.768340 | 0.768340 | yes |
+| migration/December 2017/3. At risk/from 4. New / occasional | 9 | 9 | yes |
+| migration/December 2017/all/Migrating Households | 2,467 | 2,467 | yes |
+| migration/September 2017/3. At risk/Migrating Households | 271 | 271 | yes |
+| partial_week/Rolling 4-Week Sales/week 5 | 78,641 | 78,641 | yes |
+| partial_week/Rolling 4-Week Sales/week 53 | 86,122 | 86,122 | yes |
+| partial_week/weeks with Rolling 4-Week Sales | 49 | 49 | yes |
+| partial_week/weeks with WoW Growth % | 51 | 51 | yes |
+| partial_week/WoW Growth %/week 3 | -0.112372 | -0.112372 | yes |
+| partial_week/WoW Growth %/week 53 | -0.274031 | -0.274031 | yes |
+| time_comparison/December/Net Sales/MoM Change % | 0.094879 | 0.094879 | yes |
+| time_comparison/December/Net Sales/Prior Month | 355,434 | 355,434 | yes |
+| time_comparison/November/Net Sales/Quarter to Date | 711,505 | 711,505 | yes |
+| time_comparison/Q3 2017/Net Sales/Year to Date | 3,097,877 | 3,097,877 | yes |
+| time_comparison/Q4 2017/Avg Basket Value/QoQ Change % | 0.074038 | 0.074038 | yes |
+| time_comparison/Q4 2017/Net Sales/Prior Quarter | 1,036,272 | 1,036,272 | yes |
+| time_comparison/Q4 2017/Net Sales/QoQ Change % | 0.062136 | 0.062136 | yes |
+| time_comparison/week 52/Net Sales/WoW Change % | 0.302103 | 0.302103 | yes |
+| time_comparison/week 53/Net Sales/Rolling 4-Week Average | 86,122 | 86,122 | yes |

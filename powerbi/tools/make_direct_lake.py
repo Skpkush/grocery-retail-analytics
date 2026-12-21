@@ -8,7 +8,8 @@ arrives:
 
   - each Power Query partition (Parquet.Document over DataFolder) becomes a Direct
     Lake entity partition on the matching Warehouse table (pbi_*, see
-    src/retail/export_powerbi.py EXPORTS);
+    src/retail/export_powerbi.py EXPORTS); the calculation group and the field
+    parameter are copied unchanged;
   - the DataFolder parameter becomes the shared expression DatabaseQuery,
     Sql.Database(<SQL endpoint>, <warehouse>);
   - compatibility level 1604, which Direct Lake requires.
@@ -73,9 +74,13 @@ def convert_table(text: str, schema: str) -> str:
             raise SystemExit(f"No warehouse table for partition {match.group('name')}: {block[:120]!r}")
         return direct_lake_partition(match.group("name"), EXPORTS[file.group("file")], schema)
 
-    converted, count = PARTITION.subn(replace, text.replace("\r\n", "\n"))
-    if "partition" in text and count == 0:
-        raise SystemExit("A partition was not recognised; update PARTITION in make_direct_lake.py")
+    text = text.replace("\r\n", "\n")
+    converted, count = PARTITION.subn(replace, text)
+    if count != len(re.findall(r"^\tpartition .+ = m$", text, flags=re.M)):
+        raise SystemExit("A Power Query partition was not recognised; update PARTITION in make_direct_lake.py")
+    # Calculation groups (partition = calculationGroup) and field parameters (partition =
+    # calculated, a DAX table that reads no Direct Lake column) are kept as they are: Direct
+    # Lake on SQL supports both.
     # Import-only annotations about Power Query results.
     converted = re.sub(r"\n\tannotation PBI_ResultType = Table\n", "\n", converted)
     converted = re.sub(r"\n\tannotation PBI_NavigationStepName = .*\n", "\n", converted)

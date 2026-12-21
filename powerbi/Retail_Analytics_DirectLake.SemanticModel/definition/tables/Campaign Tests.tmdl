@@ -31,14 +31,14 @@ table 'Campaign Tests'
 
 	column ci_low
 		dataType: double
-		formatString: 0.00
+		formatString: \$#,0.00;-\$#,0.00
 		lineageTag: 7faefa31-aa25-440b-81fc-7163af8c1402
 		summarizeBy: none
 		sourceColumn: ci_low
 
 	column ci_high
 		dataType: double
-		formatString: 0.00
+		formatString: \$#,0.00;-\$#,0.00
 		lineageTag: e2391190-eb03-4c97-a9c0-94a2f11a51f3
 		summarizeBy: none
 		sourceColumn: ci_high

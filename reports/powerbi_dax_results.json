@@ -1,5 +1,5 @@
 {
-  "_about": "DAX measure values returned by the live Import model (Retail_Analytics.pbip, Power BI Desktop 2.161) on 2026-12-21 after a full refresh from the pbi_* export, from powerbi/queries/reconciliation.dax. Compared with SQL by `python -m retail.reconcile`.",
+  "_about": "DAX measure values returned by the live Import model (Retail_Analytics.pbip, Power BI Desktop 2.161) on 2026-12-21 after a full refresh, with the R3-02 measures, from powerbi/queries/reconciliation.dax. Compared with SQL by `python -m retail.reconcile`.",
   "total": {
     "Net Sales": 4198539.71,
     "Baskets": 141180,
@@ -16,9 +16,9 @@
     "Habitual Redemption %": 0.5063538611925709
   },
   "q4": {
-    "Net Sales": 1100662.2999999977,
-    "Net Sales QoQ %": 0.06213637265601898,
-    "Avg Basket QoQ %": 0.07403848793050362
+    "Net Sales": 1100662.299999852,
+    "Net Sales QoQ %": 0.06213637265587833,
+    "Avg Basket QoQ %": 0.07403848793036139
   },
   "rfm_segment": {
     "1. Champions": {"Households": 513, "Segment Sales Share %": 0.45686747357209795},
@@ -49,5 +49,36 @@
     "Display + mailer": 2.248,
     "Display only": 1.2919999999999998,
     "Mailer only": 1.311
+  },
+  "bridge": {
+    "Q2 2017/total": {"Basket Value Effect": -20251.98555550826, "Trips Effect": 39720.105555393515},
+    "Q4 2017/DRUG GM": {"Basket Value Effect": 25877.511133801923, "Trips Effect": -1705.3211338089675},
+    "Q4 2017/GROCERY": {"Basket Value Effect": 46543.93659756855, "Trips Effect": -6578.786597558563},
+    "Q4 2017/MEAT": {"Basket Value Effect": 4854.595787493622, "Trips Effect": -870.8557874936711},
+    "Q4 2017/own brand": {"Basket Value Effect": 11989.975461273974, "Sales Change": 9428.120000000054, "Trips Effect": -2561.8554612739404},
+    "Q4 2017/PRODUCE": {"Basket Value Effect": -4383.331483123485, "Trips Effect": -906.8585168753584},
+    "Q4 2017/total": {"Basket Value Effect": 76298.90585921404, "Sales Change": 64390.18999999901, "Trips Effect": -11908.715859360706}
+  },
+  "migration": {
+    "December 2017/1. Champions": {"Stayed %": 0.6847826086956522},
+    "December 2017/3. At risk": {"from 1. Champions": 48, "from 2. Loyal": 128, "from 3. At risk": 60, "from 5. Lapsed": 8, "from 6. Needs attention": 6, "Moved In %": 0.7683397683397684},
+    "December 2017/3. At risk/from 4. New ": {" occasional": 9},
+    "December 2017/all": {"Migrating Households": 2467},
+    "September 2017/3. At risk": {"Migrating Households": 271}
+  },
+  "partial_week": {
+    "Rolling 4-Week Sales": {"week 5": 78641.11750000037, "week 53": 86121.99500000062},
+    "weeks with Rolling 4-Week Sales": 49,
+    "weeks with WoW Growth %": 51,
+    "WoW Growth %": {"week 3": -0.11237247637564644, "week 53": -0.27403074189160226}
+  },
+  "time_comparison": {
+    "December/Net Sales": {"MoM Change %": 0.09487919363407768, "Prior Month": 355433.6699999996},
+    "November/Net Sales": {"Quarter to Date": 711505.3699999986},
+    "Q3 2017/Net Sales": {"Year to Date": 3097877.4100000034},
+    "Q4 2017/Avg Basket Value": {"QoQ Change %": 0.07403848793036139},
+    "Q4 2017/Net Sales": {"Prior Quarter": 1036272.1099999987, "QoQ Change %": 0.06213637265587833},
+    "week 52/Net Sales": {"WoW Change %": 0.30210272253234044},
+    "week 53/Net Sales": {"Rolling 4-Week Average": 86121.99500000062}
   }
 }

@@ -38,6 +38,7 @@ table Household
 
 	column campaigns_received
 		dataType: int64
+		formatString: #,0
 		lineageTag: 6788e84e-57cd-43af-932b-76f86af2ec65
 		summarizeBy: none
 		sourceColumn: campaigns_received
@@ -63,6 +64,7 @@ table Household
 	/// Days from last trip to 2018-01-01.
 	column recency_days
 		dataType: int64
+		formatString: #,0
 		lineageTag: 54fec325-0b2f-4fa0-884b-b48df2dc2f03
 		summarizeBy: none
 		sourceColumn: recency_days

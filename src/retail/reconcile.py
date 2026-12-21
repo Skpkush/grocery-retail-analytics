@@ -99,6 +99,110 @@ def sql_values() -> dict[str, float]:
                 f"department/{d}/Discount Rate %": row["disc"]}
     for k, v in load_stats().get("promotion_lift", {}).items():
         out[f"promotion_lift/{k}"] = v["lift_pct"] / 100
+    return out | r3_sql_values()
+
+
+def r3_sql_values() -> dict[str, float]:
+    """R3-02 measures: time comparisons, the partial-week rule, the revenue bridge and RFM
+    migration. Computed from fct_sales, fct_baskets, dim_date, dim_product and the monthly
+    household snapshot, not from the marts or pbi_* tables the model reads."""
+    out: dict[str, float] = {}
+    days = {r["retail_week"]: r["n"] for r in execute_readonly_query(
+        "SELECT retail_week, COUNT(*) AS n FROM dim_date GROUP BY 1").rows}
+    sales = execute_readonly_query("""
+        SELECT d.quarter_number AS q, d.month_number AS m, d.retail_week AS w, d.date_key,
+               SUM(s.sales_value) AS sales, COUNT(DISTINCT s.basket_id) AS baskets
+        FROM fct_sales s JOIN dim_date d ON d.date_key = s.business_date
+        WHERE s.is_merch GROUP BY 1, 2, 3, 4""").rows
+
+    def total(**where) -> float:
+        return sum(r["sales"] for r in sales if all(r[k] == v for k, v in where.items()))
+
+    q_baskets = {r["q"]: r["b"] for r in execute_readonly_query("""
+        SELECT d.quarter_number AS q, COUNT(DISTINCT s.basket_id) AS b
+        FROM fct_sales s JOIN dim_date d ON d.date_key = s.business_date WHERE s.is_merch GROUP BY 1""").rows}
+
+    # Time Comparison calculation group, applied to Net Sales and Avg Basket Value.
+    tc = "time_comparison"
+    out |= {
+        f"{tc}/Q4 2017/Net Sales/Prior Quarter": total(q=3),
+        f"{tc}/Q4 2017/Net Sales/QoQ Change %": total(q=4) / total(q=3) - 1,
+        f"{tc}/Q4 2017/Avg Basket Value/QoQ Change %":
+            (total(q=4) / q_baskets[4]) / (total(q=3) / q_baskets[3]) - 1,
+        f"{tc}/Q3 2017/Net Sales/Year to Date": total(q=1) + total(q=2) + total(q=3),
+        f"{tc}/December/Net Sales/Prior Month": total(m=11),
+        f"{tc}/December/Net Sales/MoM Change %": total(m=12) / total(m=11) - 1,
+        f"{tc}/November/Net Sales/Quarter to Date": total(m=10) + total(m=11),
+    }
+
+    # Partial week: week-over-week and the rolling average skip any week with fewer than 7 days.
+    weekly = {w: total(w=w) for w in sorted(days)}
+    wow = {w: weekly[w] / weekly[w - 1] - 1 for w in weekly
+           if w - 1 in weekly and days[w] == 7 and days[w - 1] == 7}
+    rolling = {w: sum(weekly[w - i] for i in range(4)) / 4 for w in weekly
+               if all(w - i in weekly and days[w - i] == 7 for i in range(4))}
+    out |= {
+        "partial_week/weeks with WoW Growth %": len(wow),
+        "partial_week/weeks with Rolling 4-Week Sales": len(rolling),
+        "partial_week/WoW Growth %/week 3": wow[3],
+        "partial_week/WoW Growth %/week 53": wow[53],
+        "partial_week/Rolling 4-Week Sales/week 5": rolling[5],
+        "partial_week/Rolling 4-Week Sales/week 53": rolling[53],
+        f"{tc}/week 52/Net Sales/WoW Change %": wow[52],
+        f"{tc}/week 53/Net Sales/Rolling 4-Week Average": rolling[53],
+    }
+
+    # Revenue bridge: midpoint decomposition with store-wide trips (fct_baskets).
+    trips = {r["q"]: r["t"] for r in execute_readonly_query("""
+        SELECT d.quarter_number AS q, COUNT(*) AS t
+        FROM fct_baskets b JOIN dim_date d ON d.date_key = b.business_date GROUP BY 1""").rows}
+    seg = execute_readonly_query("""
+        SELECT d.quarter_number AS q, p.department, p.brand, SUM(s.sales_value) AS sales
+        FROM fct_sales s JOIN dim_product p ON p.product_id = s.product_id
+        JOIN dim_date d ON d.date_key = s.business_date
+        WHERE s.is_merch GROUP BY 1, 2, 3""").rows
+
+    def bridge(q2: int, keep) -> dict[str, float]:
+        s1 = sum(r["sales"] for r in seg if r["q"] == q2 - 1 and keep(r))
+        s2 = sum(r["sales"] for r in seg if r["q"] == q2 and keep(r))
+        t1, t2 = trips[q2 - 1], trips[q2]
+        return {"Sales Change": s2 - s1,
+                "Trips Effect": (t2 - t1) * (s1 / t1 + s2 / t2) / 2,
+                "Basket Value Effect": (s2 / t2 - s1 / t1) * (t1 + t2) / 2}
+
+    for name, keep in [("total", lambda r: True), ("own brand", lambda r: r["brand"] == "Private")]:
+        for k, v in bridge(4, keep).items():
+            out[f"bridge/Q4 2017/{name}/{k}"] = v
+    for dept in ["GROCERY", "DRUG GM", "PRODUCE", "MEAT"]:
+        b = bridge(4, lambda r, d=dept: r["department"] == d)
+        out[f"bridge/Q4 2017/{dept}/Trips Effect"] = b["Trips Effect"]
+        out[f"bridge/Q4 2017/{dept}/Basket Value Effect"] = b["Basket Value Effect"]
+    for k in ["Trips Effect", "Basket Value Effect"]:
+        out[f"bridge/Q2 2017/total/{k}"] = bridge(2, lambda r: True)[k]
+
+    # RFM migration: November to December month-ends, from the household snapshot.
+    moves = execute_readonly_query("""
+        SELECT COALESCE(p.rfm_segment, '0. First trip this month') AS from_segment,
+               c.rfm_segment AS to_segment, COUNT(*) AS households
+        FROM fct_household_rfm_monthly c
+        LEFT JOIN fct_household_rfm_monthly p
+          ON p.household_id = c.household_id AND p.snapshot_date = DATE '2017-11-30' AND p.is_scored
+        WHERE c.snapshot_date = DATE '2017-12-31' AND c.is_scored
+        GROUP BY 1, 2""").rows
+    at_risk = [r for r in moves if r["to_segment"] == "3. At risk"]
+    for r in at_risk:
+        out[f"migration/December 2017/3. At risk/from {r['from_segment']}"] = r["households"]
+    out["migration/December 2017/3. At risk/Moved In %"] = (
+        sum(r["households"] for r in at_risk if r["from_segment"] != "3. At risk")
+        / sum(r["households"] for r in at_risk))
+    champions = [r for r in moves if r["from_segment"] == "1. Champions"]
+    out["migration/December 2017/1. Champions/Stayed %"] = (
+        sum(r["households"] for r in champions if r["to_segment"] == "1. Champions")
+        / sum(r["households"] for r in champions))
+    out["migration/December 2017/all/Migrating Households"] = sum(r["households"] for r in moves)
+    out["migration/September 2017/3. At risk/Migrating Households"] = _one("""
+        SELECT COUNT(*) AS n FROM fct_household_rfm_monthly
+        WHERE snapshot_date = DATE '2017-09-30' AND is_scored AND rfm_segment = '3. At risk'""")["n"]
     return out
 
 

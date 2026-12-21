@@ -222,6 +222,10 @@ DIVIDE ( CALCULATE ( [Net Sales], Sales[retail_disc] > 0 ), [Net Sales] )
 | Avg Basket QoQ % | `VAR Prior = CALCULATE ( [Avg Basket Value], DATEADD ( 'Date'[date_key], -1, QUARTER ) ) RETURN DIVIDE ( [Avg Basket Value] - Prior, Prior )` |
 | Baskets QoQ % | `VAR Prior = CALCULATE ( [Baskets], DATEADD ( 'Date'[date_key], -1, QUARTER ) ) RETURN DIVIDE ( [Baskets] - Prior, Prior )` |
 | Baskets per Household | `DIVIDE ( [Baskets], [Households] )` |
+| Bridge Basket Value Effect | `VAR T2 = [Bridge Trips] VAR T1 = CALCULATE ( [Bridge Trips], DATEADD ( 'Date'[date_key], -1, QUARTER ) ) VAR S2 = [Net Sales] VAR S1 = CALCULATE ( [Net Sales], DATEADD ( 'Date'[date_key], -1, QUARTER ) ) RETURN IF ( HASONEVALUE ( 'Date'[quarter_number] ) && T1 > 0 && T2 > 0, ( DIVIDE ( S2, T2 ) - DIVIDE ( S1, T1 ) ) * ( T1 + T2 ) / 2 )` |
+| Bridge Sales Change | `VAR Prior = CALCULATE ( [Net Sales], DATEADD ( 'Date'[date_key], -1, QUARTER ) ) VAR Trips1 = CALCULATE ( [Bridge Trips], DATEADD ( 'Date'[date_key], -1, QUARTER ) ) RETURN IF ( HASONEVALUE ( 'Date'[quarter_number] ) && Trips1 > 0, [Net Sales] - Prior )` |
+| Bridge Trips | `CALCULATE ( [Baskets], REMOVEFILTERS ( Product ) )` |
+| Bridge Trips Effect | `VAR T2 = [Bridge Trips] VAR T1 = CALCULATE ( [Bridge Trips], DATEADD ( 'Date'[date_key], -1, QUARTER ) ) VAR S2 = [Net Sales] VAR S1 = CALCULATE ( [Net Sales], DATEADD ( 'Date'[date_key], -1, QUARTER ) ) RETURN IF ( HASONEVALUE ( 'Date'[quarter_number] ) && T1 > 0 && T2 > 0, ( T2 - T1 ) * ( DIVIDE ( S1, T1 ) + DIVIDE ( S2, T2 ) ) / 2 )` |
 | Category Sales Share % | `DIVIDE ( [Net Sales], CALCULATE ( [Net Sales], REMOVEFILTERS ( Product ) ) )` |
 | Color Basket Value QoQ | `IF ( [Avg Basket QoQ %] >= 0, "#15803D", "#B91C1C" )` |
 | Color Baskets QoQ | `IF ( [Baskets QoQ %] >= 0, "#15803D", "#B91C1C" )` |
@@ -237,6 +241,8 @@ DIVIDE ( CALCULATE ( [Net Sales], Sales[retail_disc] > 0 ), [Net Sales] )
 | Lift CI High % | `DIVIDE ( MAX ( 'Promotion Lift'[ci_high_pct] ), 100 )` |
 | Lift CI Low % | `DIVIDE ( MAX ( 'Promotion Lift'[ci_low_pct] ), 100 )` |
 | Loyalty Discount Sales | `CALCULATE ( [Net Sales], Sales[retail_disc] > 0 )` |
+| Migrating Households | `VAR LastSnapshot = CALCULATE ( MAX ( 'RFM Migration'[snapshot_date] ), REMOVEFILTERS ( 'RFM Migration'[from_segment], 'RFM Migration'[to_segment], 'RFM Migration'[is_unchanged] ) ) RETURN CALCULATE ( SUM ( 'RFM Migration'[households] ), 'RFM Migration'[snapshot_date] = LastSnapshot )` |
+| Moved In % | `DIVIDE ( CALCULATE ( [Migrating Households], 'RFM Migration'[is_unchanged] = FALSE () ), [Migrating Households] )` |
 | Net Sales MoM % | `VAR Prior = CALCULATE ( [Net Sales], DATEADD ( 'Date'[date_key], -1, MONTH ) ) RETURN IF ( HASONEVALUE ( 'Date'[month_name] ), DIVIDE ( [Net Sales] - Prior, Prior ) )` |
 | Net Sales PQ | `CALCULATE ( [Net Sales], DATEADD ( 'Date'[date_key], -1, QUARTER ) )` |
 | Net Sales QoQ % | `DIVIDE ( [Net Sales] - [Net Sales PQ], [Net Sales PQ] )` |
@@ -244,11 +250,12 @@ DIVIDE ( CALCULATE ( [Net Sales], Sales[retail_disc] > 0 ), [Net Sales] )
 | Promotion Lift % | `DIVIDE ( MAX ( 'Promotion Lift'[lift_pct] ), 100 )` |
 | Redemptions | `COUNTROWS ( 'Coupon Redemptions' )` |
 | Repeat Household Rate % | `VAR HH = ADDCOLUMNS ( VALUES ( Sales[household_id] ), "@trips", CALCULATE ( DISTINCTCOUNT ( Sales[basket_id] ) ) ) RETURN DIVIDE ( COUNTROWS ( FILTER ( HH, [@trips] >= 2 ) ), COUNTROWS ( HH ) )` |
-| Rolling 4-Week Sales | `VAR Wk = MAX ( 'Date'[retail_week] ) VAR Weeks = CALCULATETABLE ( VALUES ( 'Date'[retail_week] ), REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] > Wk - 4, 'Date'[retail_week] <= Wk ) RETURN AVERAGEX ( Weeks, VAR w = 'Date'[retail_week] RETURN CALCULATE ( [Net Sales], REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] = w ) )` |
+| Rolling 4-Week Sales | `VAR Wk = MAX ( 'Date'[retail_week] ) VAR Weeks = CALCULATETABLE ( VALUES ( 'Date'[retail_week] ), REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] > Wk - 4, 'Date'[retail_week] <= Wk, 'Date'[days_in_week] = 7 ) RETURN IF ( COUNTROWS ( Weeks ) = 4, AVERAGEX ( Weeks, VAR w = 'Date'[retail_week] RETURN CALCULATE ( [Net Sales], REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] = w ) ) )` |
 | Scored Redemptions | `CALCULATE ( COUNTROWS ( 'Coupon Redemptions' ), 'Coupon Redemptions'[is_scored] = TRUE () )` |
 | Segment Sales Share % | `DIVIDE ( [Net Sales], CALCULATE ( [Net Sales], REMOVEFILTERS ( Household ) ) )` |
+| Stayed % | `DIVIDE ( CALCULATE ( [Migrating Households], 'RFM Migration'[is_unchanged] = TRUE () ), [Migrating Households] )` |
 | Targeted Households | `COUNTROWS ( 'Campaign Targets' )` |
 | Top 10% Household Share | `VAR HH = FILTER ( ADDCOLUMNS ( VALUES ( Sales[household_id] ), "@s", [Net Sales] ), NOT ISBLANK ( [@s] ) ) VAR N = INT ( 0.1 * COUNTROWS ( HH ) ) VAR TopHH = TOPN ( N, HH, [@s], DESC ) RETURN DIVIDE ( SUMX ( TopHH, [@s] ), SUMX ( HH, [@s] ) )` |
-| WoW Growth % | `VAR Wk = MAX ( 'Date'[retail_week] ) VAR Prior = CALCULATE ( [Net Sales], REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] = Wk - 1 ) RETURN IF ( HASONEVALUE ( 'Date'[retail_week] ), DIVIDE ( [Net Sales] - Prior, Prior ) )` |
+| WoW Growth % | `VAR Wk = MAX ( 'Date'[retail_week] ) VAR FullWeeks = CALCULATE ( COUNTROWS ( 'Date' ), REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] IN { Wk - 1, Wk } ) VAR Prior = CALCULATE ( [Net Sales], REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] = Wk - 1 ) RETURN IF ( HASONEVALUE ( 'Date'[retail_week] ) && FullWeeks = 14, DIVIDE ( [Net Sales] - Prior, Prior ) )` |
 
-The model has **45 measures** in total.
+The model has **52 measures** in total.
