@@ -40,6 +40,9 @@ jobs:
         run: |
           bash scripts/slim_ci.sh "${{ github.base_ref }}"
           cat target/slim_ci.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Type 2 history demo - replay 3 deliveries, check the ranges (R2-03)
+        if: github.event_name != 'pull_request'
+        run: python scripts/type2_demo.py --target ci
       - name: Check the docs site compiles
         run: dbt docs generate --target ci
       - name: Compile for Fabric offline and lint the T-SQL (R2-01)

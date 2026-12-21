@@ -14,6 +14,9 @@ R2-01 acceptance test: "offline Fabric compile clean". Two steps:
    rejects: the constructs the Release 1 models used (interval arithmetic,
    USING joins, bare VARCHAR casts, boolean columns used as conditions...).
 
+A third pass compiles the Type 2 history demo (R2-03), which is disabled unless
+--vars '{type2_demo: true}': its delivery view, snapshot query and tests.
+
 This is a compile and a lint, not a run: whether Fabric executes the SQL is
 proved by the first green Fabric run (R2-07).
 
@@ -35,6 +38,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_PATH = ROOT / "target" / "fabric_offline"
 INCREMENTAL_PATH = ROOT / "target" / "fabric_offline_incremental"
+TYPE2_DEMO_PATH = ROOT / "target" / "fabric_offline_type2_demo"
 
 # Pattern -> why T-SQL (Fabric Warehouse) rejects it.
 DUCKDB_ONLY = {
@@ -96,11 +100,12 @@ def lint(sql: str) -> list[str]:
     return findings
 
 
-def compile_offline(target_path: Path, incremental: bool) -> tuple[bool, str]:
-    """dbt compile --target fabric with no connection. incremental=False compiles the
-    whole project as a first build; incremental=True compiles only the incremental
-    models, as if their tables already existed, so their is_incremental() branch
-    (the replace_window filter) is compiled and linted too."""
+def compile_offline(target_path: Path, mode: str) -> tuple[bool, str]:
+    """dbt compile --target fabric with no connection. mode "full" compiles the whole
+    project as a first build; "incremental" compiles only the incremental models, as
+    if their tables already existed, so their is_incremental() branch (the
+    replace_window filter) is compiled and linted too; "type2_demo" compiles the
+    R2-03 demo with the demo switched on."""
     from dbt.adapters.fabric.fabric_adapter import FabricAdapter
     from dbt.adapters.fabric.fabric_connection_manager import FabricConnectionManager
     from dbt.cli.main import dbtRunner
@@ -113,11 +118,14 @@ def compile_offline(target_path: Path, incremental: bool) -> tuple[bool, str]:
 
     FabricConnectionManager.open = classmethod(no_connection)
     FabricAdapter.list_relations_without_caching = lambda self, schema_relation: []  # noqa: ARG005
-    if incremental:
+    if mode == "incremental":
         FabricAdapter.get_relation = existing_table
 
-    selection = (["--select", "config.materialized:incremental"] if incremental else
-                 ["--exclude", "resource_type:unit_test", "resource_type:analysis"])
+    selection = {
+        "full": ["--exclude", "resource_type:unit_test", "resource_type:analysis"],
+        "incremental": ["--select", "config.materialized:incremental"],
+        "type2_demo": ["--select", "tag:type2_demo", "--vars", '{"type2_demo": true}'],
+    }[mode]
     args = [
         "compile", "--target", "fabric", "--target-path", str(target_path),
         "--project-dir", str(ROOT), "--profiles-dir", str(ROOT),
@@ -130,11 +138,11 @@ def compile_offline(target_path: Path, incremental: bool) -> tuple[bool, str]:
 
 
 def compiled_nodes(target_path: Path = TARGET_PATH) -> dict[Path, str]:
-    """Compiled SQL file -> kind (model, incremental model, ephemeral model or test), from the manifest."""
+    """Compiled SQL file -> kind (model, incremental or ephemeral model, snapshot or test), from the manifest."""
     manifest = json.loads((target_path / "manifest.json").read_text(encoding="utf-8"))
     nodes = {}
     for node in manifest["nodes"].values():
-        if node["resource_type"] in ("model", "test") and node.get("compiled_path"):
+        if node["resource_type"] in ("model", "test", "snapshot") and node.get("compiled_path"):
             path = Path(node["compiled_path"])
             kind = node["resource_type"]
             if kind == "model" and node["config"]["materialized"] in ("incremental", "ephemeral"):
@@ -149,10 +157,11 @@ def main() -> int:
     args = parser.parse_args()
 
     lines = ["# Offline Fabric compile", ""]
-    passes = [("first build", TARGET_PATH, False), ("incremental run", INCREMENTAL_PATH, True)]
+    passes = [("first build", TARGET_PATH, "full"), ("incremental run", INCREMENTAL_PATH, "incremental"),
+              ("Type 2 demo", TYPE2_DEMO_PATH, "type2_demo")]
     clean = True
-    for label, target_path, incremental in passes:
-        ok, error = compile_offline(target_path, incremental)
+    for label, target_path, mode in passes:
+        ok, error = compile_offline(target_path, mode)
         if not ok:
             lines += [f"Compile ({label}): **failed**: {error}", ""]
             print("\n".join(lines))
@@ -163,10 +172,14 @@ def main() -> int:
         problems = {p: f for p, f in problems.items() if f}
         clean &= not problems
         models = kinds["model"] + kinds["incremental model"] + kinds["ephemeral model"]
-        what = (f"{models} models and {kinds['test']} data tests" if not incremental else
-                f"the {kinds['incremental model']} incremental models (and the "
-                f"{kinds['ephemeral model']} ephemeral models they inline) with their tables "
-                "treated as existing, so is_incremental() is true")
+        what = {
+            "full": f"{models} models and {kinds['test']} data tests",
+            "incremental": f"the {kinds['incremental model']} incremental models (and the "
+                           f"{kinds['ephemeral model']} ephemeral models they inline) with their tables "
+                           "treated as existing, so is_incremental() is true",
+            "type2_demo": f"the demo's {models} model, {kinds['snapshot']} snapshot and {kinds['test']} data tests "
+                          "with --vars type2_demo: true",
+        }[mode]
         lines += [
             f"Compile ({label}): **passed**, {what}, `--target fabric`, no connection opened.",
             f"T-SQL lint ({label}): **{'clean' if not problems else f'{sum(map(len, problems.values()))} findings'}** "

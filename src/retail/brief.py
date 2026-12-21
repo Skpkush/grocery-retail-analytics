@@ -258,7 +258,9 @@ def check_facts() -> list[Fact]:
     recon = reconcile.reconcile()
     sql_guard.reset_connection()
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    tests = [n for n in manifest["nodes"].values() if n["resource_type"] == "test"]
+    # Disabled tests (the R2-03 history demo's, off by default) stay in the manifest.
+    tests = [n for n in manifest["nodes"].values()
+             if n["resource_type"] == "test" and n["config"].get("enabled", True)]
     ok_ct, ok_rc = sum(r["ok"] for r in ct), sum(r["match"] for r in recon)
     return [
         Fact("control_ok", [ok_ct, len(ct)], f"{ok_ct} of {len(ct)}", CONTROL_TOTALS, CONTROL_TOTALS),

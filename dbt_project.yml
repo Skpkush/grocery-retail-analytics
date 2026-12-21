@@ -54,6 +54,10 @@ vars:
              bigint: bigint, int: integer, date: date}
     fabric: {text: varchar(8000), double: float, boolean: bit, timestamp: datetime2(6),
              bigint: bigint, int: int, date: date}
+  # Type 2 history demo (R2-03): invented survey changes, off unless switched on.
+  # scripts/type2_demo.py sets type2_demo: true and replays deliveries 1 to 3.
+  type2_demo: false
+  type2_demo_delivery: 3
 
 models:
   grocery_retail:
@@ -72,6 +76,22 @@ models:
         +tags: ["marts", "core"]
       analytics:
         +tags: ["marts", "analytics"]
+    # DEMO, not real history (R2-03). Built only with --vars '{type2_demo: true}'.
+    demo:
+      +enabled: "{{ var('type2_demo', false) }}"
+      +materialized: view
+      +tags: ["type2_demo"]
+
+seeds:
+  grocery_retail:
+    type2_demo:
+      +enabled: "{{ var('type2_demo', false) }}"
+      +tags: ["type2_demo"]
+
+snapshots:
+  grocery_retail:
+    +enabled: "{{ var('type2_demo', false) }}"
+    +tags: ["type2_demo"]
 
 data_tests:
   grocery_retail:

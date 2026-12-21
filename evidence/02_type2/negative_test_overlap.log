@@ -1,0 +1,57 @@
+Corruption applied to a COPY of the CI warehouse:
+ 1. household 109, version from 2017-01-01: valid_to 2017-05-01 -> 2017-06-15 (overlaps the next version)
+ 2. household 492, current version: valid_to 9999-12-31 -> 2017-09-01 (no current version, empty range)
+    109 2017-01-01 00:00:00 2017-06-15 00:00:00
+    109 2017-05-01 00:00:00 2017-09-01 00:00:00
+    109 2017-09-01 00:00:00 9999-12-31 00:00:00
+    492 2017-01-01 00:00:00 2017-09-01 00:00:00
+    492 2017-09-01 00:00:00 2017-09-01 00:00:00
+06:32:05  Running with dbt=1.12.8
+06:32:06  Registered adapter: duckdb=1.11.1
+06:32:08  Unable to do partial parsing because config vars, config profile, or config target have changed
+06:32:08  Unable to do partial parsing because profile has changed
+06:32:17  Found 35 models, 13 analyses, 162 data tests, 1 seed, 1 snapshot, 8 sources, 2 exposures, 16 metrics, 1014 macros, 6 semantic models, 7 unit tests
+06:32:17  
+06:32:17  Concurrency: 4 threads (target='ci')
+06:32:17  
+06:32:22  1 of 10 START test assert_type2_demo_as_of_join_is_unique ...................... [RUN]
+06:32:22  2 of 10 START test assert_type2_demo_one_current_version ....................... [RUN]
+06:32:22  3 of 10 START test dbt_utils_mutually_exclusive_ranges_snap_household_history_demo_not_allowed__valid_from__household_id__valid_to  [RUN]
+06:32:22  4 of 10 START test dbt_utils_unique_combination_of_columns_snap_household_history_demo_household_id__valid_from  [RUN]
+06:32:22  4 of 10 PASS dbt_utils_unique_combination_of_columns_snap_household_history_demo_household_id__valid_from  [PASS in 0.21s]
+06:32:22  2 of 10 FAIL 1 assert_type2_demo_one_current_version ........................... [FAIL 1 in 0.22s]
+06:32:22  3 of 10 FAIL 2 dbt_utils_mutually_exclusive_ranges_snap_household_history_demo_not_allowed__valid_from__household_id__valid_to  [FAIL 2 in 0.22s]
+06:32:22  1 of 10 FAIL 26 assert_type2_demo_as_of_join_is_unique ......................... [FAIL 26 in 0.22s]
+06:32:22  5 of 10 START test not_null_demo_household_delivery_household_id ............... [RUN]
+06:32:22  6 of 10 START test not_null_demo_household_delivery_updated_at ................. [RUN]
+06:32:22  7 of 10 START test not_null_snap_household_history_demo_household_id ........... [RUN]
+06:32:22  8 of 10 START test not_null_snap_household_history_demo_valid_from ............. [RUN]
+06:32:23  7 of 10 PASS not_null_snap_household_history_demo_household_id ................. [PASS in 0.14s]
+06:32:23  8 of 10 PASS not_null_snap_household_history_demo_valid_from ................... [PASS in 0.15s]
+06:32:23  9 of 10 START test not_null_snap_household_history_demo_valid_to ............... [RUN]
+06:32:23  10 of 10 START test unique_demo_household_delivery_household_id ................ [RUN]
+06:32:23  6 of 10 PASS not_null_demo_household_delivery_updated_at ....................... [PASS in 0.18s]
+06:32:23  5 of 10 PASS not_null_demo_household_delivery_household_id ..................... [PASS in 0.18s]
+06:32:23  9 of 10 PASS not_null_snap_household_history_demo_valid_to ..................... [PASS in 0.09s]
+06:32:23  10 of 10 PASS unique_demo_household_delivery_household_id ...................... [PASS in 0.10s]
+06:32:23  
+06:32:23  Finished running 10 data tests in 0 hours 0 minutes and 5.58 seconds (5.58s).
+06:32:23  
+06:32:23  Completed with 3 errors, 0 partial successes, and 0 warnings:
+06:32:23  
+06:32:23  [ERROR]: in test assert_type2_demo_one_current_version (tests/dbt\type2_demo\assert_type2_demo_one_current_version.sql)
+06:32:23    Got 1 result, configured to fail if != 0
+06:32:23  
+06:32:23    compiled code at target\compiled\grocery_retail\tests/dbt\type2_demo\assert_type2_demo_one_current_version.sql
+06:32:23  
+06:32:23  [ERROR]: in test dbt_utils_mutually_exclusive_ranges_snap_household_history_demo_not_allowed__valid_from__household_id__valid_to (snapshots\household_history_demo.yml)
+06:32:23    Got 2 results, configured to fail if != 0
+06:32:23  
+06:32:23    compiled code at target\compiled\grocery_retail\snapshots\household_history_demo.yml\dbt_utils_mutually_exclusive_r_9fc4c00d9721de6485ad398269562181.sql
+06:32:23  
+06:32:23  [ERROR]: in test assert_type2_demo_as_of_join_is_unique (tests/dbt\type2_demo\assert_type2_demo_as_of_join_is_unique.sql)
+06:32:23    Got 26 results, configured to fail if != 0
+06:32:23  
+06:32:23    compiled code at target\compiled\grocery_retail\tests/dbt\type2_demo\assert_type2_demo_as_of_join_is_unique.sql
+06:32:23  
+06:32:23  Done. PASS=7 WARN=0 ERROR=3 SKIP=0 NO-OP=0 REUSED=0 TOTAL=10
