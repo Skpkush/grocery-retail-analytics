@@ -508,6 +508,90 @@ cultureInfo en-US
 			          }
 			        }
 			      ]
+			    },
+			    "sales.habitual_redemption_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Sales",
+			          "ConceptualProperty": "Habitual Redemption %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Redeemed after a covered purchase %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "promotion_lift.lift_ci_low_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Promotion Lift",
+			          "ConceptualProperty": "Lift CI Low %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "95% CI low %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "promotion_lift.lift_ci_high_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Promotion Lift",
+			          "ConceptualProperty": "Lift CI High %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "95% CI high %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "promotion_lift.promotion_lift_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Promotion Lift",
+			          "ConceptualProperty": "Promotion Lift %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Sales difference %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
 			    }
 			  }
 			}

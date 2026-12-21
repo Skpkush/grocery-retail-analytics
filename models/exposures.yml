@@ -11,7 +11,7 @@ exposures:
     url: https://github.com/Skpkush/grocery-retail-analytics/tree/main/powerbi
     description: >
       Five-page Power BI report (Executive Overview, Customer Analytics, Product
-      Analytics, Promotion Effectiveness, Business Recommendations) with 52 DAX
+      Analytics, Promotion Effectiveness, Business Recommendations) with 53 DAX
       measures. Every model table reads one pbi_* table (models/marts/powerbi):
       Direct Lake on the Fabric Warehouse, or the Import model over the Parquet
       files src/retail/export_powerbi.py writes from the same tables. 58 report
@@ -29,6 +29,8 @@ exposures:
       - ref('pbi_promotion_lift')
       - ref('pbi_campaign_tests')
       - ref('pbi_rfm_migration')
+      - ref('pbi_store')
+      - ref('pbi_store_access')
     owner:
       name: Sumit Kumar Prajapat
       email: sumitkprajapat29@gmail.com

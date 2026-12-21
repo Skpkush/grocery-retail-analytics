@@ -29,6 +29,12 @@ models:
                 field: household_id
       - name: store_id
         data_type: "{{ var('contract_types')[target.type].text }}"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('pbi_store')
+                field: store_id
       - name: basket_id
         data_type: "{{ var('contract_types')[target.type].text }}"
       - name: product_id
@@ -284,14 +290,11 @@ models:
     config:
       contract:
         enforced: true
-    description: "Power BI table 'RFM Migration'. Households moving from each RFM segment to each segment between consecutive month-ends (mart_rfm_migration)."
+    description: "Power BI table 'RFM Migration'. One row per scored month-end and household: its RFM segment then and a month earlier. tests/dbt/assert_pbi_rfm_migration_counts_match_mart.sql checks it counts to mart_rfm_migration."
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
-            combination_of_columns: [snapshot_date, from_segment, to_segment]
-      - dbt_utils.equal_rowcount:
-          arguments:
-            compare_model: "{{ ref('mart_rfm_migration') }}"
+            combination_of_columns: [snapshot_date, household_id]
     columns:
       - name: snapshot_date
         data_type: "{{ var('contract_types')[target.type].date }}"
@@ -303,11 +306,61 @@ models:
                 field: date_key
       - name: previous_snapshot_date
         data_type: "{{ var('contract_types')[target.type].date }}"
+      - name: household_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('pbi_household')
+                field: household_id
       - name: from_segment
         data_type: "{{ var('contract_types')[target.type].text }}"
       - name: to_segment
         data_type: "{{ var('contract_types')[target.type].text }}"
       - name: is_unchanged
         data_type: "{{ var('contract_types')[target.type].boolean }}"
-      - name: households
-        data_type: "{{ var('contract_types')[target.type].bigint }}"
+
+  - name: pbi_store
+    config:
+      contract:
+        enforced: true
+    description: "Power BI table Store (R3-03). One row per store with merchandise sales; row-level security filters it, and it filters Sales."
+    columns:
+      - name: store_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        data_tests: [unique, not_null]
+      - name: store_name
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        data_tests: [unique, not_null]
+      - name: first_business_date
+        data_type: "{{ var('contract_types')[target.type].date }}"
+      - name: last_business_date
+        data_type: "{{ var('contract_types')[target.type].date }}"
+
+  - name: pbi_store_access
+    config:
+      contract:
+        enforced: true
+    description: "Power BI table 'Store Access' (R3-03): the synthetic user-to-store mapping read by the Store Scope role. Hidden."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_principal_name, store_id]
+    columns:
+      - name: user_principal_name
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        data_tests: [not_null]
+      - name: store_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        data_tests:
+          - not_null
+          # Warn, not fail: a mapping may name a store before its first sale, and the sample
+          # data in the dbt sandbox tests has none of the synthetic users' stores. On the full
+          # data, tests/bi/test_rls.py requires every mapped store to exist.
+          - relationships:
+              arguments:
+                to: ref('pbi_store')
+                field: store_id
+              config:
+                severity: warn

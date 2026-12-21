@@ -1,0 +1,34 @@
+/// Synthetic user-to-store mapping (pbi_store_access, from the seed rls_store_access, R3-03).
+/// Users are made up on the reserved .example domain. Read only by the Store Scope role, which
+/// also limits this table to the signed-in user's own rows. No relationship: the role filter
+/// on Store reads it directly.
+table 'Store Access'
+	isHidden
+	lineageTag: a470ef85-a489-4058-aee1-8b8056ffb261
+
+	column user_principal_name
+		dataType: string
+		isHidden
+		lineageTag: f9486fab-71e2-406f-b56e-fea1cfa188ad
+		summarizeBy: none
+		sourceColumn: user_principal_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_id
+		dataType: string
+		isHidden
+		lineageTag: 968ce55e-237b-4663-ab06-37329ed0d8c0
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Store Access' = entity
+		mode: directLake
+		source
+			entityName: pbi_store_access
+			schemaName: retail
+			expressionSource: DatabaseQuery
+
+

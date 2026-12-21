@@ -40,6 +40,8 @@ EXPORTS = {
     "promotion_lift": "pbi_promotion_lift",
     "campaign_tests": "pbi_campaign_tests",
     "rfm_migration": "pbi_rfm_migration",
+    "store": "pbi_store",
+    "store_access": "pbi_store_access",
 }
 SEEDS_DIR = PROJECT_ROOT / "seeds" / "powerbi"
 

@@ -312,6 +312,7 @@ table Sales
 
 	column store_id
 		dataType: string
+		isHidden
 		lineageTag: 54b2af95-b4cd-44bd-b035-dafeaf94441a
 		sourceColumn: store_id
 

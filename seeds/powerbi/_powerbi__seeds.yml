@@ -37,3 +37,21 @@ seeds:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [campaign_type, test]
+  - name: rls_store_access
+    description: >
+      Synthetic user-to-store mapping for row-level security (R3-03). The users are made up,
+      on the reserved .example domain: no real person or mailbox. One store manager (store 367)
+      and one district manager (stores 292, 356, 406). A user not listed here sees no store.
+    config:
+      column_types:
+        user_principal_name: "{{ var('contract_types')[target.type].text }}"
+        store_id: "{{ var('contract_types')[target.type].text }}"
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_principal_name, store_id]
+    columns:
+      - name: user_principal_name
+        data_tests: [not_null]
+      - name: store_id
+        data_tests: [not_null]

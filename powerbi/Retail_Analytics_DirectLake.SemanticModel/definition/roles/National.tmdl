@@ -1,0 +1,7 @@
+/// Head office (R3-03): every store, no row filter. Report viewers who are not store or
+/// district managers go here; a viewer in no role sees nothing once the model has roles.
+role National
+	modelPermission: read
+
+	annotation PBI_Id = 9f3c98bcea6a49ab9fb69daf26652ab4
+

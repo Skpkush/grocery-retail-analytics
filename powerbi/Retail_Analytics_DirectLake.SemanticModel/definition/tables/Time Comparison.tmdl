@@ -63,3 +63,4 @@ table 'Time Comparison'
 		annotation SummarizationSetBy = Automatic
 
 	partition 'Time Comparison' = calculationGroup
+

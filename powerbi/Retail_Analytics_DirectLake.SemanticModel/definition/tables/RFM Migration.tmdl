@@ -1,6 +1,7 @@
-/// Households moving between RFM segments from one month-end to the next (pbi_rfm_migration,
-/// from mart_rfm_migration). Date role: snapshot (the month-end). The measures read the latest
-/// month-end in the filter, so a quarter shows the moves into its last month.
+/// One row per scored month-end and household: its RFM segment then and a month earlier
+/// (pbi_rfm_migration; counts to mart_rfm_migration). Date role: snapshot (the month-end). The
+/// measures read the latest month-end in the filter, so a quarter shows the moves into its last
+/// month. Household grain (R3-03) lets Household, and row-level security, filter it.
 table 'RFM Migration'
 	lineageTag: 193f94b5-8c2c-4e53-be8e-17723012929a
 
@@ -8,7 +9,7 @@ table 'RFM Migration'
 	/// now; by from_segment: where they were a month earlier.
 	measure 'Migrating Households' =
 			VAR LastSnapshot = CALCULATE ( MAX ( 'RFM Migration'[snapshot_date] ), REMOVEFILTERS ( 'RFM Migration'[from_segment], 'RFM Migration'[to_segment], 'RFM Migration'[is_unchanged] ) )
-			RETURN CALCULATE ( SUM ( 'RFM Migration'[households] ), 'RFM Migration'[snapshot_date] = LastSnapshot )
+			RETURN CALCULATE ( COUNTROWS ( 'RFM Migration' ), 'RFM Migration'[snapshot_date] = LastSnapshot )
 		formatString: #,0
 		displayFolder: RFM migration
 		lineageTag: d4d81e90-dcc8-4896-bb51-62f0153976ee
@@ -48,6 +49,15 @@ table 'RFM Migration'
 
 		annotation SummarizationSetBy = Automatic
 
+	column household_id
+		dataType: string
+		isHidden
+		lineageTag: db7df36e-e16b-4aff-a957-18c70beb8947
+		summarizeBy: none
+		sourceColumn: household_id
+
+		annotation SummarizationSetBy = Automatic
+
 	/// Segment a month earlier; '0. First trip this month' for a household new that month.
 	column from_segment
 		dataType: string
@@ -74,20 +84,11 @@ table 'RFM Migration'
 
 		annotation SummarizationSetBy = Automatic
 
-	column households
-		dataType: int64
-		isHidden
-		formatString: #,0
-		lineageTag: e4837887-fbc0-4064-bb70-ac02e477287a
-		summarizeBy: none
-		sourceColumn: households
-
-		annotation SummarizationSetBy = Automatic
-
 	partition 'RFM Migration' = entity
 		mode: directLake
 		source
 			entityName: pbi_rfm_migration
 			schemaName: retail
 			expressionSource: DatabaseQuery
+
 

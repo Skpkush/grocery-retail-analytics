@@ -45,3 +45,12 @@ relationship Migration_Date
 	toColumn: Date.date_key
 
 	annotation DateRole = snapshot
+
+relationship Sales_Store
+	fromColumn: Sales.store_id
+	toColumn: Store.store_id
+
+relationship Migration_Household
+	fromColumn: 'RFM Migration'.household_id
+	toColumn: Household.household_id
+

@@ -241,7 +241,7 @@ DIVIDE ( CALCULATE ( [Net Sales], Sales[retail_disc] > 0 ), [Net Sales] )
 | Lift CI High % | `DIVIDE ( MAX ( 'Promotion Lift'[ci_high_pct] ), 100 )` |
 | Lift CI Low % | `DIVIDE ( MAX ( 'Promotion Lift'[ci_low_pct] ), 100 )` |
 | Loyalty Discount Sales | `CALCULATE ( [Net Sales], Sales[retail_disc] > 0 )` |
-| Migrating Households | `VAR LastSnapshot = CALCULATE ( MAX ( 'RFM Migration'[snapshot_date] ), REMOVEFILTERS ( 'RFM Migration'[from_segment], 'RFM Migration'[to_segment], 'RFM Migration'[is_unchanged] ) ) RETURN CALCULATE ( SUM ( 'RFM Migration'[households] ), 'RFM Migration'[snapshot_date] = LastSnapshot )` |
+| Migrating Households | `VAR LastSnapshot = CALCULATE ( MAX ( 'RFM Migration'[snapshot_date] ), REMOVEFILTERS ( 'RFM Migration'[from_segment], 'RFM Migration'[to_segment], 'RFM Migration'[is_unchanged] ) ) RETURN CALCULATE ( COUNTROWS ( 'RFM Migration' ), 'RFM Migration'[snapshot_date] = LastSnapshot )` |
 | Moved In % | `DIVIDE ( CALCULATE ( [Migrating Households], 'RFM Migration'[is_unchanged] = FALSE () ), [Migrating Households] )` |
 | Net Sales MoM % | `VAR Prior = CALCULATE ( [Net Sales], DATEADD ( 'Date'[date_key], -1, MONTH ) ) RETURN IF ( HASONEVALUE ( 'Date'[month_name] ), DIVIDE ( [Net Sales] - Prior, Prior ) )` |
 | Net Sales PQ | `CALCULATE ( [Net Sales], DATEADD ( 'Date'[date_key], -1, QUARTER ) )` |
@@ -254,8 +254,9 @@ DIVIDE ( CALCULATE ( [Net Sales], Sales[retail_disc] > 0 ), [Net Sales] )
 | Scored Redemptions | `CALCULATE ( COUNTROWS ( 'Coupon Redemptions' ), 'Coupon Redemptions'[is_scored] = TRUE () )` |
 | Segment Sales Share % | `DIVIDE ( [Net Sales], CALCULATE ( [Net Sales], REMOVEFILTERS ( Household ) ) )` |
 | Stayed % | `DIVIDE ( CALCULATE ( [Migrating Households], 'RFM Migration'[is_unchanged] = TRUE () ), [Migrating Households] )` |
+| Stores | `COUNTROWS ( Store )` |
 | Targeted Households | `COUNTROWS ( 'Campaign Targets' )` |
 | Top 10% Household Share | `VAR HH = FILTER ( ADDCOLUMNS ( VALUES ( Sales[household_id] ), "@s", [Net Sales] ), NOT ISBLANK ( [@s] ) ) VAR N = INT ( 0.1 * COUNTROWS ( HH ) ) VAR TopHH = TOPN ( N, HH, [@s], DESC ) RETURN DIVIDE ( SUMX ( TopHH, [@s] ), SUMX ( HH, [@s] ) )` |
 | WoW Growth % | `VAR Wk = MAX ( 'Date'[retail_week] ) VAR FullWeeks = CALCULATE ( COUNTROWS ( 'Date' ), REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] IN { Wk - 1, Wk } ) VAR Prior = CALCULATE ( [Net Sales], REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] = Wk - 1 ) RETURN IF ( HASONEVALUE ( 'Date'[retail_week] ) && FullWeeks = 14, DIVIDE ( [Net Sales] - Prior, Prior ) )` |
 
-The model has **52 measures** in total.
+The model has **53 measures** in total.

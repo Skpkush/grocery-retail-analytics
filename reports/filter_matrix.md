@@ -29,8 +29,13 @@ Consequences to keep in mind when reading a page with a date filter:
 - The RFM Migration measures read the latest month-end in the filter: a quarter shows the
   moves into its last month (Q4: November to December). A filter with no month-end in it,
   such as one week mid-month, leaves them blank.
+- A Store slicer filters Sales only. Households shop in several stores, so it does not filter
+  Household or the household facts: a household's segment and its coupons stay whole. Row-level
+  security (role Store Scope, R3-03) is stricter: it also limits Household to the households
+  that bought in the user's stores, and with it their coupon, campaign and migration rows.
+- Store Access is the hidden user-to-store mapping, read only by the Store Scope role.
 - Basket Affinity, Promotion Lift and Campaign Tests are whole-period analysis results with no
-  relationships: no slicer filters them.
+  relationships: no slicer filters them, and they are national estimates under every role.
 - Time Comparison (a calculation group) and Metric (a field parameter) have no relationships
   by design: they change which calculation or measure a visual shows, not which rows it reads.
 
@@ -43,8 +48,9 @@ path (the many-side columns the filter passes through); a blank cell means no ef
 |---|---|---|---|---|
 | **Campaign** | Campaign Targets[campaign_id] | Coupon Redemptions[campaign_id] |  |  |
 | **Date** | Campaign Targets[campaign_start_date] | Coupon Redemptions[redemption_date] | RFM Migration[snapshot_date] | Sales[business_date] |
-| **Household** | Campaign Targets[household_id] | Coupon Redemptions[household_id] |  | Sales[household_id] |
+| **Household** | Campaign Targets[household_id] | Coupon Redemptions[household_id] | RFM Migration[household_id] | Sales[household_id] |
 | **Product** |  |  |  | Sales[product_id] |
+| **Store** |  |  |  | Sales[store_id] |
 
 ## Relationships
 
@@ -60,5 +66,7 @@ path (the many-side columns the filter passes through); a blank cell means no ef
 | Targets_Campaign | Campaign Targets[campaign_id] | Campaign[campaign_id] | single | yes |  |
 | Redemptions_Campaign | Coupon Redemptions[campaign_id] | Campaign[campaign_id] | single | yes |  |
 | Migration_Date | RFM Migration[snapshot_date] | Date[date_key] | single | yes | snapshot |
+| Sales_Store | Sales[store_id] | Store[store_id] | single | yes |  |
+| Migration_Household | RFM Migration[household_id] | Household[household_id] | single | yes |  |
 
-Tables with no relationship: Basket Affinity, Campaign Tests, Metric, Promotion Lift, Time Comparison.
+Tables with no relationship: Basket Affinity, Campaign Tests, Metric, Promotion Lift, Store Access, Time Comparison.
