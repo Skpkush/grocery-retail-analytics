@@ -76,6 +76,9 @@ models:
         +tags: ["marts", "core"]
       analytics:
         +tags: ["marts", "analytics"]
+      # One table per Power BI model table (R3-01): Direct Lake reads them in place.
+      powerbi:
+        +tags: ["marts", "powerbi"]
     # DEMO, not real history (R2-03). Built only with --vars '{type2_demo: true}'.
     demo:
       +enabled: "{{ var('type2_demo', false) }}"
@@ -84,6 +87,8 @@ models:
 
 seeds:
   grocery_retail:
+    powerbi:
+      +tags: ["powerbi"]
     type2_demo:
       +enabled: "{{ var('type2_demo', false) }}"
       +tags: ["type2_demo"]

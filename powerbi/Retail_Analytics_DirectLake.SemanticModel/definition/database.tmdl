@@ -1,0 +1,4 @@
+/// Complete Journey 2017 star schema. Direct Lake on the Fabric Warehouse. Measures mirror src/retail/metrics.py.
+database
+	compatibilityLevel: 1604
+

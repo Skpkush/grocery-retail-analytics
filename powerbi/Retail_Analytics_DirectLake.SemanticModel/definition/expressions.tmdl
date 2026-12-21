@@ -1,0 +1,10 @@
+/// The Fabric Warehouse that holds the pbi_* tables (dbt, models/marts/powerbi).
+/// Placeholders in Git; `make_direct_lake.py --build` fills them from the environment.
+expression DatabaseQuery =
+		let
+		    database = Sql.Database("<FABRIC_SQL_ENDPOINT>", "<FABRIC_WAREHOUSE>")
+		in
+		    database
+	lineageTag: 6d2b9f41-7a3c-4e58-9b06-1c8e4f2a7d35
+
+	annotation PBI_IncludeFutureArtifacts = False

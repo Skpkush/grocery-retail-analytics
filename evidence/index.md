@@ -34,6 +34,12 @@ fixture instead of the full data), **pending** or **blocked**.
 | R2-05 | Release gating: `dbt build` into `<schema>_staging`, promotion of 22 tables in one transaction only after every test passes, `release_log` (`macros/release.sql`, `src/retail/release.py`) | passed on DuckDB. **F09**, four releases in a row on the CI sample: promoted; blocked by a failed unique test (live unchanged, EXCEPT ALL 0 / 0); promotion stopped after 5 of 22 tables and rolled back (live unchanged); retry promoted and equal to a clean build. Full data: 189 of 191 passed, 22 tables promoted, control totals 23 / 23, live identical to before (33 / 33). Fabric promotion batch compiles and lints clean; running it is R2-07 / R2-08 | `../docs/recovery.md`, `02_release/README.md`, `tests/test_release.py`, `02_release/fabric_compile.md` |
 | R2-06 | `docs/fabric_setup.md`: setup steps, every setting and where its value lives, access matrix (owner Admin, service principal Contributor with no Azure role, readers Viewer), cost controls (trial, F2 paused when idle, weekly schedule, no Spark, budget alerts); `.env.example`; credential scan in CI | passed: no credential in Git, 386 tracked files and 46 commits on all branches, 0 findings; the scanner catches planted secrets of 6 formats and literal values, including one removed from the tree but still in history. Nothing created in Azure or Fabric yet: R2-07 | `../docs/fabric_setup.md`, `02_fabric_setup/README.md`, `02_fabric_setup/credential_scan.log`, `tests/test_no_credentials.py` |
 
+## Release 3: Power BI on the Warehouse (`release/3-pbi`)
+
+| Task | What | Status | Evidence |
+|---|---|---|---|
+| R3-01 | Direct Lake model generated from the Import model (Import kept as the local fallback), on 10 `pbi_*` Warehouse tables; date roles for purchase, redemption and targeting on one shared Date table; Campaign table and campaign relationships | passed on the Import model: **the original 58 values still match** (58 of 58, refreshed in Power BI Desktop from the `pbi_*` export, which is identical to the previous export, EXCEPT ALL 0 / 0); **filter matrix written** (9 single-direction relationships, no ambiguous path). Both models load offline; the Direct Lake model has not run on Fabric yet: R2-07 / R3-06 | `03_model/README.md`, `../reports/filter_matrix.md`, `../reports/reconciliation.md`, `tests/test_powerbi_model.py` |
+
 ## Failure test matrix
 
 | ID | Release | Status | Where |

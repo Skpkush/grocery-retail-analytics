@@ -12,21 +12,22 @@ exposures:
     description: >
       Five-page Power BI report (Executive Overview, Customer Analytics, Product
       Analytics, Promotion Effectiveness, Business Recommendations) with 45 DAX
-      measures. src/retail/export_powerbi.py exports these models to Parquet;
-      58 report values are reconciled against SQL in reports/reconciliation.md.
-      The campaign test and promotion lift tables come from src/retail/stats.py,
-      which reads fct_campaign_spend_panel and fct_promotions.
+      measures. Every model table reads one pbi_* table (models/marts/powerbi):
+      Direct Lake on the Fabric Warehouse, or the Import model over the Parquet
+      files src/retail/export_powerbi.py writes from the same tables. 58 report
+      values are reconciled against SQL in reports/reconciliation.md. The campaign
+      test and promotion lift tables are seeds written from src/retail/stats.py.
     depends_on:
-      - ref('fct_sales')
-      - ref('dim_product')
-      - ref('dim_household')
-      - ref('dim_date')
-      - ref('mart_rfm_segments')
-      - ref('mart_coupon_redemptions')
-      - ref('fct_campaign_targets')
-      - ref('mart_basket_affinity')
-      - ref('fct_campaign_spend_panel')
-      - ref('fct_promotions')
+      - ref('pbi_sales')
+      - ref('pbi_product')
+      - ref('pbi_household')
+      - ref('pbi_date')
+      - ref('pbi_campaign')
+      - ref('pbi_coupon_redemptions')
+      - ref('pbi_campaign_targets')
+      - ref('pbi_basket_affinity')
+      - ref('pbi_promotion_lift')
+      - ref('pbi_campaign_tests')
     owner:
       name: Sumit Kumar Prajapat
       email: sumitkprajapat29@gmail.com

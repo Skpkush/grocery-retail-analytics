@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Retail_Analytics_DirectLake"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f37612ad-a4c0-5a1c-8df7-17b532c3523a"
+  }
+}

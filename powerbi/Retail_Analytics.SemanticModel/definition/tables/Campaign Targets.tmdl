@@ -1,4 +1,4 @@
-/// One row per campaign x targeted household.
+/// One row per campaign x targeted household. Date role: targeting (campaign_start_date).
 table 'Campaign Targets'
 	lineageTag: 4457a9c4-e767-4b7a-a301-1f19d1c39065
 
@@ -18,12 +18,26 @@ table 'Campaign Targets'
 		lineageTag: 536b0ef4-b555-4439-a650-98c7160f12b2
 		sourceColumn: household_id
 
+	/// Campaign start, the targeting date role. One campaign starts on 14 Nov 2016,
+	/// before the 2017 calendar: its 147 rows match no date, so any date filter excludes them.
+	column campaign_start_date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 7c4e2b9a-3f6d-4185-a2e0-9b1d5c8f6e27
+		summarizeBy: none
+		sourceColumn: campaign_start_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
 	partition 'Campaign Targets' = m
 		mode: import
 		source =
 				let
 				    Source = Parquet.Document(File.Contents(DataFolder & "fct_campaign_targets.parquet")),
-				    Typed = Table.TransformColumnTypes(Source, {{"campaign_id", type text}, {"campaign_type", type text}, {"household_id", type text}})
+				    Typed = Table.TransformColumnTypes(Source, {{"campaign_id", type text}, {"campaign_type", type text}, {"household_id", type text}, {"campaign_start_date", type date}})
 				in
 				    Typed
 

@@ -1,0 +1,64 @@
+/// One row per campaign (R3-01). Filters Campaign Targets and Coupon Redemptions by campaign_id.
+table Campaign
+	lineageTag: 3f0c6a52-8d1e-4f0b-9a57-2c4e1b7d9a10
+
+	column campaign_id
+		dataType: string
+		isKey
+		lineageTag: 5b9d2e47-1c3a-4e8f-b6d0-7a2f9c4e1b38
+		summarizeBy: none
+		sourceColumn: campaign_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_type
+		dataType: string
+		lineageTag: 8e1f4a6c-2d7b-4c93-a05e-6b3d8f2c7e91
+		summarizeBy: none
+		sourceColumn: campaign_type
+
+		annotation SummarizationSetBy = Automatic
+
+	/// First day of the campaign: the targeting date of its households.
+	column start_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: c2a7e9d4-6f1b-4a38-9e52-1d4b7c8f3a06
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 9d3b6f1e-4a2c-47e8-b1d5-0e7c2a9f4b63
+		summarizeBy: none
+		sourceColumn: end_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column duration_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 4a8c1e5f-7b2d-4936-8c0a-5f1e3d7b2c94
+		summarizeBy: none
+		sourceColumn: duration_days
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Campaign = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_campaign.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"campaign_id", type text}, {"campaign_type", type text}, {"start_date", type date}, {"end_date", type date}, {"duration_days", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

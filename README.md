@@ -47,7 +47,7 @@ flowchart LR
     E --> F["Power BI report<br/>45 DAX measures"]
     E --> G["Streamlit app"]
     E --> H["src/retail/stats.py<br/>DiD regression, CIs"]
-    T["152 data tests<br/>7 unit tests"] -.->|"dbt build"| E
+    T["178 data tests<br/>7 unit tests"] -.->|"dbt build"| E
 ```
 
 dbt-duckdb reads the landed Parquet files directly, so there is no load step and no
@@ -113,7 +113,7 @@ costs or margins, so no savings or ROI are claimed.
 
 ## Data quality and testing
 
-`dbt build` runs **152 data tests and 7 unit tests** and passes with 0 errors and
+`dbt build` runs **178 data tests and 7 unit tests** and passes with 0 errors and
 0 warnings on both the full data and the CI sample.
 
 - **24 business data quality checks**, migrated from the original Python quality gate and
@@ -199,16 +199,18 @@ models/
   intermediate/     int_* ephemeral models: joins and business logic
   marts/core/       dim_* and fct_* star schema (fct_sales, fct_promotions incremental)
   marts/analytics/  RFM segments, coupon redemptions, basket affinity, DiD panel and summary
+  marts/powerbi/    pbi_* tables, one per Power BI model table (Direct Lake reads them on Fabric)
   exposures.yml     Power BI report and Streamlit app
   marts/_semantic_layer.yml  dbt Semantic Layer: 6 semantic models, 16 metrics (MetricFlow)
 tests/dbt/          14 singular dbt tests
 tests/dbt/generic/  count_within_limit: a known source limitation, tolerated up to a ceiling
+seeds/powerbi/      statistics the report shows (promotion lift, campaign tests), from src/retail/stats.py
 snapshots/          Type 2 history demo (invented changes, off by default): scripts/type2_demo.py
 analyses/           13 business-question queries (dbt analyses, use ref())
 sample_data/        CI sample (CSV), rebuilt by scripts/make_ci_sample.py
 src/retail/         ingest, Lakehouse loader, dbt and release runners, quality report, statistics, Power BI export, app logic
 tests/              pytest suite (warehouse, reconciliation, SQL guard, copilot)
-powerbi/            Power BI project (PBIP), theme and report builder
+powerbi/            Power BI project (PBIP): Import model, generated Direct Lake model, report builder, filter matrix
 docs/               data model, data quality, KPI definitions, methodology, recovery runbook, Fabric setup and access, experiment brief, interview Q&A, screenshots
 reports/            generated executive brief, findings, sensitivity, insights and reconciliation
 dbt_project.yml  packages.yml  profiles.yml (no secrets: DuckDB is a local file)

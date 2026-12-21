@@ -1,0 +1,272 @@
+version: 2
+
+# One warehouse table per Power BI model table (R3-01). Contracts fix the column
+# names and types both semantic models rely on: Direct Lake reads these tables on the
+# Fabric Warehouse, and the Import fallback reads their Parquet export.
+
+models:
+  - name: pbi_sales
+    config:
+      contract:
+        enforced: true
+    description: "Power BI table 'Sales'. Merchandise transaction lines (fct_sales where is_merch). Date role: purchase (business_date)."
+    columns:
+      - name: business_date
+        data_type: "{{ var('contract_types')[target.type].date }}"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('pbi_date')
+                field: date_key
+      - name: household_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('pbi_household')
+                field: household_id
+      - name: store_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: basket_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: product_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('pbi_product')
+                field: product_id
+      - name: units
+        data_type: "{{ var('contract_types')[target.type].double }}"
+      - name: sales_value
+        data_type: "{{ var('contract_types')[target.type].double }}"
+      - name: retail_disc
+        data_type: "{{ var('contract_types')[target.type].double }}"
+      - name: coupon_disc
+        data_type: "{{ var('contract_types')[target.type].double }}"
+      - name: coupon_match_disc
+        data_type: "{{ var('contract_types')[target.type].double }}"
+      - name: gross_sales
+        data_type: "{{ var('contract_types')[target.type].double }}"
+
+  - name: pbi_product
+    config:
+      contract:
+        enforced: true
+    description: "Power BI table 'Product'. One row per product."
+    columns:
+      - name: product_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        data_tests: [unique, not_null]
+      - name: department
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: product_category
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: product_type
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: brand
+        data_type: "{{ var('contract_types')[target.type].text }}"
+
+  - name: pbi_household
+    config:
+      contract:
+        enforced: true
+    description: "Power BI table 'Household'. One row per household: survey attributes, RFM and deal segments."
+    columns:
+      - name: household_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        data_tests: [unique, not_null]
+      - name: has_demographics
+        data_type: "{{ var('contract_types')[target.type].boolean }}"
+      - name: age
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: age_order
+        data_type: "{{ var('contract_types')[target.type].int }}"
+      - name: income_band
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: household_comp
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: household_size
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: campaigns_received
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
+      - name: rfm_segment
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        description: "RFM segment from mart_rfm_segments (quintile scores, snapshot 2018-01-01)."
+      - name: deal_segment
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        description: "Deal segment: the share of the household's merchandise spend bought with a loyalty discount, in four bands."
+      - name: recency_days
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
+        description: "Days from last trip to 2018-01-01."
+      - name: r_score
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
+      - name: f_score
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
+      - name: m_score
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
+
+  - name: pbi_date
+    config:
+      contract:
+        enforced: true
+    description: "Power BI table 'Date'. 2017 calendar shared by three date roles: purchase, redemption and targeting."
+    columns:
+      - name: date_key
+        data_type: "{{ var('contract_types')[target.type].date }}"
+        data_tests: [unique, not_null]
+      - name: retail_week
+        data_type: "{{ var('contract_types')[target.type].int }}"
+      - name: week_start
+        data_type: "{{ var('contract_types')[target.type].date }}"
+      - name: month_number
+        data_type: "{{ var('contract_types')[target.type].int }}"
+      - name: month_name
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: quarter_number
+        data_type: "{{ var('contract_types')[target.type].int }}"
+      - name: quarter_name
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: day_of_week
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
+      - name: day_name
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: holiday_name
+        data_type: "{{ var('contract_types')[target.type].text }}"
+
+  - name: pbi_campaign
+    config:
+      contract:
+        enforced: true
+    description: "Power BI table 'Campaign'. One row per campaign. Filters Campaign Targets and Coupon Redemptions."
+    columns:
+      - name: campaign_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        data_tests: [unique, not_null]
+      - name: campaign_type
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: start_date
+        data_type: "{{ var('contract_types')[target.type].date }}"
+      - name: end_date
+        data_type: "{{ var('contract_types')[target.type].date }}"
+      - name: duration_days
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
+
+  - name: pbi_coupon_redemptions
+    config:
+      contract:
+        enforced: true
+    description: "Power BI table 'Coupon Redemptions'. One row per coupon redemption. Date role: redemption (redemption_date)."
+    columns:
+      - name: redemption_id
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
+        data_tests: [unique, not_null]
+      - name: household_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: coupon_upc
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: campaign_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('pbi_campaign')
+                field: campaign_id
+      - name: campaign_type
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: redemption_date
+        data_type: "{{ var('contract_types')[target.type].date }}"
+      - name: is_scored
+        data_type: "{{ var('contract_types')[target.type].boolean }}"
+        description: "TRUE when the redemption has a full 56-day look-back (on/after 26 Feb 2017)."
+      - name: is_habitual
+        data_type: "{{ var('contract_types')[target.type].boolean }}"
+        description: "Household bought a product covered by the coupon in the 56 days before redeeming."
+
+  - name: pbi_campaign_targets
+    config:
+      contract:
+        enforced: true
+    description: "Power BI table 'Campaign Targets'. One row per campaign and targeted household. Date role: targeting (campaign_start_date)."
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: "{{ ref('fct_campaign_targets') }}"
+    columns:
+      - name: campaign_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('pbi_campaign')
+                field: campaign_id
+      - name: campaign_type
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: household_id
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: campaign_start_date
+        data_type: "{{ var('contract_types')[target.type].date }}"
+        description: "Campaign start: the targeting date role. 14 Nov 2016 for one campaign, before the calendar."
+
+  - name: pbi_basket_affinity
+    config:
+      contract:
+        enforced: true
+    description: "Power BI table 'Basket Affinity'. Category pairs bought together."
+    columns:
+      - name: category_a
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: category_b
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: baskets_together
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
+      - name: support_pct
+        data_type: "{{ var('contract_types')[target.type].double }}"
+      - name: confidence_a_to_b_pct
+        data_type: "{{ var('contract_types')[target.type].double }}"
+      - name: lift
+        data_type: "{{ var('contract_types')[target.type].double }}"
+
+  - name: pbi_promotion_lift
+    config:
+      contract:
+        enforced: true
+    description: "Power BI table 'Promotion Lift'. Observed sales association per promotion type (seed analysis_promotion_lift)."
+    columns:
+      - name: promotion
+        data_type: "{{ var('contract_types')[target.type].text }}"
+        data_tests: [unique, not_null]
+      - name: lift_pct
+        data_type: "{{ var('contract_types')[target.type].double }}"
+      - name: ci_low_pct
+        data_type: "{{ var('contract_types')[target.type].double }}"
+      - name: ci_high_pct
+        data_type: "{{ var('contract_types')[target.type].double }}"
+      - name: product_store_pairs
+        data_type: "{{ var('contract_types')[target.type].bigint }}"
+
+  - name: pbi_campaign_tests
+    config:
+      contract:
+        enforced: true
+    description: "Power BI table 'Campaign Tests'. Campaign launch effects and placebo tests (seed analysis_campaign_tests)."
+    columns:
+      - name: campaign_type
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: test
+        data_type: "{{ var('contract_types')[target.type].text }}"
+      - name: effect_per_household_week
+        data_type: "{{ var('contract_types')[target.type].double }}"
+      - name: ci_low
+        data_type: "{{ var('contract_types')[target.type].double }}"
+      - name: ci_high
+        data_type: "{{ var('contract_types')[target.type].double }}"
+      - name: p_value
+        data_type: "{{ var('contract_types')[target.type].double }}"
+      - name: significant
+        data_type: "{{ var('contract_types')[target.type].boolean }}"

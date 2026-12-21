@@ -8,7 +8,7 @@ model Retail_Analytics
 
 annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
 
-annotation PBI_QueryOrder = ["Sales","Product","Household","Date","Coupon Redemptions","Campaign Targets","DataFolder","Basket Affinity","Promotion Lift","Campaign Tests"]
+annotation PBI_QueryOrder = ["Sales","Product","Household","Date","Campaign","Coupon Redemptions","Campaign Targets","DataFolder","Basket Affinity","Promotion Lift","Campaign Tests"]
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
@@ -16,6 +16,7 @@ ref table Sales
 ref table Product
 ref table Household
 ref table Date
+ref table Campaign
 ref table 'Coupon Redemptions'
 ref table 'Campaign Targets'
 ref table 'Basket Affinity'

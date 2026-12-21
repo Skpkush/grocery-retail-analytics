@@ -1,0 +1,83 @@
+// The reconciled measure values (reports/reconciliation.md), as one query: one row per
+// value, keyed like reports/powerbi_dax_results.json. Runs unchanged on the Import model
+// (Power BI Desktop) and the Direct Lake model (Fabric). Results are written to the JSON by
+// powerbi/tools/dax_results.py and compared with SQL by `python -m retail.reconcile`.
+DEFINE
+VAR Overall =
+    {
+        ( "total/Net Sales", [Net Sales] ),
+        ( "total/Baskets", [Baskets] ),
+        ( "total/Households", [Households] ),
+        ( "total/Avg Basket Value", [Avg Basket Value] ),
+        ( "total/Discount Rate %", [Discount Rate %] ),
+        ( "total/Private Label Share %", [Private Label Share %] ),
+        ( "total/Promo Sales Share %", [Promo Sales Share %] ),
+        ( "total/Top 10% Household Share", [Top 10% Household Share] ),
+        ( "total/Repeat Household Rate %", [Repeat Household Rate %] ),
+        ( "total/Baskets per Household", [Baskets per Household] ),
+        ( "total/Scored Redemptions", [Scored Redemptions] ),
+        ( "total/Habitual Redemptions", [Habitual Redemptions] ),
+        ( "total/Habitual Redemption %", [Habitual Redemption %] ),
+        ( "q4/Net Sales", CALCULATE ( [Net Sales], 'Date'[quarter_number] = 4 ) ),
+        ( "q4/Net Sales QoQ %", CALCULATE ( [Net Sales QoQ %], 'Date'[quarter_number] = 4 ) ),
+        ( "q4/Avg Basket QoQ %", CALCULATE ( [Avg Basket QoQ %], 'Date'[quarter_number] = 4 ) )
+    }
+VAR Rfm =
+    SELECTCOLUMNS (
+        GENERATE (
+            FILTER ( VALUES ( Household[rfm_segment] ), Household[rfm_segment] <> "No merchandise purchases" ),
+            VAR s = Household[rfm_segment]
+            RETURN
+                {
+                    ( "rfm_segment/" & s & "/Households", CALCULATE ( [Households] ) ),
+                    ( "rfm_segment/" & s & "/Segment Sales Share %", CALCULATE ( [Segment Sales Share %] ) )
+                }
+        ),
+        "Key", [Value1], "Value", [Value2]
+    )
+VAR Deal =
+    SELECTCOLUMNS (
+        GENERATE (
+            FILTER ( VALUES ( Household[deal_segment] ), Household[deal_segment] <> "No merchandise purchases" ),
+            VAR s = Household[deal_segment]
+            RETURN
+                {
+                    ( "deal_segment/" & s & "/Households", CALCULATE ( [Households] ) ),
+                    ( "deal_segment/" & s & "/Segment Sales Share %", CALCULATE ( [Segment Sales Share %] ) )
+                }
+        ),
+        "Key", [Value1], "Value", [Value2]
+    )
+VAR Habitual =
+    SELECTCOLUMNS (
+        VALUES ( 'Coupon Redemptions'[campaign_type] ),
+        "Key", "habitual_by_type/" & 'Coupon Redemptions'[campaign_type],
+        "Value", CALCULATE ( [Habitual Redemption %] )
+    )
+VAR Departments =
+    SELECTCOLUMNS (
+        GENERATE (
+            FILTER ( VALUES ( Product[department] ), Product[department] IN { "GROCERY", "DRUG GM", "PRODUCE", "MEAT" } ),
+            VAR d = Product[department]
+            RETURN
+                {
+                    ( "department/" & d & "/Net Sales", CALCULATE ( [Net Sales] ) ),
+                    ( "department/" & d & "/Product Penetration %", CALCULATE ( [Product Penetration %] ) ),
+                    ( "department/" & d & "/Private Label Share %", CALCULATE ( [Private Label Share %] ) ),
+                    ( "department/" & d & "/Discount Rate %", CALCULATE ( [Discount Rate %] ) )
+                }
+        ),
+        "Key", [Value1], "Value", [Value2]
+    )
+VAR Lift =
+    SELECTCOLUMNS (
+        VALUES ( 'Promotion Lift'[promotion] ),
+        "Key", "promotion_lift/" & 'Promotion Lift'[promotion],
+        "Value", CALCULATE ( [Promotion Lift %] )
+    )
+EVALUATE
+UNION (
+    SELECTCOLUMNS ( Overall, "Key", [Value1], "Value", [Value2] ),
+    Rfm, Deal, Habitual, Departments, Lift
+)
+ORDER BY [Key]
