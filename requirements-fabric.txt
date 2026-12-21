@@ -3,3 +3,5 @@
 # Not needed for the local DuckDB build. The dbt workflow installs it for the
 # offline Fabric compile check (scripts/fabric_compile_offline.py).
 dbt-fabric>=1.12,<2
+# Lakehouse loader (src/retail/fabric_load.py, R2-04): Delta writer, no Spark.
+deltalake>=1.0,<2

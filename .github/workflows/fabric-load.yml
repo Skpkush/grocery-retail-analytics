@@ -1,0 +1,78 @@
+name: Fabric Lakehouse load
+
+# R2-04: deliver the source tables to the Fabric Lakehouse every week.
+#
+# Lands the Complete Journey files (python -m retail.ingest), then writes each one
+# to the Lakehouse as a Delta table and appends a row per table to
+# Tables/delivery_manifest (python -m retail.fabric_load). A repeated delivery
+# writes 0 rows: unchanged tables are left as they are and recorded as
+# "unchanged", which keeps dbt source freshness current on Fabric.
+#
+# Configuration, none of it in the repository:
+#   repository variables  FABRIC_WORKSPACE, FABRIC_LAKEHOUSE (names or IDs)
+#   repository secrets    FABRIC_TENANT_ID, FABRIC_CLIENT_ID, FABRIC_CLIENT_SECRET
+#                         (a service principal with Contributor on the workspace)
+# Until they are set, the run stops after a notice and changes nothing.
+on:
+  schedule:
+    - cron: "0 6 * * 1"  # Mondays 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      skip_tables:
+        description: "Tables to skip (space separated). A skipped table keeps its last delivery."
+        required: false
+        default: ""
+
+# One load at a time; a running load is never cancelled half-way.
+concurrency:
+  group: fabric-load
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    name: Deliver landed files to the Lakehouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      FABRIC_WORKSPACE: ${{ vars.FABRIC_WORKSPACE }}
+      FABRIC_LAKEHOUSE: ${{ vars.FABRIC_LAKEHOUSE }}
+      FABRIC_TENANT_ID: ${{ secrets.FABRIC_TENANT_ID }}
+      FABRIC_CLIENT_ID: ${{ secrets.FABRIC_CLIENT_ID }}
+      DBT_ENV_SECRET_FABRIC_CLIENT_SECRET: ${{ secrets.FABRIC_CLIENT_SECRET }}
+      RETAIL_SKIP_TABLES: ${{ inputs.skip_tables }}
+    steps:
+      - name: Check the Fabric settings
+        id: settings
+        run: |
+          if [ -z "$FABRIC_WORKSPACE" ] || [ -z "$FABRIC_LAKEHOUSE" ] || [ -z "$DBT_ENV_SECRET_FABRIC_CLIENT_SECRET" ]; then
+            echo "::notice::Fabric is not configured (variables FABRIC_WORKSPACE, FABRIC_LAKEHOUSE; secrets FABRIC_TENANT_ID, FABRIC_CLIENT_ID, FABRIC_CLIENT_SECRET). Nothing was loaded."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.settings.outputs.configured == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.settings.outputs.configured == 'true'
+        with:
+          python-version: "3.11"
+      - name: Install
+        if: steps.settings.outputs.configured == 'true'
+        run: pip install -r requirements.txt -r requirements-fabric.txt
+      - name: Cache source files
+        if: steps.settings.outputs.configured == 'true'
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: completejourney-raw-full-v1
+      - name: Land the source files (download, check hashes, convert to Parquet)
+        if: steps.settings.outputs.configured == 'true'
+        run: PYTHONPATH=src python -m retail.ingest
+      - name: Deliver to the Lakehouse
+        if: steps.settings.outputs.configured == 'true'
+        run: |
+          PYTHONPATH=src python -m retail.fabric_load | tee delivery.md
+          { echo "## Lakehouse delivery"; echo; cat delivery.md; } >> "$GITHUB_STEP_SUMMARY"

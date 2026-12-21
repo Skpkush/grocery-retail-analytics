@@ -206,7 +206,7 @@ tests/dbt/generic/  count_within_limit: a known source limitation, tolerated up 
 snapshots/          Type 2 history demo (invented changes, off by default): scripts/type2_demo.py
 analyses/           13 business-question queries (dbt analyses, use ref())
 sample_data/        CI sample (CSV), rebuilt by scripts/make_ci_sample.py
-src/retail/         ingest, dbt runner, quality report, statistics, Power BI export, app logic
+src/retail/         ingest, Lakehouse loader, dbt runner, quality report, statistics, Power BI export, app logic
 tests/              pytest suite (warehouse, reconciliation, SQL guard, copilot)
 powerbi/            Power BI project (PBIP), theme and report builder
 docs/               data model, data quality, KPI definitions, methodology, experiment brief, interview Q&A, screenshots
