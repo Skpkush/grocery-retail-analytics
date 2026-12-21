@@ -18,7 +18,7 @@ Plan task: "docs/fabric_setup.md, access matrix and cost controls; no credential
 
 | Check | Result | Evidence |
 |---|---|---|
-| Tracked files | 386 scanned, **0 findings** (390 with this evidence folder staged, also 0) | `credential_scan.log` |
+| Tracked files | 386 scanned, **0 findings** (389 with this evidence folder added, also 0) | `credential_scan.log` |
 | History | 46 commits on all branches scanned, **0 findings** | `credential_scan.log` |
 | The scanner finds secrets | Catches a fake secret of each of 6 formats: Entra client secret, OpenAI key, GitHub token, private key, Azure storage key, JWT. The printed finding never contains the secret. | `tests/test_no_credentials.py` |
 | Literal values | Catches a literal in YAML (`client_secret: "..."`), in a connection string (`Pwd=...`), in `.env` style (`OPENAI_API_KEY=...`) and in code (`password = "..."`) | same |
