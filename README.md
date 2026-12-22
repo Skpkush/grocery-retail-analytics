@@ -70,9 +70,10 @@ app, declared as dbt exposures (orange). Generated with `dbt docs generate`.*
 
 **Incremental strategy.** `fct_sales` (1,464,471 rows) has no line-level key: identical
 lines are legitimate (the same item scanned twice). So instead of merging row by row, each
-run reloads whole trading days (`delete+insert` on `business_date`), from the latest loaded
-date minus a 3-day lookback. Late lines inside that window are picked up without
-duplicates. `fct_promotions` (20,927,744 rows) does the same by retail week.
+run replaces whole trading days, from the latest loaded date minus a 3-day lookback. Late
+lines inside that window are picked up without duplicates. `fct_promotions` (20,927,744
+rows) does the same by retail week. If the source corrects older data,
+`python -m retail.release --full-refresh` rebuilds every row behind the same tests.
 
 ---
 

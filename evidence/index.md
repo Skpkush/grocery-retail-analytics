@@ -52,6 +52,7 @@ fixture instead of the full data), **pending** or **blocked**.
 | F01 | R1 | passed (full data and CI sample) | `01_baseline/failure_tests.md` |
 | F02 | R1 | passed (fixture data; reuse confirmed on the full data) | `01_baseline/failure_tests.md` |
 | F03 | R1 | passed (CI sample and full data) | `01_baseline/failure_tests.md` |
+| F04 | R2 | passed (CI sample, full data and Fabric): a normal run misses an old correction, `python -m retail.release --full-refresh` equals a clean rebuild | `02_backfill/README.md`, `../tests/test_backfill.py` |
 | F05 | R1 | passed (CI sample and full data) | `01_baseline/failure_tests.md` |
 | F08 | R1 | passed (CI sample and full data) | `01_baseline/rfm_migration.md` |
 

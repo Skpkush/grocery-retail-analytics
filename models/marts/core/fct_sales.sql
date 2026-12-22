@@ -20,7 +20,8 @@
 --   * A day withdrawn from a replacement delivery is cleared, because the
 --     window, not the new rows, decides which days are deleted (F05).
 --   * An empty target reloads every day (F01).
--- Corrections older than the window need `dbt build --full-refresh` (F04, R2).
+-- Corrections older than the window need the backfill (F04):
+-- `python -m retail.release --full-refresh`. A normal run cannot see them.
 
 with lines as (
     select * from {{ ref('int_transactions__enriched') }}

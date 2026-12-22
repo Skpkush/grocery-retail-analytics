@@ -113,8 +113,9 @@ def make_delivery(kind: str, landing: Path, folder: Path) -> Path:
             "wrong": f"select * replace (case when product_id = (select min(product_id) from '{source}') "
                      f"then '{MARK}' else department end as department) from '{source}'",
         }[kind]
-        duckdb.execute(f"copy ({sql}) to '{out.as_posix()}' (format parquet)")
-        rows = duckdb.execute(f"select count(*) from '{out.as_posix()}'").fetchone()[0]
+        # duckdb.sql + fetchall: a half-read duckdb.execute() blocks the shared connection.
+        duckdb.sql(f"copy ({sql}) to '{out.as_posix()}' (format parquet)")
+        [(rows,)] = duckdb.sql(f"select count(*) from '{out.as_posix()}'").fetchall()
         entry = {**entry, "rows": rows, "raw_sha256": hashlib.sha256(out.read_bytes()).hexdigest()}
     (folder / "manifest.json").write_text(json.dumps({"products": entry}), encoding="utf-8")
     return folder
