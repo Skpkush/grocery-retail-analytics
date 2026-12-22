@@ -1,0 +1,65 @@
+{
+ "note": "The discarded first recording: all pages in one Performance Analyzer session, in this order. ms; runs 1-5 with an empty cache, 6-10 with a filled one. page_change is the menu or tab click that opened the page.",
+ "pages": [
+  {
+   "page": "segment_movement",
+   "page_change": null,
+   "refresh": [238, 186, 198, 181, 205, 200, 181, 184, 185, 192],
+   "same_text_box": [36, 31, 30, 32, 35, 35, 35, 37, 40, 39]
+  },
+  {
+   "page": "campaign_type_detail",
+   "page_change": 423,
+   "refresh": [281, 225, 222, 208, 234, 226, 222, 217, 234, 231],
+   "same_text_box": [53, 50, 50, 52, 53, 55, 55, 54, 59, 64]
+  },
+  {
+   "page": "department_detail",
+   "page_change": 507,
+   "refresh": [387, 347, 373, 369, 367, 262, 261, 267, 318, 271],
+   "same_text_box": [63, 64, 69, 72, 70, 73, 71, 75, 79, 77]
+  },
+  {
+   "page": "executive_overview",
+   "page_change": 847,
+   "refresh": [672, 602, 628, 624, 610, 437, 429, 450, 441, 447],
+   "same_text_box": [112, 111, 116, 117, 117, 121, 123, 129, 128, 130]
+  },
+  {
+   "page": "revenue_drivers",
+   "page_change": 734,
+   "refresh": [621, 589, 601, 612, 625, 535, 555, 531, 553, 631],
+   "same_text_box": [149, 151, 154, 175, 170, 174, 186, 176, 182, 185]
+  },
+  {
+   "page": "customer_analytics",
+   "page_change": 720,
+   "refresh": [590, 553, 546, 559, 667, 489, 496, 503, 524, 512],
+   "same_text_box": [164, 161, 164, 172, 173, 173, 181, 182, 182, 190]
+  },
+  {
+   "page": "product_analytics",
+   "page_change": 810,
+   "refresh": [690, 631, 667, 653, 663, 652, 565, 570, 571, 574],
+   "same_text_box": [187, 179, 190, 197, 196, 198, 199, 206, 205, 212]
+  },
+  {
+   "page": "store_performance",
+   "page_change": 1115,
+   "refresh": [838, 775, 796, 798, 831, 745, 763, 769, 895, 795],
+   "same_text_box": [271, 266, 268, 277, 287, 274, 293, 291, 298, 301]
+  },
+  {
+   "page": "promotion_effectiveness",
+   "page_change": 1068,
+   "refresh": [905, 973, 801, 668, 670, 652, 667, 679, 671, 698],
+   "same_text_box": [346, 351, 342, 265, 261, 265, 263, 266, 270, 272]
+  },
+  {
+   "page": "business_recommendations",
+   "page_change": 956,
+   "refresh": [822, 748, 747, 840, 837, 839, 830, 799, 876, 852],
+   "same_text_box": [350, 352, 354, 374, 415, 379, 413, 382, 405, 402]
+  }
+ ]
+}

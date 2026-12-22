@@ -134,8 +134,8 @@ costs or margins, so no savings or ROI are claimed.
 - **Checked against the previous pipeline.** Before retiring the old hand-run SQL, every
   dbt table was compared row by row with it on the full data: all rows match, and the
   difference-in-differences results are identical.
-- **Power BI checked against SQL.** 58 values from the Power BI model are recomputed in SQL
-  and all 58 match ([`reports/reconciliation.md`](reports/reconciliation.md)).
+- **Power BI checked against SQL.** 170 values from the Power BI model are recomputed in SQL
+  and all 170 match ([`reports/reconciliation.md`](reports/reconciliation.md)).
 
 **CI.** The full dataset is never committed. [`sample_data/`](sample_data) holds 9 whole
 households (5,899 transaction lines) picked across six strata (targeted or not, survey or
@@ -172,6 +172,8 @@ Row-level security by store (role Store Scope, with a synthetic user-to-store ma
 limits a store or district manager to their stores' sales and the households that shop
 there; [`reports/rls_f10.md`](reports/rls_f10.md) checks one store, several stores and an
 unmapped user against SQL, drill-through included.
+In Power BI Desktop the median page loads in 323 ms with an empty cache
+([`reports/performance.md`](reports/performance.md)); one KPI card is just over the 500 ms limit for a visual.
 
 ---
 
@@ -227,7 +229,7 @@ src/retail/         ingest, Lakehouse loader, dbt and release runners, quality r
 tests/              pytest suite (warehouse, reconciliation, SQL guard, copilot)
 powerbi/            Power BI project (PBIP): Import model, generated Direct Lake model, report builder, filter matrix
 docs/               data model, data quality, KPI definitions, methodology, recovery runbook, Fabric setup and access, experiment brief, interview Q&A, screenshots
-reports/            generated executive brief, findings, sensitivity, insights and reconciliation
+reports/            generated executive brief, findings, sensitivity, insights, reconciliation and report speed
 dbt_project.yml  packages.yml  profiles.yml (no secrets: DuckDB is a local file)
 ```
 

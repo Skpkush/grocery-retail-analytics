@@ -1,0 +1,822 @@
+{
+ "setup": {
+  "date": "22 Dec 2026",
+  "desktop": "Power BI Desktop 2.153.1206",
+  "machine": "a laptop with an Intel Core i3-1220P and 16 GB of memory (Windows 11)",
+  "model": "The model is the Import version, with the full data."
+ },
+ "pages": {
+  "executive_overview": {
+   "cold_ms": [559, 519, 510, 524, 507],
+   "warm_ms": [289, 284, 289, 305, 308],
+   "visuals": {
+    "rail_brand": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [44, 44, 48, 56, 50],
+     "warm_ms": [47, 51, 52, 53, 55]
+    },
+    "heading": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [44, 44, 48, 56, 50],
+     "warm_ms": [47, 50, 52, 52, 55]
+    },
+    "quarter": {
+     "type": "slicer",
+     "has_query": false,
+     "cold_ms": [103, 65, 68, 77, 70],
+     "warm_ms": [69, 75, 75, 78, 80]
+    },
+    "navigation": {
+     "type": "pageNavigator",
+     "has_query": false,
+     "cold_ms": [104, 65, 67, 78, 69],
+     "warm_ms": [69, 74, 74, 77, 80]
+    },
+    "departments": {
+     "type": "clusteredBarChart",
+     "has_query": true,
+     "cold_ms": [338, 289, 303, 304, 297],
+     "warm_ms": [241, 244, 242, 262, 257],
+     "engine_cold_ms": [126.5, 125.5, 128.8, 132.6, 129.2],
+     "engine_warm_ms": [18.7, 19.0, 18.8, 42.4, 21.2]
+    },
+    "weekly": {
+     "type": "lineChart",
+     "has_query": true,
+     "cold_ms": [309, 261, 277, 259, 259],
+     "warm_ms": [240, 244, 241, 262, 170],
+     "engine_cold_ms": [55.9, 53.2, 53.0, 50.4, 53.2],
+     "engine_warm_ms": [21.9, 25.8, 20.7, 20.7, 20.4]
+    },
+    "rail_scope": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [45, 45, 48, 58, 50],
+     "warm_ms": [48, 51, 52, 54, 56]
+    },
+    "segments": {
+     "type": "clusteredBarChart",
+     "has_query": true,
+     "cold_ms": [209, 156, 162, 214, 212],
+     "warm_ms": [188, 188, 154, 207, 170],
+     "engine_cold_ms": [40.7, 40.3, 43.5, 43.1, 44.1],
+     "engine_warm_ms": [7.0, 7.5, 6.9, 7.1, 7.1]
+    },
+    "kpis": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [547, 507, 499, 512, 496],
+     "warm_ms": [279, 272, 278, 292, 297],
+     "engine_cold_ms": [363.6, 346.3, 361.2, 354.5, 343.9],
+     "engine_warm_ms": [36.2, 34.5, 34.4, 37.5, 34.8]
+    },
+    "headline": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [281, 233, 248, 268, 267],
+     "warm_ms": [208, 212, 208, 230, 229],
+     "engine_cold_ms": [50.2, 49.3, 49.3, 50.3, 51.4],
+     "engine_warm_ms": [8.7, 12.3, 7.7, 7.4, 6.9]
+    },
+    "metric": {
+     "type": "advancedSlicerVisual",
+     "has_query": true,
+     "cold_ms": [238, 190, 195, 177, 168],
+     "warm_ms": [164, 164, 180, 178, 191],
+     "engine_cold_ms": [24.1, 23.7, 24.5, 22.9, 25.5],
+     "engine_warm_ms": [3.1, 2.8, 3.4, 2.9, 2.7]
+    }
+   }
+  },
+  "revenue_drivers": {
+   "cold_ms": [385, 375, 392, 389, 415],
+   "warm_ms": [289, 295, 301, 310, 315],
+   "visuals": {
+    "rail_brand": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [45, 40, 45, 48, 50],
+     "warm_ms": [50, 54, 53, 59, 60]
+    },
+    "heading": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [45, 40, 45, 48, 50],
+     "warm_ms": [50, 54, 54, 59, 60]
+    },
+    "quarter": {
+     "type": "slicer",
+     "has_query": false,
+     "cold_ms": [64, 62, 65, 69, 70],
+     "warm_ms": [73, 79, 79, 86, 87]
+    },
+    "navigation": {
+     "type": "pageNavigator",
+     "has_query": false,
+     "cold_ms": [63, 61, 65, 69, 70],
+     "warm_ms": [73, 78, 78, 86, 86]
+    },
+    "departments": {
+     "type": "clusteredBarChart",
+     "has_query": true,
+     "cold_ms": [349, 323, 317, 349, 381],
+     "warm_ms": [225, 231, 227, 255, 244],
+     "engine_cold_ms": [126.4, 126.0, 127.6, 121.8, 128.1],
+     "engine_warm_ms": [16.4, 16.0, 16.0, 16.2, 17.5]
+    },
+    "walk": {
+     "type": "waterfallChart",
+     "has_query": true,
+     "cold_ms": [316, 366, 355, 316, 341],
+     "warm_ms": [190, 160, 168, 193, 181],
+     "engine_cold_ms": [136.4, 154.0, 136.3, 141.4, 129.8],
+     "engine_warm_ms": [13.0, 12.5, 16.5, 13.0, 12.7]
+    },
+    "rail_scope": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [43, 41, 45, 48, 50],
+     "warm_ms": [51, 56, 55, 58, 60]
+    },
+    "by_quarter": {
+     "type": "clusteredColumnChart",
+     "has_query": true,
+     "cold_ms": [373, 366, 383, 379, 406],
+     "warm_ms": [188, 202, 225, 190, 242],
+     "engine_cold_ms": [144.6, 150.0, 151.6, 149.4, 147.2],
+     "engine_warm_ms": [12.6, 12.5, 12.8, 13.8, 12.9]
+    },
+    "segments": {
+     "type": "clusteredBarChart",
+     "has_query": true,
+     "cold_ms": [142, 143, 147, 145, 154],
+     "warm_ms": [141, 156, 144, 143, 142],
+     "engine_cold_ms": [25.5, 26.6, 25.8, 25.9, 26.0],
+     "engine_warm_ms": [10.5, 5.7, 5.6, 6.3, 5.9]
+    },
+    "kpis": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [229, 207, 242, 201, 234],
+     "warm_ms": [241, 242, 252, 222, 262],
+     "engine_cold_ms": [57.6, 56.1, 56.3, 54.9, 55.5],
+     "engine_warm_ms": [12.8, 14.1, 12.8, 13.2, 12.9]
+    },
+    "headline": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [218, 239, 197, 235, 197],
+     "warm_ms": [240, 228, 237, 211, 200],
+     "engine_cold_ms": [67.5, 67.1, 66.2, 67.6, 65.9],
+     "engine_warm_ms": [11.8, 12.1, 12.8, 12.6, 14.6]
+    },
+    "bridge": {
+     "type": "tableEx",
+     "has_query": true,
+     "cold_ms": [246, 256, 248, 244, 255],
+     "warm_ms": [244, 245, 251, 255, 259],
+     "engine_cold_ms": [69.5, 68.8, 69.0, 69.0, 70.3],
+     "engine_warm_ms": [16.7, 17.1, 17.5, 18.1, 17.7]
+    }
+   }
+  },
+  "customer_analytics": {
+   "cold_ms": [321, 294, 327, 323, 328],
+   "warm_ms": [232, 238, 229, 229, 234],
+   "visuals": {
+    "rail_brand": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [32, 34, 34, 42, 46],
+     "warm_ms": [38, 41, 41, 46, 50]
+    },
+    "heading": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [32, 34, 34, 42, 47],
+     "warm_ms": [38, 41, 42, 45, 49]
+    },
+    "navigation": {
+     "type": "pageNavigator",
+     "has_query": false,
+     "cold_ms": [84, 51, 53, 64, 69],
+     "warm_ms": [57, 64, 64, 66, 73]
+    },
+    "rfm_bar": {
+     "type": "clusteredBarChart",
+     "has_query": true,
+     "cold_ms": [249, 202, 228, 254, 223],
+     "warm_ms": [171, 177, 167, 164, 153],
+     "engine_cold_ms": [69.5, 70.4, 69.3, 69.2, 71.3],
+     "engine_warm_ms": [8.5, 7.9, 7.7, 7.6, 8.1]
+    },
+    "rail_scope": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [33, 34, 36, 43, 48],
+     "warm_ms": [40, 43, 44, 47, 52]
+    },
+    "income": {
+     "type": "clusteredColumnChart",
+     "has_query": true,
+     "cold_ms": [279, 268, 267, 289, 283],
+     "warm_ms": [117, 175, 165, 163, 152],
+     "engine_cold_ms": [87.2, 85.3, 87.6, 98.2, 91.5],
+     "engine_warm_ms": [6.7, 6.0, 7.0, 7.4, 7.1]
+    },
+    "composition": {
+     "type": "clusteredBarChart",
+     "has_query": true,
+     "cold_ms": [302, 269, 295, 313, 318],
+     "warm_ms": [169, 123, 165, 162, 150],
+     "engine_cold_ms": [105.4, 103.5, 113.5, 106.5, 105.9],
+     "engine_warm_ms": [6.6, 7.1, 6.7, 6.4, 6.6]
+    },
+    "kpis": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [229, 247, 206, 223, 261],
+     "warm_ms": [192, 205, 194, 194, 190],
+     "engine_cold_ms": [67.7, 70.0, 69.4, 69.9, 67.3],
+     "engine_warm_ms": [9.5, 9.3, 9.4, 9.4, 9.3]
+    },
+    "headline": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [195, 163, 170, 180, 187],
+     "warm_ms": [182, 193, 124, 121, 174],
+     "engine_cold_ms": [57.1, 58.5, 58.8, 58.7, 59.3],
+     "engine_warm_ms": [4.3, 4.7, 4.1, 4.1, 4.3]
+    },
+    "rfm_table": {
+     "type": "tableEx",
+     "has_query": true,
+     "cold_ms": [296, 267, 298, 271, 272],
+     "warm_ms": [199, 203, 193, 189, 191],
+     "engine_cold_ms": [74.8, 87.2, 78.9, 73.9, 81.0],
+     "engine_warm_ms": [12.6, 12.2, 12.9, 11.1, 10.9]
+    }
+   }
+  },
+  "product_analytics": {
+   "cold_ms": [500, 388, 384, 389, 399],
+   "warm_ms": [242, 251, 287, 269, 284],
+   "visuals": {
+    "rail_brand": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [28, 34, 39, 37, 37],
+     "warm_ms": [36, 39, 45, 43, 45]
+    },
+    "heading": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [27, 34, 39, 37, 38],
+     "warm_ms": [37, 38, 45, 43, 45]
+    },
+    "departments": {
+     "type": "clusteredBarChart",
+     "has_query": true,
+     "cold_ms": [322, 310, 321, 301, 314],
+     "warm_ms": [177, 180, 161, 152, 163],
+     "engine_cold_ms": [129.5, 129.2, 133.7, 127.5, 132.3],
+     "engine_warm_ms": [9.0, 8.2, 8.5, 8.3, 8.0]
+    },
+    "navigation": {
+     "type": "pageNavigator",
+     "has_query": false,
+     "cold_ms": [75, 53, 59, 56, 58],
+     "warm_ms": [56, 60, 67, 66, 67]
+    },
+    "rail_scope": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [29, 35, 41, 39, 41],
+     "warm_ms": [39, 42, 48, 45, 47]
+    },
+    "headline": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [162, 167, 157, 157, 178],
+     "warm_ms": [132, 140, 130, 127, 137],
+     "engine_cold_ms": [36.5, 37.3, 37.6, 35.7, 37.2],
+     "engine_warm_ms": [4.6, 4.4, 4.4, 4.5, 5.0]
+    },
+    "reach": {
+     "type": "scatterChart",
+     "has_query": true,
+     "cold_ms": [487, 370, 365, 372, 379],
+     "warm_ms": [163, 166, 205, 188, 201],
+     "engine_cold_ms": [236.6, 220.0, 212.5, 218.4, 214.6],
+     "engine_warm_ms": [16.2, 19.3, 17.9, 18.0, 16.9]
+    },
+    "affinity": {
+     "type": "tableEx",
+     "has_query": true,
+     "cold_ms": [183, 144, 171, 169, 154],
+     "warm_ms": [217, 225, 220, 204, 215],
+     "engine_cold_ms": [40.6, 37.3, 35.6, 39.9, 35.6],
+     "engine_warm_ms": [19.5, 16.4, 17.3, 17.5, 17.3]
+    },
+    "categories": {
+     "type": "tableEx",
+     "has_query": true,
+     "cold_ms": [249, 237, 238, 222, 233],
+     "warm_ms": [202, 210, 250, 235, 248],
+     "engine_cold_ms": [101.2, 100.7, 100.4, 102.8, 101.4],
+     "engine_warm_ms": [20.4, 19.1, 22.5, 17.6, 18.9]
+    }
+   }
+  },
+  "store_performance": {
+   "cold_ms": [383, 366, 405, 382, 395],
+   "warm_ms": [306, 306, 287, 301, 323],
+   "visuals": {
+    "rail_brand": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [35, 37, 51, 47, 50],
+     "warm_ms": [52, 50, 53, 55, 59]
+    },
+    "heading": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [35, 37, 51, 47, 50],
+     "warm_ms": [52, 49, 53, 55, 59]
+    },
+    "quarter": {
+     "type": "slicer",
+     "has_query": false,
+     "cold_ms": [91, 59, 75, 73, 75],
+     "warm_ms": [78, 76, 81, 83, 88]
+    },
+    "navigation": {
+     "type": "pageNavigator",
+     "has_query": false,
+     "cold_ms": [91, 60, 74, 72, 74],
+     "warm_ms": [77, 75, 81, 83, 88]
+    },
+    "rail_scope": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [36, 41, 53, 50, 52],
+     "warm_ms": [56, 52, 58, 58, 62]
+    },
+    "departments": {
+     "type": "clusteredBarChart",
+     "has_query": true,
+     "cold_ms": [211, 179, 204, 196, 205],
+     "warm_ms": [167, 180, 203, 194, 203],
+     "engine_cold_ms": [52.7, 53.0, 54.4, 52.5, 52.7],
+     "engine_warm_ms": [8.1, 7.2, 8.3, 7.9, 7.2]
+    },
+    "by_month": {
+     "type": "clusteredColumnChart",
+     "has_query": true,
+     "cold_ms": [275, 291, 280, 271, 317],
+     "warm_ms": [166, 148, 148, 149, 158],
+     "engine_cold_ms": [88.4, 82.9, 85.9, 87.6, 87.0],
+     "engine_warm_ms": [6.1, 6.0, 6.9, 6.5, 6.2]
+    },
+    "kpis": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [329, 257, 309, 290, 284],
+     "warm_ms": [264, 284, 278, 258, 277],
+     "engine_cold_ms": [85.0, 87.3, 84.7, 88.4, 93.7],
+     "engine_warm_ms": [47.1, 44.3, 43.4, 43.8, 44.7]
+    },
+    "headline": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [250, 224, 247, 240, 248],
+     "warm_ms": [253, 275, 267, 245, 263],
+     "engine_cold_ms": [77.6, 77.4, 92.3, 76.7, 73.5],
+     "engine_warm_ms": [40.9, 39.8, 40.2, 40.9, 42.0]
+    },
+    "scatter": {
+     "type": "scatterChart",
+     "has_query": true,
+     "cold_ms": [297, 276, 309, 294, 295],
+     "warm_ms": [200, 208, 177, 165, 174],
+     "engine_cold_ms": [98.5, 96.1, 93.9, 96.5, 99.3],
+     "engine_warm_ms": [16.7, 14.9, 14.3, 15.9, 14.3]
+    },
+    "stores": {
+     "type": "tableEx",
+     "has_query": true,
+     "cold_ms": [353, 334, 362, 342, 353],
+     "warm_ms": [261, 263, 228, 253, 272],
+     "engine_cold_ms": [128.1, 128.8, 128.2, 135.5, 126.8],
+     "engine_warm_ms": [19.0, 19.4, 19.8, 23.0, 18.9]
+    }
+   }
+  },
+  "promotion_effectiveness": {
+   "cold_ms": [288, 242, 254, 254, 253],
+   "warm_ms": [242, 256, 240, 262, 263],
+   "visuals": {
+    "rail_brand": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [40, 38, 39, 41, 60],
+     "warm_ms": [44, 49, 52, 58, 57]
+    },
+    "heading": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [40, 37, 38, 41, 59],
+     "warm_ms": [44, 49, 52, 58, 57]
+    },
+    "navigation": {
+     "type": "pageNavigator",
+     "has_query": false,
+     "cold_ms": [111, 61, 63, 64, 85],
+     "warm_ms": [71, 75, 80, 86, 87]
+    },
+    "lift": {
+     "type": "clusteredColumnChart",
+     "has_query": true,
+     "cold_ms": [229, 166, 179, 167, 186],
+     "warm_ms": [182, 135, 173, 141, 144],
+     "engine_cold_ms": [23.6, 24.4, 23.9, 24.4, 23.5],
+     "engine_warm_ms": [4.0, 3.9, 3.8, 4.3, 4.0]
+    },
+    "effects": {
+     "type": "clusteredColumnChart",
+     "has_query": true,
+     "cold_ms": [227, 166, 178, 166, 211],
+     "warm_ms": [180, 191, 172, 193, 198],
+     "engine_cold_ms": [26.4, 25.6, 26.3, 44.9, 25.8],
+     "engine_warm_ms": [5.5, 5.6, 6.1, 6.4, 6.0]
+    },
+    "rail_scope": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [40, 39, 40, 42, 58],
+     "warm_ms": [44, 50, 52, 59, 58]
+    },
+    "deal": {
+     "type": "clusteredBarChart",
+     "has_query": true,
+     "cold_ms": [271, 224, 226, 220, 211],
+     "warm_ms": [124, 191, 170, 192, 198],
+     "engine_cold_ms": [35.9, 35.5, 34.5, 36.0, 35.2],
+     "engine_warm_ms": [4.8, 5.0, 4.3, 4.4, 4.5]
+    },
+    "habitual": {
+     "type": "clusteredColumnChart",
+     "has_query": true,
+     "cold_ms": [225, 164, 136, 164, 182],
+     "warm_ms": [178, 190, 169, 191, 197],
+     "engine_cold_ms": [24.8, 24.4, 23.8, 25.0, 24.4],
+     "engine_warm_ms": [9.0, 5.0, 4.4, 4.6, 4.6]
+    },
+    "caption": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [39, 39, 39, 41, 58],
+     "warm_ms": [44, 49, 51, 58, 57]
+    },
+    "kpis": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [247, 202, 204, 203, 236],
+     "warm_ms": [208, 216, 205, 220, 223],
+     "engine_cold_ms": [27.3, 26.5, 26.7, 26.2, 27.0],
+     "engine_warm_ms": [5.3, 4.8, 5.4, 5.6, 6.9]
+    },
+    "headline": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [184, 186, 192, 185, 226],
+     "warm_ms": [196, 206, 191, 205, 212],
+     "engine_cold_ms": [24.0, 24.3, 23.2, 24.1, 23.3],
+     "engine_warm_ms": [3.4, 3.7, 3.3, 3.2, 3.4]
+    },
+    "tests": {
+     "type": "tableEx",
+     "has_query": true,
+     "cold_ms": [254, 209, 219, 217, 185],
+     "warm_ms": [202, 212, 192, 208, 210],
+     "engine_cold_ms": [25.5, 32.9, 24.4, 24.6, 23.6],
+     "engine_warm_ms": [4.2, 3.9, 4.0, 4.0, 3.6]
+    }
+   }
+  },
+  "business_recommendations": {
+   "cold_ms": [181, 93, 104, 107, 116],
+   "warm_ms": [125, 128, 138, 148, 151],
+   "visuals": {
+    "rail_brand": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [21, 25, 27, 31, 32],
+     "warm_ms": [39, 42, 45, 49, 51]
+    },
+    "heading": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [21, 26, 27, 31, 32],
+     "warm_ms": [40, 42, 45, 49, 51]
+    },
+    "accent_0": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [21, 25, 27, 31, 33],
+     "warm_ms": [39, 42, 45, 48, 50]
+    },
+    "finding_0": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [22, 26, 27, 31, 33],
+     "warm_ms": [40, 42, 45, 49, 51]
+    },
+    "accent_1": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [22, 26, 27, 31, 34],
+     "warm_ms": [40, 42, 45, 49, 50]
+    },
+    "finding_1": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [23, 26, 27, 31, 33],
+     "warm_ms": [40, 42, 46, 49, 51]
+    },
+    "navigation": {
+     "type": "pageNavigator",
+     "has_query": false,
+     "cold_ms": [175, 87, 97, 100, 108],
+     "warm_ms": [115, 121, 129, 141, 143]
+    },
+    "accent_2": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [23, 26, 27, 31, 33],
+     "warm_ms": [39, 42, 45, 49, 51]
+    },
+    "finding_2": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [23, 27, 27, 32, 34],
+     "warm_ms": [40, 43, 45, 50, 51]
+    },
+    "accent_3": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [24, 27, 27, 31, 34],
+     "warm_ms": [39, 43, 45, 49, 51]
+    },
+    "finding_3": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [24, 27, 28, 32, 34],
+     "warm_ms": [40, 43, 45, 50, 52]
+    },
+    "rail_scope": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [24, 27, 27, 31, 34],
+     "warm_ms": [39, 43, 45, 49, 51]
+    },
+    "accent_4": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [24, 27, 27, 32, 36],
+     "warm_ms": [40, 43, 46, 50, 52]
+    },
+    "finding_4": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [25, 27, 28, 31, 36],
+     "warm_ms": [39, 43, 45, 51, 51]
+    },
+    "accent_limits": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [25, 27, 27, 32, 37],
+     "warm_ms": [40, 42, 45, 53, 51]
+    },
+    "limitations": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [25, 27, 28, 31, 36],
+     "warm_ms": [39, 43, 45, 52, 51]
+    }
+   }
+  },
+  "department_detail": {
+   "cold_ms": [428, 322, 305, 333, 323],
+   "warm_ms": [220, 201, 201, 216, 200],
+   "visuals": {
+    "rail_brand": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [33, 33, 33, 34, 36],
+     "warm_ms": [35, 38, 38, 40, 39]
+    },
+    "heading": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [33, 32, 33, 34, 35],
+     "warm_ms": [35, 38, 38, 40, 40]
+    },
+    "back": {
+     "type": "actionButton",
+     "has_query": false,
+     "cold_ms": [80, 55, 56, 55, 60],
+     "warm_ms": [59, 63, 63, 66, 66]
+    },
+    "navigation": {
+     "type": "pageNavigator",
+     "has_query": false,
+     "cold_ms": [79, 54, 54, 53, 57],
+     "warm_ms": [56, 60, 60, 64, 62]
+    },
+    "trend": {
+     "type": "lineChart",
+     "has_query": true,
+     "cold_ms": [409, 316, 288, 302, 283],
+     "warm_ms": [153, 142, 142, 146, 141],
+     "engine_cold_ms": [132.1, 136.4, 131.5, 133.4, 137.7],
+     "engine_warm_ms": [13.1, 12.9, 13.4, 13.8, 14.3]
+    },
+    "rail_scope": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [33, 34, 35, 34, 38],
+     "warm_ms": [36, 40, 40, 42, 41]
+    },
+    "kpis": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [354, 253, 230, 249, 240],
+     "warm_ms": [179, 156, 150, 176, 156],
+     "engine_cold_ms": [99.5, 98.1, 99.6, 96.9, 100.0],
+     "engine_warm_ms": [28.6, 11.8, 11.4, 11.9, 12.2]
+    },
+    "headline": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [306, 195, 183, 191, 191],
+     "warm_ms": [125, 147, 153, 165, 145],
+     "engine_cold_ms": [67.7, 70.2, 67.5, 71.1, 70.1],
+     "engine_warm_ms": [9.3, 9.6, 11.5, 10.2, 9.6]
+    },
+    "cats": {
+     "type": "tableEx",
+     "has_query": true,
+     "cold_ms": [402, 279, 280, 306, 293],
+     "warm_ms": [192, 170, 169, 181, 167],
+     "engine_cold_ms": [172.2, 180.2, 177.5, 173.9, 174.0],
+     "engine_warm_ms": [32.3, 31.6, 31.7, 32.2, 31.2]
+    }
+   }
+  },
+  "segment_movement": {
+   "cold_ms": [192, 190, 209, 185, 207],
+   "warm_ms": [185, 193, 189, 192, 186],
+   "visuals": {
+    "rail_brand": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [26, 27, 30, 28, 31],
+     "warm_ms": [33, 34, 35, 38, 37]
+    },
+    "heading": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [26, 27, 30, 28, 31],
+     "warm_ms": [33, 34, 35, 38, 36]
+    },
+    "back": {
+     "type": "actionButton",
+     "has_query": false,
+     "cold_ms": [69, 46, 50, 48, 53],
+     "warm_ms": [54, 59, 59, 63, 63]
+    },
+    "origin": {
+     "type": "clusteredBarChart",
+     "has_query": true,
+     "cold_ms": [142, 141, 129, 130, 132],
+     "warm_ms": [131, 118, 117, 136, 117],
+     "engine_cold_ms": [25.3, 25.7, 25.9, 26.9, 27.8],
+     "engine_warm_ms": [7.8, 7.7, 6.1, 5.7, 5.6]
+    },
+    "navigation": {
+     "type": "pageNavigator",
+     "has_query": false,
+     "cold_ms": [67, 45, 47, 46, 50],
+     "warm_ms": [52, 56, 55, 60, 59]
+    },
+    "rail_scope": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [27, 28, 30, 29, 32],
+     "warm_ms": [34, 35, 35, 40, 38]
+    },
+    "headline": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [161, 154, 154, 150, 178],
+     "warm_ms": [157, 153, 152, 154, 149],
+     "engine_cold_ms": [29.4, 29.4, 28.4, 28.2, 29.2],
+     "engine_warm_ms": [7.3, 7.1, 7.5, 7.3, 7.1]
+    },
+    "months": {
+     "type": "tableEx",
+     "has_query": true,
+     "cold_ms": [175, 171, 190, 159, 186],
+     "warm_ms": [119, 167, 164, 166, 160],
+     "engine_cold_ms": [30.3, 27.4, 31.0, 29.0, 31.4],
+     "engine_warm_ms": [22.3, 7.3, 6.5, 6.0, 6.1]
+    },
+    "origin_table": {
+     "type": "tableEx",
+     "has_query": true,
+     "cold_ms": [170, 166, 168, 164, 162],
+     "warm_ms": [162, 161, 158, 158, 152],
+     "engine_cold_ms": [28.4, 27.6, 28.8, 26.3, 28.8],
+     "engine_warm_ms": [7.1, 7.0, 6.8, 6.8, 7.0]
+    }
+   }
+  },
+  "campaign_type_detail": {
+   "cold_ms": [220, 194, 217, 212, 316],
+   "warm_ms": [197, 203, 210, 224, 215],
+   "visuals": {
+    "rail_brand": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [23, 27, 29, 30, 39],
+     "warm_ms": [36, 37, 37, 42, 46]
+    },
+    "heading": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [23, 27, 29, 30, 39],
+     "warm_ms": [36, 36, 37, 42, 46]
+    },
+    "back": {
+     "type": "actionButton",
+     "has_query": false,
+     "cold_ms": [81, 52, 53, 58, 71],
+     "warm_ms": [65, 65, 68, 76, 79]
+    },
+    "navigation": {
+     "type": "pageNavigator",
+     "has_query": false,
+     "cold_ms": [79, 51, 52, 55, 70],
+     "warm_ms": [63, 63, 67, 73, 76]
+    },
+    "effects": {
+     "type": "clusteredColumnChart",
+     "has_query": true,
+     "cold_ms": [186, 162, 167, 171, 294],
+     "warm_ms": [154, 159, 178, 167, 167],
+     "engine_cold_ms": [35.3, 33.1, 34.1, 61.9, 32.1],
+     "engine_warm_ms": [12.1, 12.3, 12.2, 11.7, 11.9]
+    },
+    "method": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [25, 28, 30, 31, 41],
+     "warm_ms": [37, 38, 39, 44, 47]
+    },
+    "rail_scope": {
+     "type": "textbox",
+     "has_query": false,
+     "cold_ms": [25, 28, 30, 32, 42],
+     "warm_ms": [37, 38, 39, 44, 48]
+    },
+    "kpis": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [198, 142, 141, 183, 267],
+     "warm_ms": [165, 173, 155, 192, 184],
+     "engine_cold_ms": [28.5, 29.9, 28.1, 27.8, 28.5],
+     "engine_warm_ms": [9.3, 8.6, 8.2, 7.9, 8.4]
+    },
+    "reading": {
+     "type": "cardVisual",
+     "has_query": true,
+     "cold_ms": [149, 135, 187, 132, 252],
+     "warm_ms": [119, 121, 124, 138, 174],
+     "engine_cold_ms": [26.6, 24.6, 25.4, 25.2, 25.1],
+     "engine_warm_ms": [5.4, 5.4, 5.2, 5.1, 6.9]
+    },
+    "tests": {
+     "type": "tableEx",
+     "has_query": true,
+     "cold_ms": [201, 173, 195, 188, 284],
+     "warm_ms": [166, 172, 178, 187, 177],
+     "engine_cold_ms": [27.2, 27.5, 26.7, 28.6, 27.2],
+     "engine_warm_ms": [7.2, 6.9, 6.6, 7.6, 6.6]
+    }
+   }
+  }
+ }
+}
