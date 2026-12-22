@@ -64,7 +64,7 @@ app, declared as dbt exposures (orange). Generated with `dbt docs generate`.*
 | Layer | Models | Materialization | What happens here |
 |---|---|---|---|
 | `staging` | 8 `stg_completejourney__*` | view | One per source table: rename, cast types, trim text, convert UTC to store-local time. No joins. |
-| `intermediate` | 4 `int_*` | ephemeral | Joins and business logic: product flags on each line, promotion de-duplication, RFM scores, prior-purchase look-back. |
+| `intermediate` | 4 `int_*` | ephemeral (views on Fabric) | Joins and business logic: product flags on each line, promotion de-duplication, RFM scores, prior-purchase look-back. |
 | `marts/core` | 5 `dim_*`, 5 `fct_*`, `quarantine_transactions` | table, 2 incremental | The star schema Power BI reads. `fct_sales` and `fct_promotions` are incremental. |
 | `marts/analytics` | `mart_rfm_segments`, `mart_coupon_redemptions`, `mart_basket_affinity`, `fct_campaign_spend_panel`, `mart_campaign_did` | table | Segments and test inputs defined once, so they mean the same thing in SQL, Python and Power BI. |
 

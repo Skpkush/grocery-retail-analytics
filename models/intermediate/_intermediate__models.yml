@@ -1,8 +1,9 @@
 version: 2
 
 # Intermediate: joins and business logic between staging and the marts.
-# Materialized as ephemeral (compiled into the models that use them as CTEs),
-# so they add no tables to the warehouse.
+# Materialized as ephemeral on DuckDB (compiled into the models that use them as CTEs).
+# On Fabric they are views in the build schema, because Fabric rejects the nested CTEs
+# this produces (R2-07). Either way they add no tables and are never published.
 
 models:
   - name: int_transactions__enriched

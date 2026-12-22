@@ -12,8 +12,9 @@ live in GitHub secrets and variables, or in the shell of the person running the
 project. `scripts/check_no_credentials.py --history` checks the tracked files and
 every commit, in CI on every push and pull request.
 
-Status: the project is *designed and compiled for Fabric*. It has not run there yet.
-The first green run is R2-07, and the recovery rehearsal is R2-08.
+Status: the first full run on Fabric passed on 22 Dec 2026 (R2-07, `evidence/02_fabric_run/README.md`),
+signed in as the project owner. Not run yet: the service principal, the scheduled load and the recovery
+rehearsal (R2-08).
 
 ## What gets created
 
@@ -32,7 +33,7 @@ Lakehouse tables with three-part names (`models/staging/_sources.yml`).
 ## Steps
 
 ### 0. A work account, if you only have a personal email
-Fabric needs a work or school account, so a Gmail or Outlook.com address cannot sign up directly. This route is described in answers on Microsoft's own forum ([Q&A 1](https://learn.microsoft.com/en-us/answers/questions/5911904/how-to-get-access-to-ms-fabric-if-i-dont-have-a-co), [Q&A 2](https://learn.microsoft.com/en-us/answers/questions/5955914/unable-to-sign-up-for-microsoft-fabric-free-trial)). It has not been tried for this project yet:
+Fabric needs a work or school account, so a Gmail or Outlook.com address cannot sign up directly. This route is described in answers on Microsoft's own forum ([Q&A 1](https://learn.microsoft.com/en-us/answers/questions/5911904/how-to-get-access-to-ms-fabric-if-i-dont-have-a-co), [Q&A 2](https://learn.microsoft.com/en-us/answers/questions/5955914/unable-to-sign-up-for-microsoft-fabric-free-trial)). It worked for this project on 22 Dec 2026, and gave an F4 trial:
 1. Create an Azure account with the personal email. This creates your own Microsoft Entra directory. Azure may ask for a phone number and a payment card.
 2. In the Azure portal, under Microsoft Entra ID → Users, create a user such as `fabric@<directory>.onmicrosoft.com`.
 3. Sign in to `app.fabric.microsoft.com` as that user, in a private browser window, and start the trial (step 1).

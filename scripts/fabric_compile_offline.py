@@ -22,8 +22,12 @@ A fourth pass renders the release statements (R2-05, macros/release.sql) with
 every live table inside one transaction. It is written to release_promotion.sql
 and linted like the models.
 
-This is a compile and a lint, not a run: whether Fabric executes the SQL is
-proved by the first green Fabric run (R2-07).
+The first real Fabric run (R2-07) hit errors this script had passed. The ones a
+file check can see are now checked too: SET XACT_ABORT, a data test that reads
+one of its CTEs from a subquery (cte_in_subquery), and settings dbt-fabric
+cannot build with (settings_findings).
+
+This is a compile and a lint, not a run: Fabric can still reject SQL that passes.
 
 Usage:
     python scripts/fabric_compile_offline.py [--out evidence/02_parity/fabric_compile.md]
@@ -67,6 +71,7 @@ DUCKDB_ONLY = {
     r"\b(qualify|ilike)\b": "QUALIFY / ILIKE",
     r"\bexclude\s*\(": "SELECT * EXCLUDE",
     r"(?<![\w.])(true|false)(?![\w.])": "TRUE / FALSE literal",
+    r"\bset\s+xact_abort\b": "SET XACT_ABORT (not in Fabric; use BEGIN TRY / CATCH)",
 }
 
 # BIT columns: T-SQL needs `col = 1`, never a bare `col` as a condition.
@@ -103,6 +108,46 @@ def lint(sql: str) -> list[str]:
     for m in BARE_BOOLEAN.finditer(code):
         line = code[: m.start()].count("\n") + 1
         findings.append(f"line {line}: BIT column used as a condition (needs = 1 / = 0): `{m.group(0).strip()}`")
+    return findings
+
+
+def cte_in_subquery(sql: str) -> list[str]:
+    """For data tests: CTEs read from a subquery instead of a FROM or JOIN of the query itself.
+
+    dbt puts the whole test inside a CTE of its own, and Fabric then fails such a
+    subquery with "Invalid object name '<cte>'". Reading a CTE from another CTE is fine,
+    and so is a bracketed half of a UNION or EXCEPT.
+    """
+    code = strip_strings(strip_comments(sql))
+    names = {m.group(1).lower() for m in re.finditer(r"(?:\bwith|,)\s+(\w+)\s+as\s*\(", code, re.IGNORECASE)}
+    findings, stack = [], []  # stack: per open bracket, True where a CTE can be read
+    tokens = (r"(\b\w+\s+as\s*|\b(?:union(?:\s+all)?|except|intersect)\s*)?\(|\)"
+              r"|\b(?:from|join)\s+(\w+)\b(?!\s*\.)")
+    for m in re.finditer(tokens, code, re.IGNORECASE):
+        token = m.group(0)
+        if token == ")":
+            stack.pop()
+        elif token.endswith("("):
+            before = m.group(1).split()[0].lower() if m.group(1) else ""
+            is_set_half = before in ("union", "except", "intersect")
+            stack.append((not stack or stack[-1]) if is_set_half else before in names)
+        elif stack and not stack[-1] and m.group(2).lower() in names:
+            line = code[: m.start()].count("\n") + 1
+            findings.append(f"line {line}: CTE `{m.group(2)}` read from a subquery (use a join)")
+    return findings
+
+
+def settings_findings(manifest: dict) -> list[str]:
+    """Node settings that compile for Fabric but fail when dbt-fabric 1.12 builds with them."""
+    findings = []
+    for node in manifest["nodes"].values():
+        if node["resource_type"] not in ("model", "seed", "snapshot"):
+            continue
+        config = node["config"]
+        if config["materialized"] == "ephemeral":
+            findings.append(f"{node['name']}: ephemeral (inlined as a nested CTE; use a view on Fabric)")
+        if any((config.get("persist_docs") or {}).values()):
+            findings.append(f"{node['name']}: persist_docs (dbt-fabric has no comment macro)")
     return findings
 
 
@@ -186,14 +231,18 @@ def main() -> int:
         else:
             nodes = compiled_nodes(target_path)
         kinds = Counter(nodes.values())
-        problems = {p: lint(p.read_text(encoding="utf-8")) for p in sorted(nodes)}
+        problems = {p: lint(p.read_text(encoding="utf-8"))
+                    + (cte_in_subquery(p.read_text(encoding="utf-8")) if nodes[p] == "test" else [])
+                    for p in sorted(nodes)}
+        if mode == "full":
+            manifest = target_path / "manifest.json"
+            problems[manifest] = settings_findings(json.loads(manifest.read_text(encoding="utf-8")))
         problems = {p: f for p, f in problems.items() if f}
         clean &= not problems
         models = kinds["model"] + kinds["incremental model"] + kinds["ephemeral model"]
         what = {
             "full": f"{models} models and {kinds['test']} data tests",
-            "incremental": f"the {kinds['incremental model']} incremental models (and the "
-                           f"{kinds['ephemeral model']} ephemeral models they inline) with their tables "
+            "incremental": f"the {kinds['incremental model']} incremental models with their tables "
                            "treated as existing, so is_incremental() is true",
             "type2_demo": f"the demo's {models} model, {kinds['snapshot']} snapshot and {kinds['test']} data tests "
                           "with --vars type2_demo: true",

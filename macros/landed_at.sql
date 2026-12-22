@@ -27,7 +27,8 @@
 {% endmacro %}
 
 {% macro fabric__landed_at_query(table_name) %}
-  select max(landed_at)
+  {#- T-SQL needs the column named: dbt wraps this query in a CTE. -#}
+  select max(landed_at) as landed_at
   from {{ env_var('FABRIC_LAKEHOUSE', 'retail_lakehouse') }}.dbo.delivery_manifest
   where table_name = '{{ table_name }}'
 {% endmacro %}

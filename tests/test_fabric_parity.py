@@ -34,8 +34,10 @@ class FakeCursor:
     def execute(self, sql: str):
         sql = re.sub(r"\[\w+\]\.\[dbo\]\.\[(\w+)\]", r'lake.main."\1"', sql)
         sql = re.sub(r"\[retail\]\.\[(\w+)\]", r'live.main."\1"', sql)
-        sql = re.sub(r"\[(\w+)\]", r'"\1"', sql).replace("count_big(", "count(")
-        sql = sql.replace("table_schema = 'retail'", "table_catalog = 'live' and table_schema = 'main'")
+        sql = re.sub(r"\[(\w+)\]", r'"\1"', sql).replace("count_big(", "count(").replace("datalength(", "strlen(")
+        # The Warehouse's collation is case-sensitive, so only the capital spelling exists (R2-07).
+        assert "information_schema" not in sql, "Invalid object name 'information_schema.columns'"
+        sql = sql.replace("TABLE_SCHEMA = 'retail'", "table_catalog = 'live' and table_schema = 'main'")
         self.result = self.con.execute(sql)
 
     def fetchall(self):
@@ -155,6 +157,60 @@ def test_only_some_tables(parity, tmp_path):
 def test_unknown_table_stops(parity, tmp_path):
     with pytest.raises(SystemExit, match="not a published table"):
         parity(build(tmp_path / "live.duckdb"), ["nope"])
+
+
+def _big(monkeypatch, tmp_path, files: Path):
+    """Every table counts as big, and its "OneLake files" are read from another DuckDB file."""
+    monkeypatch.setattr(control_totals, "CHECKS", CHECKS)
+    monkeypatch.setattr(fabric_parity, "BIG_ROWS", 0)
+    live, lake = build(tmp_path / "live.duckdb"), tmp_path / "lake.duckdb"
+    con = duckdb.connect(str(lake))
+    con.execute("create table transactions as select * from range(5)")
+    con.close()
+    source = duckdb.connect(str(files), read_only=True)
+    connection = FakeWarehouse(live, lake)
+    try:
+        return fabric_parity.run(connection, build(tmp_path / "baseline.duckdb"), tmp_path / "copy.duckdb",
+                                 "retail", "retail_lakehouse",
+                                 read=lambda schema, table: source.execute(f'from "{table}"').to_arrow_reader(100))
+    finally:
+        connection.close()
+        source.close()
+
+
+def test_big_tables_are_read_from_their_files(monkeypatch, tmp_path):
+    rows, checks = _big(monkeypatch, tmp_path, build(tmp_path / "files.duckdb"))
+    assert status(rows) == {"dim_date": "identical", "fct_sales": "identical"}
+    assert [c["ok"] for c in checks] == [True, True]
+
+
+def test_file_times_are_not_shifted_to_the_local_time_zone(monkeypatch, tmp_path):
+    """Delta files label a datetime2 as UTC. On a PC in another time zone it must stay as written."""
+    connect = duckdb.connect
+
+    def in_india(*args, **kwargs):
+        con = connect(*args, **kwargs)
+        con.execute("set TimeZone = 'Asia/Kolkata'")
+        return con
+
+    files = tmp_path / "files.duckdb"
+    build(files)
+    con = connect(str(files))
+    con.execute("set TimeZone = 'UTC'")
+    con.execute("alter table dim_date alter stamped type timestamptz")
+    con.close()
+    monkeypatch.setattr(fabric_parity.duckdb, "connect", in_india)
+    rows, _ = _big(monkeypatch, tmp_path, files)
+    assert status(rows)["dim_date"] == "identical"
+
+
+@pytest.mark.parametrize("stale, what", [
+    ("(1, 1.5, true), (2, 4.5, false)", "row count"),
+    ("(1, 1.5, true), (2, 4.4, false), (2, 0.0, false)", "sales"),
+])
+def test_files_that_lag_behind_the_live_table_stop_the_check(monkeypatch, tmp_path, stale, what):
+    with pytest.raises(SystemExit, match=f"do not match the live table .{what}"):
+        _big(monkeypatch, tmp_path, build(tmp_path / "files.duckdb", stale))
 
 
 def test_names_are_checked_before_they_reach_sql():
