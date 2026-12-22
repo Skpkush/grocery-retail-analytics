@@ -1,0 +1,41 @@
+
+[14:34:12] baseline
+  ok   38 published tables in retail
+  ok   no rehearsal product in the live schema
+  ok   restore point created in 8 s
+
+[14:34:34] blocked
+  delivered the bad products file: loaded, 184,662 rows, visible to SQL 9 s after the load
+  $ python -m retail.release --target fabric
+  release 20261222T090500Z-0170fe7: blocked in 74 s (83 passed, 168 skipped) 1 failed, 168 skipped: unique_stg_completejourney__products_product_id
+  ok   blocked by the unique test on product_id
+  ok   every live table untouched 
+
+[14:36:17] failed
+  delivered the wrong products file: loaded, 92,331 rows, visible to SQL 8 s after the load
+  $ python -m retail.release --target fabric --rehearse-fault-after 20
+  release 20261222T090639Z-0170fe7: failed in 226 s (250 passed, 0 skipped) promotion failed and was rolled back: Driver Error: Syntax error or access violation; DDBC Error: [Microsoft][SQL Server]release_fault_after: promotion stopped on purpose after 20 tables
+  ok   promotion stopped after 20 tables
+  ok   the changed product is in staging, not live
+  ok   every live table untouched 
+
+[14:40:29] retry
+  $ python -m retail.release --target fabric
+  release 20261222T091029Z-0170fe7: promoted in 243 s (250 passed, 0 skipped) 
+  ok   the changed product is live
+  ok   no duplicated or lost rows in the fact and dimension tables 
+  ok   every live table was replaced
+  ok   the reader never saw half a release: {'answers': {'(0, 0)': 90, '(1, 1)': 1}, 'errors': {}, 'slowest_s': 45.09400000004098}
+
+[14:44:49] restore
+  restore reported done after 15 s; right numbers readable after 17 s
+  ok   every live table has the rows and checksum it had before 
+
+[14:45:24] rerelease
+  delivered the original products file: loaded, 92,331 rows, visible to SQL 10 s after the load
+  $ python -m retail.release --target fabric
+  release 20261222T091550Z-0170fe7: promoted in 235 s (250 passed, 0 skipped) 
+  ok   no rehearsal product in the live schema
+  ok   every live table has the row count it had before 
+
+rehearsal finished

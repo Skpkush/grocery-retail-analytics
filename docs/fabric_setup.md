@@ -13,8 +13,8 @@ project. `scripts/check_no_credentials.py --history` checks the tracked files an
 every commit, in CI on every push and pull request.
 
 Status: the first full run on Fabric passed on 22 Dec 2026 (R2-07, `evidence/02_fabric_run/README.md`),
-signed in as the project owner. Not run yet: the service principal, the scheduled load and the recovery
-rehearsal (R2-08).
+signed in as the project owner. The recovery rehearsal passed the same day (R2-08, `evidence/02_recovery/README.md`).
+Not run yet: the service principal and the scheduled load.
 
 ## What gets created
 
@@ -124,7 +124,8 @@ If dbt reports an invalid object name for a Lakehouse table straight after the l
 SQL analytics endpoint may not have caught up with the new Delta files. Open the endpoint
 in Fabric, refresh it, and run the command again.
 
-The recovery rehearsal (R2-08) follows `docs/recovery.md`, with `--rehearse-fault-after`.
+The recovery rehearsal (R2-08) is `python scripts/recovery_rehearsal.py`. It takes about 16 minutes and publishes a
+deliberately wrong product for part of that time. Its last step puts the original data back.
 
 ## Access matrix
 
