@@ -216,3 +216,15 @@ def test_analysis_seeds_match_the_statistics():
                     assert abs(float(row[col]) - value) <= 1e-9 * max(1, abs(value)), (name, col)
                 else:
                     assert row[col] == str(value), (name, col)
+
+
+def test_no_measure_counts_the_empty_row_direct_lake_adds():
+    """Direct Lake adds an empty row to every table on the "one" side of a relationship (R3-06),
+    so ALL ( table ) or ALL ( key ) counts one member too many there. Import does not."""
+    relationships = (IMPORT_MODEL / "relationships.tmdl").read_text(encoding="utf-8")
+    one_side = {t.strip("'") for t in re.findall(r"^\ttoColumn: ('[^']+'|[^.\n]+)\.", relationships, flags=re.M)}
+    assert {"Household", "Product", "Store", "Date"} <= one_side
+    names = "|".join(re.escape(t) for t in sorted(one_side))
+    counted = re.compile(rf"(?:COUNTROWS|ADDCOLUMNS|FILTER) \( ALL \( '?(?:{names})'?(?:\[| \))")
+    for path in IMPORT_MODEL.glob("tables/*.tmdl"):
+        assert not counted.search(path.read_text(encoding="utf-8")), path.name

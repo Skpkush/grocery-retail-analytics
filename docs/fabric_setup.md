@@ -130,6 +130,24 @@ in Fabric, refresh it, and run the command again.
 The recovery rehearsal (R2-08) is `python scripts/recovery_rehearsal.py`. It takes about 16 minutes and publishes a
 deliberately wrong product for part of that time. Its last step puts the original data back.
 
+### 7. Publish the report (R3-06)
+
+With `.env` loaded and `az login` done, as in step 6:
+
+```powershell
+python scripts/publish_report.py
+```
+```powershell
+python scripts/service_check.py
+```
+
+- The first command builds the Direct Lake model with your settings (`powerbi/build/`, git-ignored),
+  creates or updates the model and the report in the workspace, and refreshes the model.
+- The second asks the published model for the 170 reconciled values and compares them with SQL. Run it
+  after every publish: **Direct Lake can give a different answer from the Import model.** It adds an empty
+  row to every table on the "one" side of a relationship, even when every key matches, so
+  `COUNTROWS ( ALL ( Household ) )` returned 2,470 instead of 2,469. Measures use `ALLNOBLANKROW` for this.
+
 ## Access matrix
 
 Least privilege: each identity has only the access its job needs, on this one workspace.

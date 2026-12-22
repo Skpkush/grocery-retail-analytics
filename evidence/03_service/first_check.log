@@ -1,0 +1,9 @@
+166 of 174 values match SQL; 14 of 14 headlines match Desktop
+  MISMATCH {'check': 'deal_segment//Households', 'service': None, 'sql': None, 'match': False}
+  MISMATCH {'check': 'deal_segment//Segment Sales Share %', 'service': None, 'sql': None, 'match': False}
+  MISMATCH {'check': 'department/DRUG GM/Product Penetration %', 'service': 0.9732793522267207, 'sql': 0.9736735520453625, 'match': False}
+  MISMATCH {'check': 'department/GROCERY/Product Penetration %', 'service': 0.9951417004048583, 'sql': 0.9955447549615228, 'match': False}
+  MISMATCH {'check': 'department/MEAT/Product Penetration %', 'service': 0.8805668016194332, 'sql': 0.8809234507897934, 'match': False}
+  MISMATCH {'check': 'department/PRODUCE/Product Penetration %', 'service': 0.951417004048583, 'sql': 0.9518023491292021, 'match': False}
+  MISMATCH {'check': 'rfm_segment//Households', 'service': None, 'sql': None, 'match': False}
+  MISMATCH {'check': 'rfm_segment//Segment Sales Share %', 'service': None, 'sql': None, 'match': False}

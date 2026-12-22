@@ -29,7 +29,7 @@ VAR Overall =
 VAR Rfm =
     SELECTCOLUMNS (
         GENERATE (
-            FILTER ( VALUES ( Household[rfm_segment] ), Household[rfm_segment] <> "No merchandise purchases" ),
+            FILTER ( DISTINCT ( Household[rfm_segment] ), Household[rfm_segment] <> "No merchandise purchases" ),
             VAR s = Household[rfm_segment]
             RETURN
                 {
@@ -42,7 +42,7 @@ VAR Rfm =
 VAR Deal =
     SELECTCOLUMNS (
         GENERATE (
-            FILTER ( VALUES ( Household[deal_segment] ), Household[deal_segment] <> "No merchandise purchases" ),
+            FILTER ( DISTINCT ( Household[deal_segment] ), Household[deal_segment] <> "No merchandise purchases" ),
             VAR s = Household[deal_segment]
             RETURN
                 {
@@ -164,7 +164,7 @@ VAR StoreTotals =
 VAR StoreRows =
     SELECTCOLUMNS (
         GENERATE (
-            FILTER ( VALUES ( Store[store_id] ), Store[store_id] IN { "367", "406", "292" } ),
+            FILTER ( DISTINCT ( Store[store_id] ), Store[store_id] IN { "367", "406", "292" } ),
             VAR s = Store[store_id]
             RETURN
                 {

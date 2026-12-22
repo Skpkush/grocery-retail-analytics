@@ -187,7 +187,7 @@ table Sales
 		lineageTag: 9c80286e-5f28-449a-ae8b-5d45b0bda632
 
 	/// Share of shopping households that bought the products in context (matches penetration_pct in 03_department_performance.sql, which divides by all 2,469 households).
-	measure 'Product Penetration %' = DIVIDE ( [Households], COUNTROWS ( ALL ( Household ) ) )
+	measure 'Product Penetration %' = DIVIDE ( [Households], COUNTROWS ( ALLNOBLANKROW ( Household ) ) )
 		formatString: 0.0%
 		displayFolder: Products
 		lineageTag: 38e8513f-4219-4fca-b24f-64c1e5e69b7d
@@ -357,7 +357,7 @@ table Sales
 	measure 'Headline Drivers' =
 			VAR T = [Bridge Trips Effect]
 			VAR B = [Bridge Basket Value Effect]
-			VAR Dept = ADDCOLUMNS ( ALL ( Product[department] ), "@c", [Bridge Sales Change] )
+			VAR Dept = ADDCOLUMNS ( ALLNOBLANKROW ( Product[department] ), "@c", [Bridge Sales Change] )
 			VAR Up = TOPN ( 1, Dept, [@c], DESC )
 			VAR Down = TOPN ( 1, Dept, [@c], ASC )
 			VAR UpName = SUBSTITUTE ( UPPER ( LEFT ( MAXX ( Up, Product[department] ), 1 ) ) & LOWER ( MID ( MAXX ( Up, Product[department] ), 2, 60 ) ), " gm", " GM" )
@@ -379,8 +379,8 @@ table Sales
 
 	/// Page headline for Product Analytics.
 	measure 'Headline Products' =
-			VAR D = TOPN ( 1, ADDCOLUMNS ( ALL ( Product[department] ), "@s", [Net Sales] ), [@s], DESC )
-			VAR C = TOPN ( 1, ADDCOLUMNS ( ALL ( Product[product_category] ), "@s", [Net Sales] ), [@s], DESC )
+			VAR D = TOPN ( 1, ADDCOLUMNS ( ALLNOBLANKROW ( Product[department] ), "@s", [Net Sales] ), [@s], DESC )
+			VAR C = TOPN ( 1, ADDCOLUMNS ( ALLNOBLANKROW ( Product[product_category] ), "@s", [Net Sales] ), [@s], DESC )
 			VAR DShare = DIVIDE ( MAXX ( D, [@s] ), CALCULATE ( [Net Sales], REMOVEFILTERS ( Product ) ) )
 			RETURN SUBSTITUTE ( UPPER ( LEFT ( MAXX ( D, Product[department] ), 1 ) ) & LOWER ( MID ( MAXX ( D, Product[department] ), 2, 60 ) ), " gm", " GM" ) & " brings in " & FORMAT ( ABS ( DShare ), "0.0%", "en-US" ) & " of sales. " & SUBSTITUTE ( UPPER ( LEFT ( MAXX ( C, Product[product_category] ), 1 ) ) & LOWER ( MID ( MAXX ( C, Product[product_category] ), 2, 60 ) ), " gm", " GM" ) & " is the largest category, at " & IF ( ABS ( MAXX ( C, [@s] ) ) >= 1000000, "$" & FORMAT ( ABS ( MAXX ( C, [@s] ) ) / 1000000, "0.00", "en-US" ) & "M", "$" & FORMAT ( ABS ( MAXX ( C, [@s] ) ) / 1000, "0.0", "en-US" ) & "K" ) & "."
 		displayFolder: Narrative

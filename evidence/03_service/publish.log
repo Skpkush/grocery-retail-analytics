@@ -1,0 +1,4 @@
+Publishing to workspace retail-analytics
+  SemanticModel 'Retail_Analytics_DirectLake': updated, 23 files
+  model refreshed: it reads the current Warehouse tables
+  Report 'Grocery Retail Analytics': updated, 129 files
