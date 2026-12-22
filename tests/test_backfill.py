@@ -1,17 +1,48 @@
 """Backfill of old corrections: failure scenario F04 on disposable data.
 
 F04  The source corrects something older than the reload window (3 days for
-     fct_sales, the latest week for fct_promotions). A normal run never reads
-     those rows again, so it keeps the old ones. The explicit backfill
-     (`python -m retail.release --full-refresh`) must equal a clean rebuild.
+     fct_sales, the latest week for fct_promotions). An incremental run never
+     reads those rows again, so it keeps the old ones. A full refresh must equal
+     a clean rebuild. It is the default on Fabric, --full-refresh on DuckDB.
 """
 
 from __future__ import annotations
 
+import subprocess
+
+import pytest
 from dbt_sandbox import TABLES, Sandbox, requires_dbt, requires_full_data
 from test_release import LIVE_TABLES, differing_rows, release, release_log
 
+import retail.release as runner
+
 pytestmark = requires_dbt
+
+
+@pytest.mark.parametrize("arguments, full", [
+    ([], False), (["--full-refresh"], True), (["--incremental"], False), (["--target", "dev"], False),
+    (["--target", "fabric"], True), (["--target", "fabric", "--stage-only"], True),
+    (["--target", "fabric", "--full-refresh"], True), (["--target", "fabric", "--incremental"], False)])
+def test_f04_fabric_releases_rebuild_history_unless_told_not_to(monkeypatch, tmp_path, arguments, full):
+    """Only the build gets the flag: dbt run-operation (promotion, log) does not know it."""
+    calls = []
+    monkeypatch.setattr(runner, "_dbt", lambda args, target, extra: (
+        calls.append(args), subprocess.CompletedProcess(args, 0, "", ""))[1])
+    monkeypatch.setattr(runner, "_results", lambda release, extra: None)
+    monkeypatch.setattr("sys.argv", ["release", *arguments, "--", "--target-path", str(tmp_path)])
+    with pytest.raises(SystemExit) as stopped:
+        runner.main()
+    assert stopped.value.code == 0
+    assert [("--full-refresh" in call) for call in calls if call[0] == "build"] == [full]
+    assert not any("--full-refresh" in call for call in calls if call[0] != "build")
+    assert f'"full_refresh": {str(full).lower()}' in (tmp_path / "release.json").read_text(encoding="utf-8")
+
+
+def test_full_refresh_and_incremental_cannot_be_combined(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["release", "--full-refresh", "--incremental"])
+    with pytest.raises(SystemExit) as stopped:
+        runner.main()
+    assert stopped.value.code == 2
 
 
 def _oldest_line(box: Sandbox, full: bool) -> str:

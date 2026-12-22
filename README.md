@@ -73,7 +73,8 @@ lines are legitimate (the same item scanned twice). So instead of merging row by
 run replaces whole trading days, from the latest loaded date minus a 3-day lookback. Late
 lines inside that window are picked up without duplicates. `fct_promotions` (20,927,744
 rows) does the same by retail week. If the source corrects older data,
-`python -m retail.release --full-refresh` rebuilds every row behind the same tests.
+a full refresh rebuilds every row behind the same tests: the default for releases on Fabric,
+`python -m retail.release --full-refresh` on DuckDB.
 
 ---
 

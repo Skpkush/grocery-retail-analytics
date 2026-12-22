@@ -32,14 +32,26 @@ original file and published with `--full-refresh`. Afterwards `parity_after_back
 | Run on Fabric | Build and tests only | With publishing |
 |---|---:|---:|
 | Normal | 196 s | 235 and 243 s (R2-08, same day) |
-| `--full-refresh` | 148 s | 217 s |
+| `--full-refresh` | 148 s | 217 and 254 s |
 
-The full refresh was not slower. These are single runs on an idle F4 trial, so they do not show that it is faster.
+Both kinds take about the same time. These are a few runs on an F4 trial, not a benchmark; the local test suite was
+running on the same computer during the 254 s one.
+
+## Full refresh is now the default on Fabric
+
+Because it takes about as long and closes the gap, `python -m retail.release --target fabric` does a full refresh since
+22 Dec 2026. `--incremental` turns that off. DuckDB releases stay incremental unless `--full-refresh` is given.
+Checked on Fabric with the plain command (`fabric_default_release.log`): promoted after a
+full refresh, 250 of 250 passed, same row counts in all 38 tables. 33 tables have the same checksum as before the
+release. The other 5 hold floating-point sums whose last digit depends on the order of addition; compared with
+DuckDB, they are identical at 6 decimals.
+
+The drill above ran before this change; its "normal" step now passes `--incremental`, which was the default then.
 
 ## Limits
 
-- **A normal release cannot detect an old correction that keeps the totals.** Somebody has to know that history changed and
-  run the backfill. The runbook says so (`docs/recovery.md`, F04).
+- **An incremental release cannot detect an old correction that keeps the totals.** On DuckDB, or with `--incremental`,
+  somebody has to know that history changed and run a full refresh. The runbook says so (`docs/recovery.md`, F04).
 - The promotion correction was not repeated on Fabric; only the sales one was.
 
 Tests: `tests/test_backfill.py` (output: `tests.log`).

@@ -113,6 +113,9 @@ dbt deps; dbt source freshness --target fabric
 $env:PYTHONPATH = "src"; python -m retail.release --target fabric
 ```
 
+This rebuilds all history (a full refresh), so corrections to old data are always picked up.
+`--incremental` rereads only the latest days (`docs/recovery.md`, F04).
+
 Then compare every published table, and the 23 control totals, with the DuckDB build.
 This only reads from Fabric:
 

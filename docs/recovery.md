@@ -22,7 +22,7 @@ landing files ──► dbt build in <schema>_staging ──► every test passe
 | 3. Promote | `dbt run-operation promote_release` | Inside **one transaction**, every published table (38 tables: models materialized as tables or incremental, seeds, snapshots) is replaced by its staged copy, and the release is written to `<schema>.release_log`. |
 
 - **Run a release:** `python -m retail.release`, or `python -m retail.release --target fabric`.
-- **Source corrected old data:** `python -m retail.release --full-refresh` (see F04 below).
+- **How much is reread:** on Fabric, a release rebuilds all history by default, so it always picks up old corrections. On DuckDB it rereads only the latest days; add `--full-refresh` when the source corrected old data. `--incremental` turns the Fabric default off (see F04 below).
 - **Build and test only:** add `--stage-only`; nothing is promoted.
 - **Outcome:** the runner writes `target/release.json` and exits with 0 when the release is promoted, 1 when it is blocked or fails.
 - **Development builds:** a plain `dbt build` still builds straight into the live schema, as in Release 1. Use the release runner for anything people read.
@@ -73,22 +73,22 @@ The release log reads `promoted, blocked, failed, promoted`.
 
 ### F04: the source corrects something older than the reload window
 
-A normal release rereads only the last 3 days of `fct_sales` and the latest week of `fct_promotions`. It never looks at older rows again, so an old correction stays out until somebody runs the backfill:
+An incremental release rereads only the last 3 days of `fct_sales` and the latest week of `fct_promotions`. It never looks at older rows again, so an old correction stays out until somebody runs a full refresh:
 
 ```powershell
-python -m retail.release --full-refresh                    # DuckDB
-python -m retail.release --full-refresh --target fabric    # Fabric
+python -m retail.release --target fabric     # Fabric: a full refresh is the default
+python -m retail.release --full-refresh      # DuckDB: ask for it
 ```
 
-It reads every row again, behind the same tests and the same single-transaction promotion. On Fabric it took 217 seconds to build, test and publish, no longer than a normal release that day (235 to 243).
+It reads every row again, behind the same tests and the same single-transaction promotion. On Fabric it took 217 and 254 seconds to build, test and publish, about the same as incremental releases that day (235 and 243). That is why it is the default there: it costs no noticeable extra time at this data size, and it closes the gap below. If the data grows and releases become slow, `--incremental` for daily runs plus a regular full refresh is the alternative.
 
-| Old correction | What a normal release does |
+| Old correction | What an incremental release does |
 |---|---|
 | Changes a row count or a sales total | **Blocked** by a reconciliation test (`assert_transaction_rows_reconcile`, `assert_sales_value_reconciles_to_the_cent`) |
 | Keeps the totals: a sale moved to another product, a changed promotion week | **Published with the old rows, and every test passes** |
 
-- **The second row is the dangerous one: nothing warns you.** If a supplier says that history changed, or you are not sure, run the backfill.
-- **Undoing an old correction is an old correction too.** After putting the previous files back, use `--full-refresh` again.
+- **The second row is the dangerous one: nothing warns you.** On DuckDB, or with `--incremental`, run a full refresh if a supplier says that history changed or you are not sure.
+- **Undoing an old correction is an old correction too.** After putting the previous files back, do a full refresh again.
 
 **Tested** in `tests/test_backfill.py` (CI sample and full data) and on Fabric (`scripts/backfill_rehearsal.py`): afterwards the tables equal a clean rebuild. Evidence: `evidence/02_backfill/README.md`.
 
@@ -106,7 +106,7 @@ It reads every row again, behind the same tests and the same single-transaction 
 | Situation | Action |
 |---|---|
 | A release was blocked or failed | Nothing to undo. Fix the cause and rerun. |
-| A promoted release turns out to be wrong (bad data that passed every test) | Land the corrected delivery and run a new release, with `--full-refresh` if it changes anything older than 3 days. Also add a test that would have caught it, so it cannot pass again. |
+| A promoted release turns out to be wrong (bad data that passed every test) | Land the corrected delivery and run a new release (on DuckDB with `--full-refresh`, if it changes anything older than 3 days). Also add a test that would have caught it, so it cannot pass again. |
 | Need the previous numbers back now (DuckDB) | Restore the warehouse file from the copy taken before the release, or rebuild that release's commit: `git checkout <commit>` and then `python -m retail.release`. |
 | Need the previous numbers back now (Fabric) | See "A wrong release is live on Fabric" below. Table-level time travel cannot help here: the promotion drops and recreates each table, so the new table has no earlier history. |
 | The staging schema is in a bad state | Drop it (`drop schema main_staging cascade` on DuckDB). The next release rebuilds it from scratch; incremental models then do a full build. |
@@ -116,7 +116,7 @@ It reads every row again, behind the same tests and the same single-transaction 
 1. **Copy the release log:** `select * from retail.release_log`. A restore removes the rows written after the restore point.
 2. **Restore the Warehouse in place** to a restore point from before the wrong release: Warehouse settings → Restore points, or the REST call in `scripts/recovery_rehearsal.py`. Only a workspace admin can restore. It replaces the whole Warehouse, including `retail_staging`. In the rehearsal the right numbers were back in 17 seconds.
 3. **Fix the cause before the next release.** The Lakehouse is not restored, so a release now would publish the wrong data again. Deliver the right files (`python -m retail.fabric_load`), or go back to the right commit if the code was wrong.
-4. **Release again.** Add `--full-refresh` if the wrong data was older than 3 days (F04). Delivery and release took 262 seconds in the rehearsal.
+4. **Release again.** The Fabric default rebuilds all history, so old rows are put right too (F04). Delivery and release took 262 seconds in the rehearsal.
 
 With no usable restore point, skip step 2: steps 3 and 4 alone also bring the right numbers back.
 

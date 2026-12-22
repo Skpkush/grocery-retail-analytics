@@ -1,9 +1,9 @@
-"""F04 on Fabric: an old correction, the normal run that misses it, and the backfill.
+"""F04 on Fabric: an old correction, the incremental run that misses it, and the backfill.
 
 Runs on the real workspace, on the full data. Both trial builds stop in the staging
 schema (--stage-only), so the live tables never show the changed sale:
 
-    correction  move the oldest sale to another product; a normal staged build must
+    correction  move the oldest sale to another product; an incremental staged build must
                 pass every test and still hold the old row (the gap); a staged build
                 with --full-refresh must equal the source; live must be untouched
     restore     deliver the original transactions and publish with --full-refresh
@@ -105,7 +105,7 @@ def stale_rows(schema: str) -> tuple[int, int]:
 def step_correction(live: str) -> dict:
     before = rehearsal.fingerprint(live)
     deliver(corrected=True)
-    normal = rehearsal.release("staged", "--stage-only")
+    normal = rehearsal.release("staged", "--stage-only", "--incremental")
     gap = stale_rows(f"{live}_staging")
     rehearsal.check(gap == (1, 1), f"the gap: every test passed, but fct_sales still has the old row {gap}")
     backfill = rehearsal.release("staged", "--stage-only", "--full-refresh")
