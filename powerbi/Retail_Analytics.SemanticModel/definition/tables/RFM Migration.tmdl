@@ -27,6 +27,13 @@ table 'RFM Migration'
 		displayFolder: RFM migration
 		lineageTag: 061d0004-ceb7-40d0-8e54-c3e10885a464
 
+	/// Of the households in a segment at month-end, the share that came from each segment a month
+	/// earlier. Read by from_segment with one to_segment chosen; the shares add up to 100%.
+	measure 'Prior Segment Share %' = DIVIDE ( [Migrating Households], CALCULATE ( [Migrating Households], REMOVEFILTERS ( 'RFM Migration'[from_segment], 'RFM Migration'[is_unchanged] ) ) )
+		formatString: 0.0%
+		displayFolder: RFM migration
+		lineageTag: 2d5c42dc-3862-4a4d-b4e8-e12db3b37868
+
 	column snapshot_date
 		dataType: dateTime
 		formatString: mmm d, yyyy

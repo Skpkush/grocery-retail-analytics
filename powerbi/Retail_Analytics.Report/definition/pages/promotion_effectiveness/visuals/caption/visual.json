@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "A significant placebo (amber) means targeted households were already trending differently before launch, so the launch effect is not a causal estimate.",
+                    "value": "A significant placebo (amber) means targeted households were already trending differently before launch, so the launch effect is not a causal estimate. Right-click a row > Drill through.",
                     "textStyle": {
                       "fontSize": "9pt",
                       "color": "#475569",

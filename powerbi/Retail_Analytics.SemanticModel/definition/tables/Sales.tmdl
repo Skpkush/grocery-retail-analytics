@@ -292,6 +292,37 @@ table Sales
 		displayFolder: Revenue bridge
 		lineageTag: 84d9bf31-8120-450d-bd2b-e603751dadfa
 
+	/// Bar colour for the revenue bridge: teal for a rise, amber for a fall.
+	measure 'Color Bridge Change' = IF ( [Bridge Sales Change] >= 0, "#0F766E", "#D97706" )
+		displayFolder: Formatting
+		lineageTag: efa2f7e2-56ed-4fc0-bfd9-263dcf376ab5
+
+	/// Stores with at least one merchandise sale in the filter. Stores (table Store) counts the
+	/// whole list, whatever period is chosen.
+	measure 'Stores with Sales' = DISTINCTCOUNT ( Sales[store_id] )
+		formatString: #,0
+		displayFolder: Store performance
+		lineageTag: 352dd695-4b95-4eb7-a467-e2b46d232a50
+
+	/// Stores where at least 30 panel households shopped in the filter. Below that, one household
+	/// moves a store's averages and growth, so Store Performance ranks only these stores.
+	measure 'Stores with 30+ Households' = COUNTROWS ( FILTER ( VALUES ( Sales[store_id] ), [Households] >= 30 ) )
+		formatString: #,0
+		displayFolder: Store performance
+		lineageTag: 736e1f7a-27a4-4a95-91f5-26a459a086ed
+
+	/// Share of net sales made in stores with at least 30 panel households in the filter.
+	measure 'Sales in Stores with 30+ Households %' = DIVIDE ( CALCULATE ( [Net Sales], FILTER ( VALUES ( Sales[store_id] ), [Households] >= 30 ) ), [Net Sales] )
+		formatString: 0.0%
+		displayFolder: Store performance
+		lineageTag: 3ae1773d-4bea-40bf-99ff-34b44ada10b5
+
+	/// Store's share of net sales across every store the user may see (row-level security still applies).
+	measure 'Store Sales Share %' = DIVIDE ( [Net Sales], CALCULATE ( [Net Sales], REMOVEFILTERS ( Store ) ) )
+		formatString: 0.0%
+		displayFolder: Store performance
+		lineageTag: 7c54732c-8a3a-42a0-b627-af3a3e08eb27
+
 	column business_date
 		dataType: dateTime
 		isHidden

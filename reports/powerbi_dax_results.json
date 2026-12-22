@@ -1,5 +1,5 @@
 {
-  "_about": "DAX measure values returned by the live Import model (Retail_Analytics.pbip, Power BI Desktop 2.161) on 2026-12-21 after a full refresh, with the R3-02 measures, from powerbi/queries/reconciliation.dax. Compared with SQL by `python -m retail.reconcile`.",
+  "_about": "DAX measure values returned by the live Import model (Retail_Analytics.pbip, Power BI Desktop 2.161) on 2026-12-22 after a full refresh, with the R3-04 measures, from powerbi/queries/reconciliation.dax. Compared with SQL by `python -m retail.reconcile`.",
   "total": {
     "Net Sales": 4198539.71,
     "Baskets": 141180,
@@ -80,5 +80,25 @@
     "Q4 2017/Net Sales": {"Prior Quarter": 1036272.1099999987, "QoQ Change %": 0.06213637265587833},
     "week 52/Net Sales": {"WoW Change %": 0.30210272253234044},
     "week 53/Net Sales": {"Rolling 4-Week Average": 86121.99500000062}
+  },
+  "campaign": {
+    "Type A": {"Launch Effect": -0.18, "Placebo Check is Fails": 1, "Placebo Effect": -2.75},
+    "Type B": {"Launch Effect": -0.62, "Placebo Check is Fails": 1, "Placebo Effect": -2.78},
+    "Type C": {"Launch Effect": 3.12, "Placebo Check is Fails": 1, "Placebo Effect": -5.26}
+  },
+  "department_change": {
+    "Q4 2017": {"AUTOMOTIVE": 57.070000000000014, "CHEF SHOPPE": -275.7099999999999, "COSMETICS": 913.4100000000053, "DELI": -1292.2099999997736, "DRUG GM": 24172.18999999296, "ELECT &PLUMBING": -1, "FLORAL": 1584.949999999988, "FROZEN GROCERY": 92.6, "GARDEN CENTER": 192.18000000000018, "GM MERCH EXP": -4.139999999999997, "GROCERY": 39965.150000010035, "MEAT": 3983.739999999947, "MEAT-PCKGD": -4137.569999999927, "MISCELLANEOUS": 129.1599999999994, "NUTRITION": -76.39999999997053, "PASTRY": 2270.8200000000106, "PHOTO & VIDEO": 7.68, "PRODUCE": -5290.189999998838, "PROD-WHS SALES": -1.56, "RESTAURANT": -27.439999999999827, "SALAD BAR": 247.63000000000375, "SEAFOOD": -438.2399999999943, "SEAFOOD-PCKGD": 1530.2999999999774, "SPIRITS": 572.3199999999974, "TRAVEL & LEISURE": 190.5000000000001},
+    "Q4 2017/CNTRL": {"STORE SUP": 24.95}
+  },
+  "prior_segment_share": {
+    "December 2017/3. At risk": {"from 1. Champions": 0.18532818532818532, "from 2. Loyal": 0.4942084942084942, "from 3. At risk": 0.23166023166023167, "from 5. Lapsed": 0.03088803088803089, "from 6. Needs attention": 0.023166023166023165},
+    "December 2017/3. At risk/from 4. New ": {" occasional": 0.03474903474903475}
+  },
+  "store": {
+    "2017/all": {"Sales in Stores with 30+ Households %": 0.9729755134315474, "Stores with 30+ Households": 107, "Stores with Sales": 433},
+    "Q4 2017/292": {"Avg Basket Value": 32.81143103448285, "Households": 89, "Net Sales": 19030.630000000056, "Net Sales QoQ %": -0.07099002433505855, "Store Sales Share %": 0.017290162477630617},
+    "Q4 2017/367": {"Avg Basket Value": 39.11585421412326, "Households": 116, "Net Sales": 34343.72000000022, "Net Sales QoQ %": 0.07407164163793774, "Store Sales Share %": 0.031202776728161616},
+    "Q4 2017/406": {"Avg Basket Value": 44.8090697674423, "Households": 47, "Net Sales": 25048.270000000248, "Net Sales QoQ %": 0.0562089557525372, "Store Sales Share %": 0.022757452490199417},
+    "Q4 2017/all": {"Sales in Stores with 30+ Households %": 0.9148474604791458, "Stores with 30+ Households": 96, "Stores with Sales": 248}
   }
 }

@@ -30,7 +30,7 @@ The data is 84.51° / dunnhumby's *The Complete Journey*: 1,469,307 transaction 
 | You are | Read first | Then |
 |---|---|---|
 | A data analyst or hiring manager | [`reports/executive_brief.md`](reports/executive_brief.md): one page, every number listed with the query or test behind it | [`reports/findings.md`](reports/findings.md), [`reports/sensitivity.md`](reports/sensitivity.md), [`docs/experiment_design.md`](docs/experiment_design.md), [`docs/methodology.md`](docs/methodology.md), the queries in [`analyses/`](analyses) |
-| A Power BI developer | [`powerbi/Retail_Analytics.pbip`](powerbi) and [`docs/powerbi_design_guide.md`](docs/powerbi_design_guide.md) | [`docs/kpi_definitions.md`](docs/kpi_definitions.md) (SQL and DAX side by side), [`reports/reconciliation.md`](reports/reconciliation.md). The report pages' promotion and recommendation text predates the Release 1 rework; [`reports/findings.md`](reports/findings.md) has the current wording. |
+| A Power BI developer | [`powerbi/Retail_Analytics.pbip`](powerbi) and [`docs/report_guide.md`](docs/report_guide.md) | [`docs/kpi_definitions.md`](docs/kpi_definitions.md) (SQL and DAX side by side), [`reports/reconciliation.md`](reports/reconciliation.md), [`docs/powerbi_design_guide.md`](docs/powerbi_design_guide.md) |
 | An analytics engineer | [`models/`](models) and [`dbt_project.yml`](dbt_project.yml) | [`macros/replace_window.sql`](macros/replace_window.sql) (incremental strategy), [`tests/dbt/`](tests/dbt), [`tests/test_incremental.py`](tests/test_incremental.py), [`tests/test_replay.py`](tests/test_replay.py), [`docs/data_quality.md`](docs/data_quality.md), [`evidence/index.md`](evidence/index.md) |
 | Preparing to discuss it | [`docs/interview_qa.md`](docs/interview_qa.md) | |
 
@@ -44,7 +44,7 @@ flowchart LR
     B --> C["dbt staging<br/>8 views"]
     C --> D["dbt intermediate<br/>4 ephemeral models"]
     D --> E["dbt marts<br/>star schema + analytics marts"]
-    E --> F["Power BI report<br/>53 DAX measures"]
+    E --> F["Power BI report<br/>65 DAX measures"]
     E --> G["Streamlit app"]
     E --> H["src/retail/stats.py<br/>DiD regression, CIs"]
     T["199 data tests<br/>7 unit tests"] -.->|"dbt build"| E
@@ -146,16 +146,21 @@ real data.
 
 ## The Power BI report
 
-Five pages, each built around one business question, plus a department drill-through.
+Seven pages, each built around one business question, plus three drill-through pages
+(department, customer segment, campaign type). [`docs/report_guide.md`](docs/report_guide.md) walks
+through three questions from headline to cause: where Q4 growth came from, where at-risk
+households came from, and why the Type C campaign result can't be trusted.
 The report reads the dbt marts (exported to Parquet by `src/retail/export_powerbi.py`).
 
 | | |
 |---|---|
-| ![Customer Analytics](docs/images/powerbi_2_customer_analytics.png) | ![Promotion Effectiveness](docs/images/powerbi_4_promotion_effectiveness.png) |
+| ![Revenue Drivers](docs/images/powerbi_2_revenue_drivers.png) | ![Store Performance](docs/images/powerbi_5_store_performance.png) |
+| **Revenue Drivers:** the sales change split into trips and basket value, by department and quarter. | **Store Performance:** stores with 30+ panel households compared on reach, basket value and growth. |
+| ![Customer Analytics](docs/images/powerbi_3_customer_analytics.png) | ![Promotion Effectiveness](docs/images/powerbi_6_promotion_effectiveness.png) |
 | **Customer Analytics:** RFM segments and spend by income and household type. | **Promotion Effectiveness:** discount share, coupon habitual rate and the campaign tests, with failed placebo checks highlighted. |
 
 The model is a star schema (Sales fact with Product, Household, Store and Date dimensions)
-with 53 DAX measures, including a revenue bridge (trips and basket value effects by department)
+with 65 DAX measures, including a revenue bridge (trips and basket value effects by department)
 and RFM migration; a Time Comparison calculation group (quarter, month, to-date, week and
 rolling 4-week items) and a Metric field parameter; the report layout is generated from code
 ([`powerbi/tools/build_report.py`](powerbi/tools/build_report.py)). The same model runs in

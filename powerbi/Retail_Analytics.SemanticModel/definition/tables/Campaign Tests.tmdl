@@ -12,6 +12,46 @@ table 'Campaign Tests'
 		displayFolder: Formatting
 		lineageTag: 21ca7ae7-8987-429d-9a67-06e96794b200
 
+	/// Difference-in-differences effect ($ per household per week) for one campaign type and test.
+	measure 'Campaign Effect' = SELECTEDVALUE ( 'Campaign Tests'[effect_per_household_week] )
+		formatString: \$#,0.00;-\$#,0.00
+		displayFolder: Campaign test
+		lineageTag: be1ac019-b3b5-4c27-a3d9-b2a7dfbcb524
+
+	/// Effect after launch, for one campaign type. Read it only with Placebo Effect beside it.
+	measure 'Launch Effect' = CALCULATE ( [Campaign Effect], 'Campaign Tests'[test] = "Launch effect" )
+		formatString: \$#,0.00;-\$#,0.00
+		displayFolder: Campaign test
+		lineageTag: 97531b01-ef38-4f83-bfa9-81abc99ee54c
+
+	/// The same test run on the weeks before launch, when the true effect is zero.
+	measure 'Placebo Effect' = CALCULATE ( [Campaign Effect], 'Campaign Tests'[test] = "Placebo (pre-launch)" )
+		formatString: \$#,0.00;-\$#,0.00
+		displayFolder: Campaign test
+		lineageTag: 983822af-c5ed-445a-b8d7-bb71e7aa6350
+
+	/// Fails when the placebo is significant: targeted households already differed before launch.
+	measure 'Placebo Check' =
+			VAR Significant = CALCULATE ( SELECTEDVALUE ( 'Campaign Tests'[significant] ), 'Campaign Tests'[test] = "Placebo (pre-launch)" )
+			RETURN IF ( NOT ISBLANK ( [Placebo Effect] ), IF ( Significant, "Fails", "Passes" ) )
+		displayFolder: Campaign test
+		lineageTag: 67fe2ea0-4ccf-4b43-9888-a3a19674813d
+
+	/// One-sentence reading of the two tests together.
+	measure 'Campaign Reading' =
+			SWITCH (
+				[Placebo Check],
+				"Fails", "Can't be read as a campaign effect: targeted households were already trending differently before launch.",
+				"Passes", "Placebo passed: read the launch effect with its 95% interval."
+			)
+		displayFolder: Campaign test
+		lineageTag: e076936c-32ea-4d6d-b973-9f2b9cffea76
+
+	/// Bar colour: amber for the placebo, teal for a launch effect whose placebo passed, grey for one whose placebo failed.
+	measure 'Color Campaign Test' = IF ( SELECTEDVALUE ( 'Campaign Tests'[test] ) = "Placebo (pre-launch)", "#D97706", IF ( [Placebo Check] = "Passes", "#0F766E", "#94A3B8" ) )
+		displayFolder: Formatting
+		lineageTag: 417f11ee-88f7-43d6-86e0-48a0dcde05e1
+
 	column campaign_type
 		dataType: string
 		lineageTag: c45936de-2e22-4de2-a07e-42893395ec73

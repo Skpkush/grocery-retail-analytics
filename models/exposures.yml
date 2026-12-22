@@ -10,11 +10,12 @@ exposures:
     maturity: high
     url: https://github.com/Skpkush/grocery-retail-analytics/tree/main/powerbi
     description: >
-      Five-page Power BI report (Executive Overview, Customer Analytics, Product
-      Analytics, Promotion Effectiveness, Business Recommendations) with 53 DAX
+      Seven-page Power BI report (Executive Overview, Revenue Drivers, Customer
+      Analytics, Product Analytics, Store Performance, Promotion Effectiveness,
+      Business Recommendations) with three drill-through pages and 65 DAX
       measures. Every model table reads one pbi_* table (models/marts/powerbi):
       Direct Lake on the Fabric Warehouse, or the Import model over the Parquet
-      files src/retail/export_powerbi.py writes from the same tables. 58 report
+      files src/retail/export_powerbi.py writes from the same tables. 161 report
       values are reconciled against SQL in reports/reconciliation.md. The campaign
       test and promotion lift tables are seeds written from src/retail/stats.py.
     depends_on:

@@ -32,7 +32,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Drill-through from Product Analytics. Use the Back button to return.",
+                    "value": "Drill-through from Product Analytics or Revenue Drivers. Filters from that page still apply. Use the Back button to return.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",
@@ -53,7 +53,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Page title: Department Detail. Drill-through from Product Analytics. Use the Back button to return.'"
+                  "Value": "'Page title: Department Detail. Drill-through from Product Analytics or Revenue Drivers. Filters from that page still apply. Use the Back button to return.'"
                 }
               }
             }

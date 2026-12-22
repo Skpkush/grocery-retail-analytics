@@ -1,6 +1,6 @@
 # Power BI to SQL reconciliation
 
-**99 of 99 values match** (relative tolerance 1e-06).
+**161 of 161 values match** (relative tolerance 1e-06).
 
 DAX values come from the live Power BI model (`reports/powerbi_dax_results.json`). SQL values are recomputed independently against the DuckDB warehouse by `python -m retail.reconcile`. `tests/test_reconciliation.py` repeats the check on every test run.
 
@@ -105,3 +105,65 @@ DAX values come from the live Power BI model (`reports/powerbi_dax_results.json`
 | time_comparison/Q4 2017/Net Sales/QoQ Change % | 0.062136 | 0.062136 | yes |
 | time_comparison/week 52/Net Sales/WoW Change % | 0.302103 | 0.302103 | yes |
 | time_comparison/week 53/Net Sales/Rolling 4-Week Average | 86,122 | 86,122 | yes |
+| campaign/Type A/Launch Effect | -0.180000 | -0.180000 | yes |
+| campaign/Type A/Placebo Check is Fails | 1 | 1 | yes |
+| campaign/Type A/Placebo Effect | -2.750000 | -2.750000 | yes |
+| campaign/Type B/Launch Effect | -0.620000 | -0.620000 | yes |
+| campaign/Type B/Placebo Check is Fails | 1 | 1 | yes |
+| campaign/Type B/Placebo Effect | -2.780000 | -2.780000 | yes |
+| campaign/Type C/Launch Effect | 3.120000 | 3.120000 | yes |
+| campaign/Type C/Placebo Check is Fails | 1 | 1 | yes |
+| campaign/Type C/Placebo Effect | -5.260000 | -5.260000 | yes |
+| department_change/Q4 2017/AUTOMOTIVE | 57.070000 | 57.070000 | yes |
+| department_change/Q4 2017/CHEF SHOPPE | -275.710000 | -275.710000 | yes |
+| department_change/Q4 2017/COSMETICS | 913.410000 | 913.410000 | yes |
+| department_change/Q4 2017/DELI | -1,292 | -1,292 | yes |
+| department_change/Q4 2017/DRUG GM | 24,172 | 24,172 | yes |
+| department_change/Q4 2017/ELECT &PLUMBING | -1 | -1 | yes |
+| department_change/Q4 2017/FLORAL | 1,585 | 1,585 | yes |
+| department_change/Q4 2017/FROZEN GROCERY | 92.600000 | 92.600000 | yes |
+| department_change/Q4 2017/GARDEN CENTER | 192.180000 | 192.180000 | yes |
+| department_change/Q4 2017/GM MERCH EXP | -4.140000 | -4.140000 | yes |
+| department_change/Q4 2017/GROCERY | 39,965 | 39,965 | yes |
+| department_change/Q4 2017/MEAT | 3,984 | 3,984 | yes |
+| department_change/Q4 2017/MEAT-PCKGD | -4,138 | -4,138 | yes |
+| department_change/Q4 2017/MISCELLANEOUS | 129.160000 | 129.160000 | yes |
+| department_change/Q4 2017/NUTRITION | -76.400000 | -76.400000 | yes |
+| department_change/Q4 2017/PASTRY | 2,271 | 2,271 | yes |
+| department_change/Q4 2017/PHOTO & VIDEO | 7.680000 | 7.680000 | yes |
+| department_change/Q4 2017/PRODUCE | -5,290 | -5,290 | yes |
+| department_change/Q4 2017/PROD-WHS SALES | -1.560000 | -1.560000 | yes |
+| department_change/Q4 2017/RESTAURANT | -27.440000 | -27.440000 | yes |
+| department_change/Q4 2017/SALAD BAR | 247.630000 | 247.630000 | yes |
+| department_change/Q4 2017/SEAFOOD | -438.240000 | -438.240000 | yes |
+| department_change/Q4 2017/SEAFOOD-PCKGD | 1,530 | 1,530 | yes |
+| department_change/Q4 2017/SPIRITS | 572.320000 | 572.320000 | yes |
+| department_change/Q4 2017/TRAVEL & LEISURE | 190.500000 | 190.500000 | yes |
+| department_change/Q4 2017/CNTRL/STORE SUP | 24.950000 | 24.950000 | yes |
+| prior_segment_share/December 2017/3. At risk/from 1. Champions | 0.185328 | 0.185328 | yes |
+| prior_segment_share/December 2017/3. At risk/from 2. Loyal | 0.494208 | 0.494208 | yes |
+| prior_segment_share/December 2017/3. At risk/from 3. At risk | 0.231660 | 0.231660 | yes |
+| prior_segment_share/December 2017/3. At risk/from 5. Lapsed | 0.030888 | 0.030888 | yes |
+| prior_segment_share/December 2017/3. At risk/from 6. Needs attention | 0.023166 | 0.023166 | yes |
+| prior_segment_share/December 2017/3. At risk/from 4. New / occasional | 0.034749 | 0.034749 | yes |
+| store/2017/all/Sales in Stores with 30+ Households % | 0.972976 | 0.972976 | yes |
+| store/2017/all/Stores with 30+ Households | 107 | 107 | yes |
+| store/2017/all/Stores with Sales | 433 | 433 | yes |
+| store/Q4 2017/292/Avg Basket Value | 32.811431 | 32.811431 | yes |
+| store/Q4 2017/292/Households | 89 | 89 | yes |
+| store/Q4 2017/292/Net Sales | 19,031 | 19,031 | yes |
+| store/Q4 2017/292/Net Sales QoQ % | -0.070990 | -0.070990 | yes |
+| store/Q4 2017/292/Store Sales Share % | 0.017290 | 0.017290 | yes |
+| store/Q4 2017/367/Avg Basket Value | 39.115854 | 39.115854 | yes |
+| store/Q4 2017/367/Households | 116 | 116 | yes |
+| store/Q4 2017/367/Net Sales | 34,344 | 34,344 | yes |
+| store/Q4 2017/367/Net Sales QoQ % | 0.074072 | 0.074072 | yes |
+| store/Q4 2017/367/Store Sales Share % | 0.031203 | 0.031203 | yes |
+| store/Q4 2017/406/Avg Basket Value | 44.809070 | 44.809070 | yes |
+| store/Q4 2017/406/Households | 47 | 47 | yes |
+| store/Q4 2017/406/Net Sales | 25,048 | 25,048 | yes |
+| store/Q4 2017/406/Net Sales QoQ % | 0.056209 | 0.056209 | yes |
+| store/Q4 2017/406/Store Sales Share % | 0.022757 | 0.022757 | yes |
+| store/Q4 2017/all/Sales in Stores with 30+ Households % | 0.914847 | 0.914847 | yes |
+| store/Q4 2017/all/Stores with 30+ Households | 96 | 96 | yes |
+| store/Q4 2017/all/Stores with Sales | 248 | 248 | yes |

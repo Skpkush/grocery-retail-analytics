@@ -32,7 +32,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Discounts, coupons and in-store promotions. Promotion results are observed associations, not causal effects; campaign tests show whether an effect can be identified.",
+                    "value": "Promotion results are observed associations, not causal effects. Promotion and campaign estimates are national: they are the same whichever stores a user may see.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#475569",
@@ -53,7 +53,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Page title: Promotion Effectiveness. Discounts, coupons and in-store promotions. Promotion results are observed associations, not causal effects; campaign tests show whether an effect can be identified.'"
+                  "Value": "'Page title: Promotion Effectiveness. Promotion results are observed associations, not causal effects. Promotion and campaign estimates are national: they are the same whichever stores a user may see.'"
                 }
               }
             }

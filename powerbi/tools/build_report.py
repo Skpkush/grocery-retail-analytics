@@ -7,10 +7,13 @@ page and the promotion interval subtitle are generated from reports/*.json, the
 same sources as the README and the app, so no number is typed by hand.
 
     python powerbi/tools/build_report.py              # regenerate every page
-    python powerbi/tools/build_report.py --sync-text  # update wording only
+    python powerbi/tools/build_report.py --sync-text  # update wording and page names only
+    python powerbi/tools/build_report.py --pages revenue_drivers,store_performance
+                                                      # (re)write only the named pages
 
 Warning: a full build regenerates every page. Do not run it after designing by
-hand in Power BI Desktop, or the manual design will be overwritten. --sync-text
+hand in Power BI Desktop, or the manual design will be overwritten. --pages adds or
+replaces only the pages it names and refreshes the page order. --sync-text
 changes only the text this file owns (titles, subtitles, labels, the
 recommendation cards) in the saved report and leaves layout and formatting alone.
 """
@@ -56,7 +59,14 @@ def column(table: str, name: str) -> dict:
     return {"Column": {"Expression": {"SourceRef": {"Entity": table}}, "Property": name}}
 
 
+def first_value(table: str, name: str) -> dict:
+    """Text column on a card: the first value (a card can't show an unaggregated column)."""
+    return {"Aggregation": {"Expression": column(table, name), "Function": 3}}  # 3 = Min
+
+
 def ref(field: dict) -> str:
+    if "Aggregation" in field:
+        return f"Min({ref(field['Aggregation']['Expression'])})"
     kind = "Measure" if "Measure" in field else "Column"
     return f"{field[kind]['Expression']['SourceRef']['Entity']}.{field[kind]['Property']}"
 
@@ -70,7 +80,11 @@ DISPLAY_NAMES = {
     "effect_per_household_week": "Effect ($/household/week)", "ci_low": "95% CI low",
     "ci_high": "95% CI high", "p_value": "p-value", "significant": "Significant",
     "income_band": "Income band", "household_comp": "Household composition", "retail_week": "Retail week",
-    "promotion": "Promotion",
+    "promotion": "Promotion", "store_name": "Store", "month_name": "Month",
+    "from_segment": "Segment a month earlier", "to_segment": "Segment at month-end",
+    "Bridge Sales Change": "Sales change", "Bridge Trips Effect": "From trips",
+    "Bridge Basket Value Effect": "From basket value", "Net Sales QoQ %": "Sales vs prior quarter",
+    "Migrating Households": "Households", "Prior Segment Share %": "Share of segment",
     # Measure names stay as they are in the model (DAX and reconciliation use them); the
     # visuals show what they measure (R1-08 wording: observed association, not lift).
     "Promotion Lift %": "Sales difference %", "Lift CI Low %": "95% CI low %",
@@ -78,8 +92,13 @@ DISPLAY_NAMES = {
 }
 
 # Wording owned by this file, shared by the full build and --sync-text.
-PROMO_SUBTITLE = ("Discounts, coupons and in-store promotions. Promotion results are observed associations, "
-                  "not causal effects; campaign tests show whether an effect can be identified.")
+PROMO_SUBTITLE = ("Promotion results are observed associations, not causal effects. Promotion and campaign "
+                  "estimates are national: they are the same whichever stores a user may see.")
+TESTS_TITLE = "Campaign impact test (difference-in-differences, $ per household per week, national estimate)"
+TESTS_CAPTION = ("A significant placebo (amber) means targeted households were already trending differently before "
+                 "launch, so the launch effect is not a causal estimate. Right-click a row > Drill through.")
+DEPARTMENT_SUBTITLE = ("Drill-through from Product Analytics or Revenue Drivers. Filters from that page still apply. "
+                       "Use the Back button to return.")
 PROMO_CHART_TITLE = "Sales in promoted vs unpromoted weeks, same product and store"
 HABITUAL_LABEL = "Redeemed after buying a covered product"
 HABITUAL_CHART_TITLE = "Redeemed after buying a covered product in the prior 56 days, by campaign type (proxy)"
@@ -88,6 +107,9 @@ LIMITATION_RANDOMISED = ("- Promotions and campaigns are not randomised: promoti
 
 
 def projection(field: dict) -> dict:
+    if "Aggregation" in field:
+        inner = projection(field["Aggregation"]["Expression"])
+        return {**inner, "field": field, "queryRef": ref(field), "nativeQueryRef": f"First {inner['nativeQueryRef']}"}
     kind = "Measure" if "Measure" in field else "Column"
     prop = field[kind]["Property"]
     out = {"field": field, "queryRef": ref(field), "nativeQueryRef": prop}
@@ -259,13 +281,68 @@ def card(field: dict, label: str, *, font: int = 24, value_color: dict | None = 
             "drillFilterOtherVisuals": True}
 
 
+def measure_at_least(name: str, measure_name: str, value: int) -> dict:
+    """Visual-level filter: keep only rows where a Sales measure is at least `value`."""
+    return {"name": name, "field": measure(measure_name), "type": "Advanced",
+            "filter": {"Version": 2, "From": [{"Name": "s", "Entity": "Sales", "Type": 0}],
+                       "Where": [{"Condition": {"Comparison": {
+                           "ComparisonKind": 2,  # greater than or equal
+                           "Left": {"Measure": {"Expression": {"SourceRef": {"Source": "s"}},
+                                                "Property": measure_name}},
+                           "Right": {"Literal": {"Value": f"{value}L"}}}}}]}}
+
+
+def quarter_slicer() -> dict:
+    """One quarter at a time, Q4 2017 by default, shared by the pages that use it."""
+    field = column("Date", "quarter_name")
+    chosen = in_filter("x", "Date", "quarter_name", ["Q4 2017"], "d")["filter"]
+    return {"visualType": "slicer",
+            "query": {"queryState": {"Values": {"projections": [{**projection(field), "active": True}]}}},
+            "objects": {"data": [{"properties": {"mode": lit("Dropdown")}}],
+                        "general": [{"properties": {"filter": {"filter": chosen}}}],
+                        "selection": [{"properties": {"strictSingleSelect": lit(True)}}],
+                        "header": [{"properties": {"show": lit(False)}}],
+                        "items": [{"properties": {"fontColor": color(INK), "textSize": lit(12)}}]},
+            "visualContainerObjects": container("Quarter", "Choose the quarter; it is compared with the quarter before"),
+            "syncGroup": {"groupName": "quarter", "fieldChanges": True, "filterChanges": True},
+            "drillFilterOtherVisuals": True}
+
+
+def comparable_quarters() -> dict:
+    """Quarters with a quarter before them in the data (2017 starts at Q1)."""
+    return in_filter("ComparableQuarters", "Date", "quarter_name", ["Q2 2017", "Q3 2017", "Q4 2017"], "d")
+
+
+def scatter(category, x, y, size, title, *, subtitle=None, tooltips=None, x_title="", y_title="", alt=None) -> dict:
+    state = {"Category": {"projections": [projection(category)]}, "X": {"projections": [projection(x)]},
+             "Y": {"projections": [projection(y)]}, "Size": {"projections": [projection(size)]}}
+    if tooltips:
+        state["Tooltips"] = {"projections": [projection(t) for t in tooltips]}
+
+    def axis(text):
+        return [{"properties": {"showAxisTitle": lit(True), "titleText": lit(text), "titleFontSize": lit(9)}}]
+    return {"visualType": "scatterChart", "query": {"queryState": state},
+            "objects": {"dataPoint": [{"properties": {"fill": color(TEAL)}}], "categoryAxis": axis(x_title),
+                        "valueAxis": axis(y_title), "legend": [{"properties": {"show": lit(False)}}]},
+            "visualContainerObjects": container(title, alt or title, subtitle), "drillFilterOtherVisuals": True}
+
+
+def text_card(field: dict, label: str) -> dict:
+    """Card for a sentence: small, wrapped, ink coloured."""
+    v = card(field, label, font=12, value_color=color(INK))
+    v["objects"]["labels"][0]["properties"]["fontFamily"] = lit("Segoe UI")
+    v["objects"]["wordWrap"] = [{"properties": {"show": lit(True)}}]
+    return v
+
+
 def sort(field: dict, descending: bool) -> dict:
     return {"sort": [{"field": field, "direction": "Descending" if descending else "Ascending"}],
             "isDefaultSort": False}
 
 
 def chart(kind, category, values, title, *, line=None, tooltips=None, sort_by=None, descending=True,
-          subtitle=None, bar_color: dict | None = None, alt: str | None = None) -> dict:
+          subtitle=None, bar_color: dict | None = None, second_color: str | None = None,
+          thousands: bool = False, alt: str | None = None) -> dict:
     state = {"Category": {"projections": [projection(category)]},
              "Y": {"projections": [projection(v) for v in values]}}
     if line:
@@ -278,6 +355,9 @@ def chart(kind, category, values, title, *, line=None, tooltips=None, sort_by=No
     data_point = [{"properties": {"fill": color(TEAL)}}]
     if bar_color:  # conditional colour per category (field value)
         data_point.append({"properties": {"fill": bar_color}, "selector": ALL_POINTS})
+    if second_color:  # two measures side by side
+        data_point = [{"properties": {"fill": color(c)}, "selector": {"metadata": ref(v)}}
+                      for v, c in zip(values, (TEAL, second_color), strict=True)]
     if line:  # rolling average / comparison series in amber
         data_point += [{"properties": {"fill": color(AMBER)}, "selector": {"metadata": ref(f)}} for f in line]
     labels = {"show": lit(not line), "color": color(SLATE), "fontSize": lit(9)}
@@ -289,6 +369,11 @@ def chart(kind, category, values, title, *, line=None, tooltips=None, sort_by=No
     if kind == "clusteredBarChart":
         objects["valueAxis"] = [{"properties": {"show": lit(False), "gridlineShow": lit(False),
                                                 "showAxisTitle": lit(False)}}]
+    if thousands:  # $610K, where the automatic unit would round to $0.61M
+        objects["labels"][0]["properties"]["labelDisplayUnits"] = lit(1000)
+        objects["valueAxis"][0]["properties"]["labelDisplayUnits"] = lit(1000)
+    if second_color:
+        objects["legend"] = [{"properties": {"show": lit(True), "position": lit("Top")}}]
     if kind in ("lineChart", "lineClusteredColumnComboChart"):
         objects["lineStyles"] = [{"properties": {"strokeWidth": lit(3), "showMarker": lit(False)}}]
         objects["legend"] = [{"properties": {"show": lit(bool(line)), "position": lit("Top")}}]
@@ -303,8 +388,11 @@ def cell_selector(target: str) -> dict:
 
 
 def table(fields, title, *, sort_by=None, descending=True, gradients=(), back_colors=None, font_colors=None,
-          totals: bool = True, alt: str | None = None) -> dict:
+          totals: bool = True, alt: str | None = None, headers: dict | None = None) -> dict:
     query = {"queryState": {"Values": {"projections": [projection(f) for f in fields]}}}
+    for proj in query["queryState"]["Values"]["projections"]:  # shorter headers for this table only
+        if proj["nativeQueryRef"] in (headers or {}):
+            proj["displayName"] = headers[proj["nativeQueryRef"]]
     if sort_by:
         query["sortDefinition"] = sort(sort_by, descending)
     values = []
@@ -360,21 +448,21 @@ def back_button() -> dict:
                                        "visualLink": [{"properties": {"show": lit(True), "type": lit("Back")}}]}}
 
 
-def kpi_row(page: Page, prefix: str, items, y: int, h: int = 95, font: int = 24, filters=None):
-    width = (1240 - 15 * (len(items) - 1)) // len(items)
+def kpi_row(page: Page, prefix: str, items, y: int, h: int = 95, font: int = 24, filters=None, left: int = 20):
+    width = (1260 - left - 15 * (len(items) - 1)) // len(items)
     for i, item in enumerate(items):
         m, label = item[0], item[1]
         colour = item[2] if len(item) > 2 else None
         field = m if isinstance(m, dict) else measure(m)
-        page.add(f"{prefix}_{i}", 20 + i * (width + 15), y, width, h,
+        page.add(f"{prefix}_{i}", left + i * (width + 15), y, width, h,
                  card(field, label, font=font, value_color=color_from(colour) if colour else None),
                  filters=filters)
 
 
 def add_header(page: Page, title: str, subtitle: str, nav: bool = True, height: int = 70):
-    page.add("heading", 20, 5, 520 if nav else 1140, height, heading(title, subtitle))
-    if nav:  # 5 buttons x ~141 px fit "4. Promotion Effectiveness" at 8 pt
-        page.add("navigation", 555, 18, 705, 34, navigator())
+    page.add("heading", 20, 5, 520 if nav else 1115, height, heading(title, subtitle))
+    if nav:  # 7 buttons x ~100 px: long page names wrap onto a second line at 8 pt
+        page.add("navigation", 555, 12, 705, 60, navigator())
 
 
 # --- report -------------------------------------------------------------------------
@@ -429,8 +517,53 @@ def build_pages() -> list[Page]:
     p.no_filter("quarters", cards)
     pages.append(p)
 
-    # 2. Customer Analytics -------------------------------------------------------
-    p = Page("customer_analytics", "2. Customer Analytics")
+    # 2. Revenue Drivers ----------------------------------------------------------
+    p = Page("revenue_drivers", "2. Revenue Drivers")
+    add_header(p, "Revenue Drivers",
+               "Why sales changed from the quarter before: more trips, or more spent per trip? "
+               "The two effects add up to the change exactly.", height=74)
+    p.add("quarter", 20, 80, 190, 95, quarter_slicer(), filters=[comparable_quarters()])
+    kpi_row(p, "kpi", [("Bridge Sales Change", "Sales change", measure("Color Sales QoQ")),
+                       ("Bridge Trips Effect", "From number of trips", measure("Color Baskets QoQ")),
+                       ("Bridge Basket Value Effect", "From spend per trip", measure("Color Basket Value QoQ")),
+                       ("Baskets QoQ %", "Trips, %", measure("Color Baskets QoQ")),
+                       ("Avg Basket QoQ %", "Spend per trip, %", measure("Color Basket Value QoQ"))],
+            80, font=18, left=225)
+    p.add("departments", 20, 190, 560, 265, chart(
+        "clusteredBarChart", column("Product", "department"), [measure("Bridge Sales Change")],
+        "Sales change by department", subtitle="Right-click a bar > Drill through > Department Detail",
+        tooltips=[measure("Net Sales"), measure("Bridge Trips Effect"), measure("Bridge Basket Value Effect")],
+        sort_by=measure("Bridge Sales Change"), thousands=True, bar_color=color_from(measure("Color Bridge Change")),
+        alt="Bar chart of the change in net sales by department, largest rise first; falls in amber."))
+    p.add("bridge", 595, 190, 665, 265, table(
+        [column("Product", "department"), measure("Net Sales"), measure("Bridge Sales Change"),
+         measure("Bridge Trips Effect"), measure("Bridge Basket Value Effect")],
+        "The same change split into trips and basket value (trips are store-wide)",
+        sort_by=measure("Bridge Sales Change"),
+        alt="Table of net sales, sales change, trips effect and basket value effect by department, with totals."))
+    p.add("by_quarter", 20, 470, 560, 230, chart(
+        "clusteredColumnChart", column("Date", "quarter_name"),
+        [measure("Bridge Trips Effect"), measure("Bridge Basket Value Effect")],
+        "Trips and basket value effect, every quarter", tooltips=[measure("Bridge Sales Change"), measure("Net Sales")],
+        sort_by=column("Date", "quarter_name"), descending=False, second_color=AMBER, thousands=True,
+        alt="Column chart of the trips effect (teal) and basket value effect (amber) for each quarter of 2017."),
+        filters=[comparable_quarters()])
+    p.add("segments", 595, 470, 665, 230, chart(
+        "clusteredBarChart", column("RFM Migration", "to_segment"),
+        [measure("Migrating Households", "RFM Migration")],
+        "Households by RFM segment at the quarter's last month-end",
+        subtitle="Right-click a segment > Drill through > Segment Movement (3-month RFM window)",
+        tooltips=[measure("Moved In %", "RFM Migration")],
+        sort_by=column("RFM Migration", "to_segment"), descending=False,
+        alt="Bar chart of households in each RFM segment at the end of the chosen quarter."))
+    p.no_filter("quarter", ["by_quarter"])
+    # The effects count store-wide trips; Trips, % would count only the clicked department's.
+    for source in ("departments", "bridge"):
+        p.no_filter(source, [f"kpi_{i}" for i in range(5)])
+    pages.append(p)
+
+    # 3. Customer Analytics -------------------------------------------------------
+    p = Page("customer_analytics", "3. Customer Analytics")
     add_header(p, "Customer Analytics",
                "RFM segments use recency, frequency and spend quintiles (snapshot 2018-01-01). "
                "Demographics exist for 801 of 2,469 households.")
@@ -462,8 +595,8 @@ def build_pages() -> list[Page]:
         sort_by=measure("Sales per Household")), filters=[surveyed()])
     pages.append(p)
 
-    # 3. Product Analytics ------------------------------------------------------
-    p = Page("product_analytics", "3. Product Analytics")
+    # 4. Product Analytics ------------------------------------------------------
+    p = Page("product_analytics", "4. Product Analytics")
     add_header(p, "Product Analytics",
                "Right-click a department > Drill through > Department Detail. The source has no product "
                "names; product_type is the most specific label.")
@@ -491,8 +624,49 @@ def build_pages() -> list[Page]:
         "Top product types", sort_by=measure("Net Sales"), gradients=[measure("Net Sales")]))
     pages.append(p)
 
-    # 4. Promotion Effectiveness ------------------------------------------------
-    p = Page("promotion_effectiveness", "4. Promotion Effectiveness")
+    # 5. Store Performance ----------------------------------------------------------
+    p = Page("store_performance", "5. Store Performance")
+    add_header(p, "Store Performance",
+               "Sales are to panel households only, so they don't show a store's true size. The chart and table compare "
+               "stores where 30+ panel households shopped in the quarter.", height=74)
+    p.add("quarter", 20, 80, 190, 95, quarter_slicer(), filters=[comparable_quarters()])
+    kpi_row(p, "kpi", [("Net Sales", "Net sales"), ("Stores with Sales", "Stores with sales"),
+                       ("Stores with 30+ Households", "With 30+ households"),
+                       ("Sales in Stores with 30+ Households %", "Their share of sales"),
+                       ("Avg Basket Value", "Avg basket value")], 80, left=225)
+    enough = measure_at_least("EnoughHouseholds", "Households", 30)
+    p.add("scatter", 20, 190, 560, 265, scatter(
+        column("Store", "store_name"), measure("Households"), measure("Avg Basket Value"), measure("Net Sales"),
+        "Reach and basket value by store", subtitle="Bubble size: net sales. Click a store to filter the page.",
+        tooltips=[measure("Net Sales QoQ %"), measure("Baskets per Household")],
+        x_title="Panel households", y_title="Avg basket value",
+        alt="Scatter chart of stores: panel households across, average basket value up, bubble size net sales."),
+        filters=[enough])
+    p.add("stores", 595, 190, 665, 265, table(
+        [column("Store", "store_name"), measure("Net Sales"), measure("Store Sales Share %"),
+         measure("Net Sales QoQ %"), measure("Households"), measure("Baskets per Household"),
+         measure("Avg Basket Value")],
+        "Stores with 30+ panel households, by net sales", sort_by=measure("Net Sales"),
+        headers={"Store Sales Share %": "Share", "Net Sales QoQ %": "vs prior qtr",
+                 "Baskets per Household": "Trips/hh", "Avg Basket Value": "Avg basket"},
+        gradients=[measure("Net Sales")], font_colors={"Sales.Net Sales QoQ %": measure("Color Sales QoQ")},
+        alt="Table of stores by net sales, with share, growth, households, trips per household and basket value."),
+        filters=[enough])
+    p.add("departments", 20, 470, 560, 230, chart(
+        "clusteredBarChart", column("Product", "department"), [measure("Net Sales")],
+        "Net sales by department (all stores, or the store chosen)",
+        tooltips=[measure("Net Sales QoQ %"), measure("Private Label Share %"), measure("Discount Rate %")],
+        sort_by=measure("Net Sales"), thousands=True))
+    p.add("by_month", 595, 470, 665, 230, chart(
+        "clusteredColumnChart", column("Date", "month_name"), [measure("Net Sales")],
+        "Net sales by month, full year (all stores, or the store chosen)",
+        tooltips=[measure("Baskets"), measure("Households"), measure("Net Sales MoM %")],
+        sort_by=column("Date", "month_name"), descending=False, thousands=True))
+    p.no_filter("quarter", ["by_month"])
+    pages.append(p)
+
+    # 6. Promotion Effectiveness ------------------------------------------------
+    p = Page("promotion_effectiveness", "6. Promotion Effectiveness")
     add_header(p, "Promotion Effectiveness", PROMO_SUBTITLE)
     kpi_row(p, "kpi", [("Promo Sales Share %", "Sales sold on loyalty discount"),
                        ("Discount Rate %", "Retailer discount rate"),
@@ -519,18 +693,16 @@ def build_pages() -> list[Page]:
          column("Campaign Tests", "effect_per_household_week"), column("Campaign Tests", "ci_low"),
          column("Campaign Tests", "ci_high"), column("Campaign Tests", "p_value"),
          column("Campaign Tests", "significant")],
-        "Campaign impact test (difference-in-differences, $ per household per week)",
+        TESTS_TITLE,
         sort_by=column("Campaign Tests", "campaign_type"), descending=False, totals=False,
         back_colors={"Campaign Tests.significant": measure("Color Placebo Highlight", "Campaign Tests")},
         font_colors={"Campaign Tests.effect_per_household_week": measure("Color Effect", "Campaign Tests")}))
-    p.add("caption", 20, 682, 1240, 24, textbox([[run(
-        "A significant placebo (amber) means targeted households were already trending differently before "
-        "launch, so the launch effect is not a causal estimate.", "9pt", colour=SLATE)]],
+    p.add("caption", 20, 682, 1240, 24, textbox([[run(TESTS_CAPTION, "9pt", colour=SLATE)]],
         alt="Caption explaining the placebo test"))
     pages.append(p)
 
-    # 5. Business Recommendations -----------------------------------------------
-    p = Page("recommendations", "5. Business Recommendations")
+    # 7. Business Recommendations -----------------------------------------------
+    p = Page("recommendations", "7. Business Recommendations")
     add_header(p, "Business Recommendations",
                "Evidence, action, caveat and confidence per finding. No savings or ROI are claimed.")
     findings = json.loads(FINDINGS_PATH.read_text(encoding="utf-8")) if FINDINGS_PATH.exists() else []
@@ -562,14 +734,14 @@ def build_pages() -> list[Page]:
     ], alt="Limitations of the analysis", card=True))
     pages.append(p)
 
-    # 6. Department Detail (drill-through target, hidden from tabs) --------------
+    # 8. Department Detail (drill-through target, hidden from tabs) --------------
     drill_filter = {"name": "DrillDepartment", "field": column("Product", "department"), "type": "Categorical",
                     "howCreated": "Drillthrough"}
     p = Page("department_detail", "Department Detail", filters=[drill_filter], hidden=True, binding={
         "name": "DepartmentDrillthrough", "type": "Drillthrough",
         "parameters": [{"name": "DepartmentParam", "boundFilter": "DrillDepartment",
                         "fieldExpr": column("Product", "department")}]})
-    add_header(p, "Department Detail", "Drill-through from Product Analytics. Use the Back button to return.",
+    add_header(p, "Department Detail", DEPARTMENT_SUBTITLE,
                nav=False, height=60)
     p.add("back", 1150, 15, 110, 36, back_button())
     kpi_row(p, "kpi", [("Net Sales", "Net sales"), ("Category Sales Share %", "Share of all sales"),
@@ -583,6 +755,78 @@ def build_pages() -> list[Page]:
         [column("Product", "product_category"), measure("Net Sales"), measure("Product Penetration %"),
          measure("Private Label Share %"), measure("Discount Rate %")],
         "Categories in this department", sort_by=measure("Net Sales"), gradients=[measure("Net Sales")]))
+    pages.append(p)
+
+    # 9. Segment Movement (drill-through target) -----------------------------------
+    drill_filter = {"name": "DrillSegment", "field": column("RFM Migration", "to_segment"), "type": "Categorical",
+                    "howCreated": "Drillthrough"}
+    p = Page("segment_movement", "Segment Movement", filters=[drill_filter], hidden=True, binding={
+        "name": "SegmentDrillthrough", "type": "Drillthrough",
+        "parameters": [{"name": "SegmentParam", "boundFilter": "DrillSegment",
+                        "fieldExpr": column("RFM Migration", "to_segment")}]})
+    add_header(p, "Segment Movement",
+               "Where the households in this segment were a month earlier. Monthly segments use a 3-month window, so "
+               "counts differ from the full-year segments on Customer Analytics.", nav=False, height=60)
+    p.add("back", 1150, 15, 110, 36, back_button())
+    kpi_row(p, "kpi", [(first_value("RFM Migration", "to_segment"), "Segment at month-end"),
+                       (measure("Migrating Households", "RFM Migration"), "Households"),
+                       (measure("Moved In %", "RFM Migration"), "Moved in during the month")], 70)
+    p.add("origin", 20, 180, 740, 520, chart(
+        "clusteredBarChart", column("RFM Migration", "from_segment"),
+        [measure("Migrating Households", "RFM Migration")], "Segment a month earlier",
+        subtitle="The same segment means the household stayed",
+        tooltips=[measure("Prior Segment Share %", "RFM Migration")],
+        sort_by=measure("Migrating Households", "RFM Migration"),
+        alt="Bar chart of the segment these households were in a month earlier."))
+    p.add("origin_table", 775, 180, 485, 290, table(
+        [column("RFM Migration", "from_segment"), measure("Migrating Households", "RFM Migration"),
+         measure("Prior Segment Share %", "RFM Migration")],
+        "The same, as shares", sort_by=measure("Migrating Households", "RFM Migration"),
+        gradients=[measure("Prior Segment Share %", "RFM Migration")]))
+    p.add("months", 775, 485, 485, 215, table(
+        [column("Date", "month_name"), measure("Migrating Households", "RFM Migration"),
+         measure("Moved In %", "RFM Migration")],
+        "Month by month in the period chosen", sort_by=column("Date", "month_name"), descending=False,
+        totals=False))
+    pages.append(p)
+
+    # 10. Campaign Type Detail (drill-through target) --------------------------------
+    # The tests table has one row per type and test, so the clicked row would also filter
+    # to its test and hide the placebo: this page takes the campaign type only.
+    drill_filter = {"name": "DrillCampaignType", "field": column("Campaign Tests", "campaign_type"),
+                    "type": "Categorical", "howCreated": "Drillthrough"}
+    p = Page("campaign_type_detail", "Campaign Type Detail", filters=[drill_filter], hidden=True, binding={
+        "name": "CampaignTypeDrillthrough", "type": "Drillthrough", "acceptsFilterContext": "None",
+        "parameters": [{"name": "CampaignTypeParam", "boundFilter": "DrillCampaignType",
+                        "fieldExpr": column("Campaign Tests", "campaign_type")}]})
+    add_header(p, "Campaign Type Detail",
+               "The launch effect beside its placebo test. National estimate: the same whichever stores a user may see.",
+               nav=False, height=60)
+    p.add("back", 1150, 15, 110, 36, back_button())
+    ct = "Campaign Tests"
+    kpi_row(p, "kpi", [(first_value(ct, "campaign_type"), "Campaign type"),
+                       (measure("Launch Effect", ct), "Launch effect ($/household/week)"),
+                       (measure("Placebo Effect", ct), "Placebo effect ($/household/week)"),
+                       (measure("Placebo Check", ct), "Placebo check")], 70)
+    p.add("reading", 20, 180, 1240, 80, text_card(measure("Campaign Reading", ct), "How to read it"))
+    p.add("effects", 20, 275, 480, 425, chart(
+        "clusteredColumnChart", column(ct, "test"), [measure("Campaign Effect", ct)],
+        "Effect per household per week", subtitle="Grey: the placebo (amber) failed, so don't read the launch effect as real",
+        tooltips=[column(ct, "ci_low"), column(ct, "ci_high"), column(ct, "p_value")],
+        sort_by=column(ct, "test"), descending=False, bar_color=color_from(measure("Color Campaign Test", ct))))
+    p.add("tests", 515, 275, 745, 230, table(
+        [column(ct, "test"), column(ct, "effect_per_household_week"), column(ct, "ci_low"), column(ct, "ci_high"),
+         column(ct, "p_value"), column(ct, "significant")],
+        "Both tests, with 95% intervals", sort_by=column(ct, "test"), descending=False, totals=False,
+        back_colors={"Campaign Tests.significant": measure("Color Placebo Highlight", ct)}))
+    p.add("method", 515, 520, 745, 180, textbox([
+        [run("What the placebo test does", "12pt", bold=True, colour=TEAL)],
+        [run("It pretends the campaign started earlier, in weeks when nothing had been sent, and measures the "
+             "effect again. The right answer is zero.", "10pt")],
+        [run("If it is not zero, targeted and other households were already moving apart, so the launch effect "
+             "mixes the campaign with that earlier difference.", "10pt")],
+        [run("Method and event study: docs/methodology.md, docs/experiment_design.md.", "9pt", colour=SLATE)],
+    ], alt="Explanation of the placebo test", card=True))
     pages.append(p)
     return pages
 
@@ -686,6 +930,20 @@ def sync_text() -> list[Path]:
         line[0]["value"] = LIMITATION_RANDOMISED
     edits["recommendations/limitations"] = limitations_edit
 
+    def tests_edit(v):
+        _set_container_text(v, "title", TESTS_TITLE)
+        _set_alt(v, TESTS_TITLE)
+    edits["promotion_effectiveness/tests"] = tests_edit
+
+    def caption_edit(v):
+        _runs(v)[0][0]["value"] = TESTS_CAPTION
+    edits["promotion_effectiveness/caption"] = caption_edit
+
+    def department_edit(v):
+        _runs(v)[1][0]["value"] = DEPARTMENT_SUBTITLE
+        _set_alt(v, f"Page title: Department Detail. {DEPARTMENT_SUBTITLE}")
+    edits["department_detail/heading"] = department_edit
+
     findings = json.loads(FINDINGS_PATH.read_text(encoding="utf-8"))
     for i, f in enumerate(findings):
         def finding_edit(v, i=i, f=f):
@@ -710,7 +968,29 @@ def sync_text() -> list[Path]:
         edit(after)
         if _save_edit(path, before, after):
             changed.append(path)
+    for page in build_pages():  # tab names carry the page number
+        path = pages / page.name / "page.json"
+        before = json.loads(path.read_bytes().decode("utf-8"))
+        if _save_edit(path, before, {**before, "displayName": page.display}):
+            changed.append(path)
     return changed
+
+
+def write_pages(names: list[str]) -> None:
+    """(Re)write only the named pages and the page order; every other page is left as saved."""
+    pages = build_pages()
+    unknown = set(names) - {p.name for p in pages}
+    if unknown:
+        raise SystemExit(f"Unknown pages: {', '.join(sorted(unknown))}")
+    for page in pages:
+        if page.name in names:
+            page_dir = DEFINITION / "pages" / page.name
+            if page_dir.exists():
+                shutil.rmtree(page_dir)
+            page.save()
+    path = DEFINITION / "pages" / "pages.json"
+    saved = json.loads(path.read_bytes().decode("utf-8"))
+    path.write_bytes(_dump_saved({**saved, "pageOrder": [p.name for p in pages]}).encode("utf-8"))
 
 
 def main() -> None:
@@ -758,5 +1038,7 @@ if __name__ == "__main__":
     if "--sync-text" in sys.argv[1:]:
         for changed in sync_text():
             print(f"updated {changed.relative_to(ROOT)}")
+    elif "--pages" in sys.argv[1:]:
+        write_pages(sys.argv[sys.argv.index("--pages") + 1].split(","))
     else:
         main()

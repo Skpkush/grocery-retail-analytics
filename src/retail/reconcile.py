@@ -99,7 +99,7 @@ def sql_values() -> dict[str, float]:
                 f"department/{d}/Discount Rate %": row["disc"]}
     for k, v in load_stats().get("promotion_lift", {}).items():
         out[f"promotion_lift/{k}"] = v["lift_pct"] / 100
-    return out | r3_sql_values()
+    return out | r3_sql_values() | r3_page_sql_values()
 
 
 def r3_sql_values() -> dict[str, float]:
@@ -203,6 +203,59 @@ def r3_sql_values() -> dict[str, float]:
     out["migration/September 2017/3. At risk/Migrating Households"] = _one("""
         SELECT COUNT(*) AS n FROM fct_household_rfm_monthly
         WHERE snapshot_date = DATE '2017-09-30' AND is_scored AND rfm_segment = '3. At risk'""")["n"]
+    return out
+
+
+def r3_page_sql_values() -> dict[str, float]:
+    """R3-04 pages: department changes, stores, where at-risk households came from and campaign
+    tests. From fct_sales, the monthly household snapshot and reports/stats_results.json."""
+    out: dict[str, float] = {}
+    for r in execute_readonly_query("""
+            SELECT p.department, SUM(CASE WHEN d.quarter_number = 4 THEN s.sales_value ELSE -s.sales_value END) AS change
+            FROM fct_sales s JOIN dim_product p USING (product_id) JOIN dim_date d ON d.date_key = s.business_date
+            WHERE s.is_merch AND d.quarter_number IN (3, 4) GROUP BY 1""").rows:
+        out[f"department_change/Q4 2017/{r['department']}"] = r["change"]
+
+    for period, quarters in [("2017", "1, 2, 3, 4"), ("Q4 2017", "4")]:
+        t = _one(f"""
+            WITH st AS (SELECT s.store_id, SUM(s.sales_value) AS sales, COUNT(DISTINCT s.household_id) AS hh
+                        FROM fct_sales s JOIN dim_date d ON d.date_key = s.business_date
+                        WHERE s.is_merch AND d.quarter_number IN ({quarters}) GROUP BY 1)
+            SELECT COUNT(*) AS stores, COUNT(*) FILTER (WHERE hh >= 30) AS stores_30,
+                   SUM(sales) FILTER (WHERE hh >= 30) / SUM(sales) AS share_30 FROM st""")
+        out |= {f"store/{period}/all/Stores with Sales": t["stores"],
+                f"store/{period}/all/Stores with 30+ Households": t["stores_30"],
+                f"store/{period}/all/Sales in Stores with 30+ Households %": t["share_30"]}
+    for r in execute_readonly_query("""
+            WITH st AS (
+            SELECT CAST(s.store_id AS VARCHAR) AS store_id,
+                   SUM(s.sales_value) FILTER (WHERE d.quarter_number = 4) AS q4,
+                   SUM(s.sales_value) FILTER (WHERE d.quarter_number = 3) AS q3,
+                   COUNT(DISTINCT s.household_id) FILTER (WHERE d.quarter_number = 4) AS hh,
+                   COUNT(DISTINCT s.basket_id) FILTER (WHERE d.quarter_number = 4) AS baskets
+            FROM fct_sales s JOIN dim_date d ON d.date_key = s.business_date
+            WHERE s.is_merch GROUP BY 1)
+            SELECT *, (SELECT SUM(q4) FROM st) AS all_q4 FROM st WHERE store_id IN ('367', '406', '292')""").rows:
+        key = f"store/Q4 2017/{r['store_id']}"
+        out |= {f"{key}/Net Sales": r["q4"], f"{key}/Store Sales Share %": r["q4"] / r["all_q4"],
+                f"{key}/Net Sales QoQ %": r["q4"] / r["q3"] - 1, f"{key}/Households": r["hh"],
+                f"{key}/Avg Basket Value": r["q4"] / r["baskets"]}
+
+    origins = execute_readonly_query("""
+        SELECT COALESCE(p.rfm_segment, '0. First trip this month') AS from_segment, COUNT(*) AS households
+        FROM fct_household_rfm_monthly c
+        LEFT JOIN fct_household_rfm_monthly p
+          ON p.household_id = c.household_id AND p.snapshot_date = DATE '2017-11-30' AND p.is_scored
+        WHERE c.snapshot_date = DATE '2017-12-31' AND c.is_scored AND c.rfm_segment = '3. At risk'
+        GROUP BY 1""").rows
+    for r in origins:
+        out[f"prior_segment_share/December 2017/3. At risk/from {r['from_segment']}"] = (
+            r["households"] / sum(o["households"] for o in origins))
+
+    for campaign_type, t in load_stats().get("campaign_did", {}).items():
+        out |= {f"campaign/{campaign_type}/Launch Effect": t["did"]["effect_per_household_week"],
+                f"campaign/{campaign_type}/Placebo Effect": t["placebo"]["effect_per_household_week"],
+                f"campaign/{campaign_type}/Placebo Check is Fails": int(t["placebo"]["p_value"] < 0.05)}
     return out
 
 

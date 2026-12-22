@@ -1,7 +1,8 @@
 // The reconciled measure values (reports/reconciliation.md) as one query: one row per value,
 // keyed like reports/powerbi_dax_results.json. The original 58 from Release 1 come first, then
 // the R3-02 measures: Time Comparison, the partial-week rule, the revenue bridge and RFM
-// migration. Runs unchanged on the Import model (Power BI Desktop) and the Direct Lake model
+// migration; then the R3-04 pages: every department's Q4 change, stores, where at-risk
+// households came from, and each campaign type's launch effect and placebo. Runs unchanged on the Import model (Power BI Desktop) and the Direct Lake model
 // (Fabric). powerbi/tools/dax_results.py writes the result to the JSON, and
 // `python -m retail.reconcile` compares it with SQL.
 DEFINE
@@ -141,6 +142,66 @@ VAR Migration =
         ( "migration/December 2017/all/Migrating Households", [Migrating Households] ),
         ( "migration/September 2017/3. At risk/Migrating Households", CALCULATE ( [Migrating Households], 'RFM Migration'[to_segment] = "3. At risk", 'Date'[quarter_number] = 3 ) )
     }
+VAR DepartmentChange =
+    SELECTCOLUMNS (
+        FILTER (
+            ADDCOLUMNS ( VALUES ( Product[department] ), "@change", CALCULATE ( [Bridge Sales Change], 'Date'[quarter_number] = 4 ) ),
+            NOT ISBLANK ( [@change] )
+        ),
+        "Key", "department_change/Q4 2017/" & Product[department],
+        "Value", [@change]
+    )
+VAR StoreTotals =
+    {
+        ( "store/2017/all/Stores with Sales", [Stores with Sales] ),
+        ( "store/2017/all/Stores with 30+ Households", [Stores with 30+ Households] ),
+        ( "store/2017/all/Sales in Stores with 30+ Households %", [Sales in Stores with 30+ Households %] ),
+        ( "store/Q4 2017/all/Stores with Sales", CALCULATE ( [Stores with Sales], 'Date'[quarter_number] = 4 ) ),
+        ( "store/Q4 2017/all/Stores with 30+ Households", CALCULATE ( [Stores with 30+ Households], 'Date'[quarter_number] = 4 ) ),
+        ( "store/Q4 2017/all/Sales in Stores with 30+ Households %", CALCULATE ( [Sales in Stores with 30+ Households %], 'Date'[quarter_number] = 4 ) )
+    }
+VAR StoreRows =
+    SELECTCOLUMNS (
+        GENERATE (
+            FILTER ( VALUES ( Store[store_id] ), Store[store_id] IN { "367", "406", "292" } ),
+            VAR s = Store[store_id]
+            RETURN
+                {
+                    ( "store/Q4 2017/" & s & "/Net Sales", CALCULATE ( [Net Sales], 'Date'[quarter_number] = 4 ) ),
+                    ( "store/Q4 2017/" & s & "/Store Sales Share %", CALCULATE ( [Store Sales Share %], 'Date'[quarter_number] = 4 ) ),
+                    ( "store/Q4 2017/" & s & "/Net Sales QoQ %", CALCULATE ( [Net Sales QoQ %], 'Date'[quarter_number] = 4 ) ),
+                    ( "store/Q4 2017/" & s & "/Households", CALCULATE ( [Households], 'Date'[quarter_number] = 4 ) ),
+                    ( "store/Q4 2017/" & s & "/Avg Basket Value", CALCULATE ( [Avg Basket Value], 'Date'[quarter_number] = 4 ) )
+                }
+        ),
+        "Key", [Value1], "Value", [Value2]
+    )
+VAR PriorSegment =
+    SELECTCOLUMNS (
+        FILTER (
+            ADDCOLUMNS (
+                VALUES ( 'RFM Migration'[from_segment] ),
+                "@share", CALCULATE ( [Prior Segment Share %], 'RFM Migration'[to_segment] = "3. At risk" )
+            ),
+            NOT ISBLANK ( [@share] )
+        ),
+        "Key", "prior_segment_share/December 2017/3. At risk/from " & 'RFM Migration'[from_segment],
+        "Value", [@share]
+    )
+VAR Campaigns =
+    SELECTCOLUMNS (
+        GENERATE (
+            VALUES ( 'Campaign Tests'[campaign_type] ),
+            VAR t = 'Campaign Tests'[campaign_type]
+            RETURN
+                {
+                    ( "campaign/" & t & "/Launch Effect", CALCULATE ( [Launch Effect] ) ),
+                    ( "campaign/" & t & "/Placebo Effect", CALCULATE ( [Placebo Effect] ) ),
+                    ( "campaign/" & t & "/Placebo Check is Fails", CALCULATE ( IF ( [Placebo Check] = "Fails", 1, 0 ) ) )
+                }
+        ),
+        "Key", [Value1], "Value", [Value2]
+    )
 EVALUATE
 UNION (
     SELECTCOLUMNS ( Overall, "Key", [Value1], "Value", [Value2] ),
@@ -149,6 +210,8 @@ UNION (
     SELECTCOLUMNS ( PartialWeek, "Key", [Value1], "Value", [Value2] ),
     SELECTCOLUMNS ( BridgeTotals, "Key", [Value1], "Value", [Value2] ),
     BridgeDepartments, MigrationAtRisk,
-    SELECTCOLUMNS ( Migration, "Key", [Value1], "Value", [Value2] )
+    SELECTCOLUMNS ( Migration, "Key", [Value1], "Value", [Value2] ),
+    DepartmentChange, StoreRows, PriorSegment, Campaigns,
+    SELECTCOLUMNS ( StoreTotals, "Key", [Value1], "Value", [Value2] )
 )
 ORDER BY [Key]

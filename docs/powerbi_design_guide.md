@@ -11,20 +11,24 @@ and step-by-step build instructions.
 
 ## Contents
 
-1. [Design principles](#1-design-principles)
-2. [Colour palette](#2-colour-palette)
-3. [Typography](#3-typography)
-4. [Canvas and layout grid](#4-canvas-and-layout-grid)
-5. [Standard components](#5-standard-components)
-6. [Page 1: Executive Overview](#page-1-executive-overview)
-7. [Page 2: Customer Analytics](#page-2-customer-analytics)
-8. [Page 3: Product Analytics](#page-3-product-analytics)
-9. [Page 4: Promotion Effectiveness](#page-4-promotion-effectiveness)
-10. [Page 5: Business Recommendations](#page-5-business-recommendations)
-11. [Department Detail (drill-through)](#department-detail-drill-through)
-12. [Step-by-step build guide](#12-step-by-step-build-guide)
-13. [Final quality checklist](#13-final-quality-checklist)
-14. [Screenshots for the README](#14-screenshots-for-the-readme)
+- [Design principles](#1-design-principles)
+- [Colour palette](#2-colour-palette)
+- [Typography](#3-typography)
+- [Canvas and layout grid](#4-canvas-and-layout-grid)
+- [Standard components](#5-standard-components)
+- [Page 1: Executive Overview](#page-1-executive-overview)
+- [Page 2: Revenue Drivers](#page-2-revenue-drivers)
+- [Page 3: Customer Analytics](#page-3-customer-analytics)
+- [Page 4: Product Analytics](#page-4-product-analytics)
+- [Page 5: Store Performance](#page-5-store-performance)
+- [Page 6: Promotion Effectiveness](#page-6-promotion-effectiveness)
+- [Page 7: Business Recommendations](#page-7-business-recommendations)
+- [Department Detail (drill-through)](#department-detail-drill-through)
+- [Segment Movement (drill-through)](#segment-movement-drill-through)
+- [Campaign Type Detail (drill-through)](#campaign-type-detail-drill-through)
+- [Step-by-step build guide](#12-step-by-step-build-guide)
+- [Final quality checklist](#13-final-quality-checklist)
+- [Screenshots for the README](#14-screenshots-for-the-readme)
 
 ---
 
@@ -224,9 +228,32 @@ the default tooltip; don't build custom tooltip pages unless you need a chart in
 
 ---
 
-## Page 2: Customer Analytics
+## Page 2: Revenue Drivers
 
-**Page name:** `2. Customer Analytics`
+**Page name:** `2. Revenue Drivers`
+**Business question:** *Why did sales change: more trips, or more spent per trip, and in which departments?*
+
+| # | Visual | Type | Title | Fields | Position | Filter |
+|---|---|---|---|---|---|---|
+| 1 | Quarter | Slicer (dropdown, single select) | Quarter | `Date[quarter_name]`, synced with Store Performance | 20, 80, 190, 95 | Q2 to Q4 2017; starts at Q4 |
+| 2 | KPIs | Card x 5 | Sales change · From number of trips · From spend per trip · Trips, % · Spend per trip, % | `Bridge Sales Change`, `Bridge Trips Effect`, `Bridge Basket Value Effect`, `Baskets QoQ %`, `Avg Basket QoQ %` | y = 80, h = 95, from x = 225 | none |
+| 3 | Departments | Clustered bar | Sales change by department | Y: `Product[department]` · X: `Bridge Sales Change` · Tooltips: `Net Sales`, both effects | 20, 190, 560, 265 | none |
+| 4 | Bridge | Table | The same change split into trips and basket value (trips are store-wide) | `department`, `Net Sales`, `Bridge Sales Change`, both effects, with a total row | 595, 190, 665, 265 | none |
+| 5 | Quarters | Clustered column | Trips and basket value effect, every quarter | X: `Date[quarter_name]` · Y: both effects | 20, 470, 560, 230 | Q2 to Q4 2017 |
+| 6 | Segments | Clustered bar | Households by RFM segment at the quarter's last month-end | Y: `RFM Migration[to_segment]` · X: `Migrating Households` · Tooltip: `Moved In %` | 595, 470, 665, 230 | none |
+
+**Design details**
+- Rises in teal, falls in amber (`Color Bridge Change`); the sign is in the label too.
+- Clicking a department doesn't filter the cards: the trips effect is store-wide, while `Baskets QoQ %` would count only that department's trips.
+- The Quarter slicer doesn't filter visual 5, which always shows every quarter.
+
+**Talking point:** "Sales rose $64K. Fewer trips cost $12K, bigger baskets added $76K, and Grocery and Drug GM account for almost all of it."
+
+---
+
+## Page 3: Customer Analytics
+
+**Page name:** `3. Customer Analytics`
 **Business question:** *Which customers drive value, and how loyal are they?*
 
 | # | Visual | Type | Title | Fields | Position | Filter |
@@ -252,9 +279,9 @@ the default tooltip; don't build custom tooltip pages unless you need a chart in
 
 ---
 
-## Page 3: Product Analytics
+## Page 4: Product Analytics
 
-**Page name:** `3. Product Analytics`
+**Page name:** `4. Product Analytics`
 **Business question:** *What sells, how widely, and what is bought together?*
 
 | # | Visual | Type | Title | Fields | Position |
@@ -277,9 +304,30 @@ the default tooltip; don't build custom tooltip pages unless you need a chart in
 
 ---
 
-## Page 4: Promotion Effectiveness
+## Page 5: Store Performance
 
-**Page name:** `4. Promotion Effectiveness`
+**Page name:** `5. Store Performance`
+**Business question:** *Which stores do panel households use, and how do those stores compare?*
+
+| # | Visual | Type | Title | Fields | Position | Filter |
+|---|---|---|---|---|---|---|
+| 1 | Quarter | Slicer | Quarter | As on Revenue Drivers (synced) | 20, 80, 190, 95 | Q2 to Q4 2017 |
+| 2 | KPIs | Card x 5 | Net sales · Stores with sales · With 30+ households · Their share of sales · Avg basket value | `Net Sales`, `Stores with Sales`, `Stores with 30+ Households`, `Sales in Stores with 30+ Households %`, `Avg Basket Value` | y = 80, h = 95, from x = 225 | none |
+| 3 | Scatter | Scatter | Reach and basket value by store | Values: `Store[store_name]` · X: `Households` · Y: `Avg Basket Value` · Size: `Net Sales` · Tooltips: `Net Sales QoQ %`, `Baskets per Household` | 20, 190, 560, 265 | `Households` >= 30 |
+| 4 | Stores | Table | Stores with 30+ panel households, by net sales | `store_name`, `Net Sales`, `Store Sales Share %`, `Net Sales QoQ %`, `Households`, `Baskets per Household`, `Avg Basket Value` | 595, 190, 665, 265 | `Households` >= 30 |
+| 5 | Departments | Clustered bar | Net sales by department (all stores, or the store chosen) | Y: `Product[department]` · X: `Net Sales` | 20, 470, 560, 230 | none |
+| 6 | Months | Clustered column | Net sales by month, full year (all stores, or the store chosen) | X: `Date[month_name]` · Y: `Net Sales` | 595, 470, 665, 230 | none; not filtered by the slicer |
+
+**Design details**
+- The 30-household floor keeps one household from deciding a store's growth. The cards still count every store, so nothing is hidden.
+
+**Talking point:** "The panel shops in 248 stores in Q4, but 96 of them hold 91.5% of its spend. I compare only those."
+
+---
+
+## Page 6: Promotion Effectiveness
+
+**Page name:** `6. Promotion Effectiveness`
 **Business question:** *Do discounts, coupons and promotions drive extra sales, or only discount existing ones?*
 
 | # | Visual | Type | Title | Fields | Position |
@@ -292,9 +340,9 @@ the default tooltip; don't build custom tooltip pages unless you need a chart in
 | 6 | Deal segments | Clustered bar | Share of sales by deal dependence | Y: `Household[deal_segment]` · X: `Segment Sales Share %` · Tooltips: `Households`, `Sales per Household` | 20, 190, 410, 250 |
 | 7 | Coupons | Clustered column | Redeemed after buying a covered product in the prior 56 days, by campaign type (proxy) | X: `Coupon Redemptions[campaign_type]` · Y: `Habitual Redemption %` · Tooltips: `Scored Redemptions`, `Habitual Redemptions` | 445, 190, 400, 250 |
 | 8 | Promotions | Clustered column | Sales in promoted vs unpromoted weeks, same product and store (shown as Sales difference %, 95% CI low %, 95% CI high %) | X: `Promotion Lift[promotion]` · Y: `Promotion Lift %` · Tooltips: `Lift CI Low %`, `Lift CI High %` | 860, 190, 400, 250 |
-| 9 | Campaign test | Table | Campaign impact test (difference-in-differences)… | `Campaign Tests[campaign_type]`, `test`, `effect_per_household_week`, `ci_low`, `ci_high`, `p_value`, `significant` | 20, 455, 1240, 245 |
+| 9 | Campaign test | Table | Campaign impact test (difference-in-differences, $ per household per week, national estimate) | `Campaign Tests[campaign_type]`, `test`, `effect_per_household_week`, `ci_low`, `ci_high`, `p_value`, `significant` | 20, 455, 1240, 245 |
 
-**Subtitle:** *"Discounts, coupons and in-store promotions. Promotion results are observed associations, not causal effects; campaign tests show whether an effect can be identified."*
+**Subtitle:** *"Promotion results are observed associations, not causal effects. Promotion and campaign estimates are national: they are the same whichever stores a user may see."*
 
 **Design details**
 - **Promotion chart:** add **error bars** (Format → Analytics → Error bars) with upper = `Lift CI High %` and lower = `Lift CI Low %` to show the 95% CI. Keep the bars teal.
@@ -302,16 +350,16 @@ the default tooltip; don't build custom tooltip pages unless you need a chart in
   - `significant`: conditional background **amber `#FEF3C7`** when TRUE on "Placebo (pre-launch)" rows.
   - `p_value`: 4 decimals.
   - `effect_per_household_week`: font colour red when negative, green when positive.
-- **Caption** (text box, 9 pt slate, under the table): *"A significant placebo means targeted households were already trending differently before launch, so the launch effect is not a causal estimate."*
+- **Caption** (text box, 9 pt slate, under the table): *"A significant placebo means targeted households were already trending differently before launch, so the launch effect is not a causal estimate. Right-click a row > Drill through."*
 - Expected values: 46.8% of sales on loyalty discount · 50.6% of scored redemptions after a purchase of any covered product (Type A 54.5%) · promoted vs unpromoted weeks: both +225% (95% CI 213-238%, products resampled), mailer +131%, display +129%.
 
 **Talking point:** "Half of coupon redemptions follow a purchase of something the coupon covers, but only about a quarter follow a purchase of the redeemed product itself; and the campaign test shows why campaign effects can't be measured yet."
 
 ---
 
-## Page 5: Business Recommendations
+## Page 7: Business Recommendations
 
-**Page name:** `5. Business Recommendations`
+**Page name:** `7. Business Recommendations`
 **Business question:** *What should management do, and how sure can we be?*
 
 | # | Visual | Type | Content | Position |
@@ -364,13 +412,25 @@ rebuild these boxes by hand, and don't retype numbers.
 
 ---
 
+## Segment Movement (drill-through)
+
+**Page name:** `Segment Movement`. Drill-through field: `RFM Migration[to_segment]`, "Keep all filters" on, so the quarter comes along.
+Cards: segment, `Migrating Households`, `Moved In %`. Chart and table: `RFM Migration[from_segment]` by `Migrating Households` and `Prior Segment Share %`. Second table: the same segment by month.
+
+## Campaign Type Detail (drill-through)
+
+**Page name:** `Campaign Type Detail`. Drill-through field: `Campaign Tests[campaign_type]`, **"Keep all filters" off**: the clicked row would otherwise filter to its own test and hide the placebo.
+Cards: campaign type, `Launch Effect`, `Placebo Effect`, `Placebo Check`. Below them: `Campaign Reading` as a sentence, the two effects as columns (placebo amber; launch grey when its placebo fails, teal when it passes), and the test table with 95% intervals.
+
+---
+
 ## 12. Step-by-step build guide
 
 ### Step 0: Before you start
 1. Run `python -m retail.pipeline` so `powerbi/data/*.parquet` is current.
 2. Open `powerbi/Retail_Analytics.pbip` in Power BI Desktop.
 3. Check the data path: **Transform data → Edit parameters → DataFolder** = your `powerbi\data\` folder, then **Refresh**.
-4. **Important:** once you design by hand, **don't run `powerbi/tools/build_report.py`**. It regenerates all pages and would overwrite your design.
+4. **Important:** once you design by hand, **don't run `powerbi/tools/build_report.py` without options**. It regenerates all pages and would overwrite your design. `--pages <name,...>` rewrites only the pages you name; `--sync-text` changes only wording.
 
 ### Step 1: Apply the theme
 1. **View → Themes → Browse for themes**.
@@ -393,7 +453,7 @@ For each page: **Format page → Canvas settings → Type 16:9 (1280 x 720)**, a
 4. Hide `Department Detail` from the navigator (Navigator → Pages → turn off Show hidden pages) and from the tab bar (right-click the tab → **Hide page**).
 
 ### Step 5: Build or adjust each page
-Follow the tables in sections 6 to 11, top to bottom:
+Follow the page tables above, top to bottom:
 1. **Header:** Insert → Text box. Title 20 pt bold; subtitle on a new line, 10 pt, `#475569`.
 2. **KPI cards:**
    1. Insert → **Card**.
@@ -421,9 +481,9 @@ Follow the tables in sections 6 to 11, top to bottom:
    4. For **Discount rate vs Q3**, reverse the colours.
 2. **Data bars:** table → column dropdown in the Values well → **Conditional formatting → Data bars**, positive bar `#0F766E`, transparency 50%.
 3. **Colour scale:** **Conditional formatting → Background color → Gradient**, minimum white, maximum `#99F6E4`.
-4. **Placebo highlight (Page 4):** `significant` column → Background color → Rules → if value = **True** then `#FEF3C7`.
+4. **Placebo highlight (Page 6):** `significant` column → Background color → Rules → if value = **True** then `#FEF3C7`.
 
-### Step 7: Error bars on the promotion chart (Page 4)
+### Step 7: Error bars on the promotion chart (Page 6)
 Select the promotion chart → **Analytics pane (magnifying glass) → Error bars → Enable** → Upper bound `Lift CI High %`, Lower bound `Lift CI Low %` → bar colour `#0F172A`, width 2.
 
 ### Step 8: Drill-through (Department Detail)
@@ -440,7 +500,7 @@ On Page 1: **Format → Edit interactions**, and set the KPI cards to **None** f
 
 ### Step 11: Save and verify
 1. **Ctrl+S** (the project saves to the PBIP folders).
-2. If you changed or added measures, re-run the reconciliation (ask me, or update `reports/powerbi_dax_results.json` and run `python -m retail.reconcile`).
+2. If you changed or added measures, run `powerbi/queries/reconciliation.dax`, save the result with `python powerbi/tools/dax_results.py`, then run `python -m retail.reconcile`.
 3. `pytest -q` must still pass.
 
 ---
@@ -473,10 +533,12 @@ On Page 1: **Format → Edit interactions**, and set the KPI cards to **None** f
 | Page | File |
 |---|---|
 | Executive Overview | `docs/images/powerbi_1_executive_overview.png` |
-| Customer Analytics | `docs/images/powerbi_2_customer_analytics.png` |
-| Product Analytics | `docs/images/powerbi_3_product_analytics.png` |
-| Promotion Effectiveness | `docs/images/powerbi_4_promotion_effectiveness.png` |
-| Business Recommendations | `docs/images/powerbi_5_business_recommendations.png` |
+| Revenue Drivers | `docs/images/powerbi_2_revenue_drivers.png` |
+| Customer Analytics | `docs/images/powerbi_3_customer_analytics.png` |
+| Product Analytics | `docs/images/powerbi_4_product_analytics.png` |
+| Store Performance | `docs/images/powerbi_5_store_performance.png` |
+| Promotion Effectiveness | `docs/images/powerbi_6_promotion_effectiveness.png` |
+| Business Recommendations | `docs/images/powerbi_7_business_recommendations.png` |
+| Drill-through pages | `docs/images/powerbi_drill_segment_movement.png`, `powerbi_drill_campaign_type.png`, `powerbi_drill_department_detail.png` |
 
 3. Optionally save the PDF as `docs/Retail_Analytics_report.pdf`, so reviewers without Power BI can see every page.
-4. Tell me when they're saved, and I'll put the Executive Overview at the top of the README with the others in a gallery.
