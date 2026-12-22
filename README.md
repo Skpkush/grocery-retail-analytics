@@ -47,7 +47,7 @@ flowchart LR
     E --> F["Power BI report<br/>65 DAX measures"]
     E --> G["Streamlit app"]
     E --> H["src/retail/stats.py<br/>DiD regression, CIs"]
-    T["199 data tests<br/>7 unit tests"] -.->|"dbt build"| E
+    T["201 data tests<br/>7 unit tests"] -.->|"dbt build"| E
 ```
 
 dbt-duckdb reads the landed Parquet files directly, so there is no load step and no
@@ -115,11 +115,11 @@ costs or margins, so no savings or ROI are claimed.
 
 ## Data quality and testing
 
-`dbt build` runs **199 data tests and 7 unit tests** and passes with 0 errors and
+`dbt build` runs **201 data tests and 7 unit tests** and passes with 0 errors and
 0 warnings on both the full data and the CI sample.
 
-- **24 business data quality checks**, migrated from the original Python quality gate and
-  tagged `meta.dq_check`. 17 are blocking (for example: source rows = `fct_sales` +
+- **25 business data quality checks**, 24 of them migrated from the original Python quality gate,
+  each tagged `meta.dq_check`. 18 are blocking (for example: source rows = `fct_sales` +
   quarantine, sales reconcile to the cent, the derived retail week matches the retailer's
   own week on every line). 7 track known source issues with a ceiling, as `severity: warn`
   with `warn_if` (for example, 4,836 lines whose product is missing are quarantined, not
@@ -217,7 +217,7 @@ models/
   marts/powerbi/    pbi_* tables, one per Power BI model table (Direct Lake reads them on Fabric)
   exposures.yml     Power BI report and Streamlit app
   marts/_semantic_layer.yml  dbt Semantic Layer: 6 semantic models, 16 metrics (MetricFlow)
-tests/dbt/          15 singular dbt tests
+tests/dbt/          17 singular dbt tests
 tests/dbt/generic/  count_within_limit: a known source limitation, tolerated up to a ceiling
 seeds/powerbi/      statistics the report shows (promotion lift, campaign tests), from src/retail/stats.py
 snapshots/          Type 2 history demo (invented changes, off by default): scripts/type2_demo.py

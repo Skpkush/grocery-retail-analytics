@@ -61,8 +61,8 @@ product's pairs across stores are not independent.
 ### How do you know the numbers are right?
 
 23 of 23 control totals are checked on every change, and any change has to be explained
-or rolled back. `dbt build` runs 152 data tests and 7 unit tests,
-and an error stops the build. 58 of 58 values from the Power BI model match the same
+or rolled back. `dbt build` runs 201 data tests and 7 unit tests,
+and an error stops the build. 161 of 161 values from the Power BI model match the same
 figures computed in SQL. Lines with unknown products (4,836) are quarantined,
 not deleted, and a blocking test checks that landed lines equal sales plus quarantine.
 
@@ -136,9 +136,9 @@ from a query or a tested results file, not typed.
 | `common_pairs` | 69,903 | `reports/sensitivity.json: promotions.common.pairs` | tests/test_sensitivity.py |
 | `common_both` | 192.7% | `reports/sensitivity.json: promotions.common_pairs.display_mailer.0` | tests/test_sensitivity.py |
 | `control_ok` | 23 of 23 | `scripts/control_totals.py` | scripts/control_totals.py |
-| `dbt_data_tests` | 152 | `target/manifest.json: test nodes` | dbt build |
+| `dbt_data_tests` | 201 | `target/manifest.json: test nodes` | dbt build |
 | `dbt_unit_tests` | 7 | `target/manifest.json: unit tests` | dbt build |
-| `recon_ok` | 58 of 58 | `src/retail/reconcile.py` | tests/test_reconciliation.py |
+| `recon_ok` | 161 of 161 | `src/retail/reconcile.py` | tests/test_reconciliation.py |
 | `quarantined_lines` | 4,836 | `SQL: SELECT count(*) FROM quarantine_transactions` | scripts/control_totals.py, tests/test_executive_brief.py (re-runs it) |
 | `promotion_duplicates` | 12,785 | `promotion_listings - promotion_keys` | scripts/control_totals.py (both counts) |
 | `incremental_lookback` | 3 | `dbt_project.yml: var incremental_lookback_days` | tests/test_incremental.py, tests/test_replay.py |

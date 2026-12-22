@@ -1,0 +1,19 @@
+# bad value in one line | dbt build | failing tests (first 4) | lines quarantined as NOPE
+product_id = 'NOPE' | PASSED | [] | quarantined 1
+product_id = NULL | BLOCKED | ['not_null_stg_completejourney__transactions_product_id'] | quarantined not built
+product_id = '' | PASSED | [] | quarantined 0
+household_id = NULL | BLOCKED | ['not_null_stg_completejourney__transactions_household_id'] | quarantined not built
+household_id = '' | BLOCKED | ['assert_basket_has_one_household_and_store'] | quarantined 0
+store_id = NULL | BLOCKED | ['not_null_pbi_store_store_id', 'not_null_pbi_sales_store_id'] | quarantined 0
+store_id = '' | BLOCKED | ['assert_basket_has_one_household_and_store'] | quarantined 0
+basket_id = NULL | BLOCKED | ['not_null_stg_completejourney__transactions_basket_id'] | quarantined not built
+basket_id = '' | PASSED | [] | quarantined 0
+transaction_timestamp = NULL | BLOCKED | ['not_null_stg_completejourney__transactions_business_date'] | quarantined not built
+sales_value = NULL | PASSED | [] | quarantined 0
+sales_value = -1 | BLOCKED | ['dbt_utils_accepted_range_fct_sales_sales_value__0'] | quarantined 0
+quantity = NULL | PASSED | [] | quarantined 0
+quantity = -1 | PASSED | [] | quarantined 0
+retail_disc = NULL | PASSED | [] | quarantined 0
+week = NULL | PASSED | [] | quarantined 0
+coupon_match_disc = -0.5 | BLOCKED | ['dbt_utils_accepted_range_fct_sales_coupon_match_disc__0'] | quarantined 0
+orphan sales_value = -1 | PASSED | [] | quarantined 1

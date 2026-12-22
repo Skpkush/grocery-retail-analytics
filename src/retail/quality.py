@@ -1,6 +1,6 @@
 """Data quality report built from the dbt test results.
 
-The 24 checks are dbt tests (generic tests in the model YAML files, singular
+The 25 checks are dbt tests (generic tests in the model YAML files, singular
 tests in tests/dbt/). Each one carries ``meta.dq_check`` with a readable name.
 After ``dbt build``, this module reads target/manifest.json and
 target/run_results.json and writes data/quality_report.json for the app and

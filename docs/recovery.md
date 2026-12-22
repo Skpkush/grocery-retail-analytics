@@ -92,6 +92,16 @@ It reads every row again, behind the same tests and the same single-transaction 
 
 **Tested** in `tests/test_backfill.py` (CI sample and full data) and on Fabric (`scripts/backfill_rehearsal.py`): afterwards the tables equal a clean rebuild. Evidence: `evidence/02_backfill/README.md`.
 
+### F06: bad sales rows in a delivery
+
+| Bad row | What happens | What to do |
+|---|---|---|
+| Unknown product (`product_id` not in the product master) | The line goes to `quarantine_transactions` with a reason. The release continues, and the totals still reconcile. A warning appears above 10,000 such lines. | Ask for the missing products. Once they are in the product master, the next full refresh moves the lines to `fct_sales`. |
+| Missing or blank required field (any of the 11 columns) | **Blocked** by `assert_required_transaction_fields_present` | Run the test's SQL (`target/compiled/.../assert_required_transaction_fields_present.sql`): it lists each line and the field that is missing. Ask for a corrected delivery. |
+| Negative quantity, sale or discount | **Blocked** by `assert_no_negative_transaction_amounts` | Same, with that test. If the supplier starts sending returns as negative lines, that is a new business rule, not a bad row: decide how to report returns before relaxing the test. |
+
+Both tests read every delivered line, including quarantined and older ones. Evidence: `evidence/02_bad_rows/README.md`.
+
 ### Earlier scenarios (Release 1)
 
 | Scenario | Protection | Evidence |

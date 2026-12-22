@@ -429,17 +429,17 @@
   "recon_ok": {
     "name": "recon_ok",
     "value": [
-      58,
-      58
+      161,
+      161
     ],
-    "text": "58 of 58",
+    "text": "161 of 161",
     "source": "src/retail/reconcile.py",
     "checked_by": "tests/test_reconciliation.py"
   },
   "dbt_data_tests": {
     "name": "dbt_data_tests",
-    "value": 152,
-    "text": "152",
+    "value": 201,
+    "text": "201",
     "source": "target/manifest.json: test nodes",
     "checked_by": "dbt build"
   },

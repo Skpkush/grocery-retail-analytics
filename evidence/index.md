@@ -54,6 +54,7 @@ fixture instead of the full data), **pending** or **blocked**.
 | F03 | R1 | passed (CI sample and full data) | `01_baseline/failure_tests.md` |
 | F04 | R2 | passed (CI sample, full data and Fabric): an incremental run misses an old correction, a full refresh equals a clean rebuild; full refresh is now the default for releases on Fabric | `02_backfill/README.md`, `../tests/test_backfill.py` |
 | F05 | R1 | passed (CI sample and full data) | `01_baseline/failure_tests.md` |
+| F06 | R1, R2 | passed (CI sample and Fabric): unknown product quarantined, a missing field or negative amount blocks the build. Several bad rows passed before two tests were added | `02_bad_rows/README.md`, `../tests/test_bad_rows.py` |
 | F08 | R1 | passed (CI sample and full data) | `01_baseline/rfm_migration.md` |
 
 ## Plan changes

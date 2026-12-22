@@ -1,0 +1,23 @@
+
+[20:18:13] quarantine
+  delivered: loaded, 1,469,307 rows (unknown product, missing amount, negative amount: (1, 0, 0)), visible to SQL after 48 s
+  $ python -m retail.release --target fabric --stage-only
+  release 20261222T144904Z-24cbea3: staged in 146 s (252 passed, 0 skipped) 
+  ok   the line is quarantined, not in fct_sales (1, 0)
+  ok   moved, not lost: quarantine 4,837, fct_sales 1,464,470
+  ok   every live table untouched 
+
+[20:21:37] blocked
+  delivered: loaded, 1,469,307 rows (unknown product, missing amount, negative amount: (0, 1, 1)), visible to SQL after 30 s
+  $ python -m retail.release --target fabric
+  release 20261222T145208Z-24cbea3: blocked in 69 s (93 passed, 159 skipped) 2 failed, 159 skipped: assert_no_negative_transaction_amounts, assert_required_transaction_fields_present
+  ok   blocked by both F06 tests
+  ok   every live table untouched 
+
+[20:23:20] restore
+  delivered: loaded, 1,469,307 rows (unknown product, missing amount, negative amount: (0, 0, 0)), visible to SQL after 27 s
+  $ python -m retail.release --target fabric
+  release 20261222T145348Z-24cbea3: promoted in 202 s (252 passed, 0 skipped) 
+  ok   every live table has the row count it had before 
+
+bad rows rehearsal finished
