@@ -17,7 +17,7 @@ VISIBLE = ["executive_overview", "revenue_drivers", "customer_analytics", "produ
            "store_performance", "promotion_effectiveness", "recommendations"]
 DRILL = {"department_detail": ("Product", "department"), "segment_movement": ("RFM Migration", "to_segment"),
          "campaign_type_detail": ("Campaign Tests", "campaign_type")}
-NEW = ["revenue_drivers", "store_performance", "segment_movement", "campaign_type_detail"]
+HOVER = "tooltip_department"
 
 
 def _json(path):
@@ -56,7 +56,7 @@ def _model_fields():
     return out
 
 
-@pytest.mark.parametrize("page", VISIBLE + list(DRILL))
+@pytest.mark.parametrize("page", [*VISIBLE, *DRILL, HOVER])
 def test_every_field_on_the_page_is_in_the_model(page):
     used = set(_fields(_page(page)))
     for v in _visuals(page).values():
@@ -65,7 +65,7 @@ def test_every_field_on_the_page_is_in_the_model(page):
 
 
 def test_page_order_and_numbered_names():
-    assert _json(PAGES / "pages.json")["pageOrder"] == VISIBLE + list(DRILL)
+    assert _json(PAGES / "pages.json")["pageOrder"] == [*VISIBLE, *DRILL, HOVER]
     for i, name in enumerate(VISIBLE, 1):
         page = _page(name)
         assert page["displayName"].startswith(f"{i}. ")
@@ -96,10 +96,20 @@ def test_department_clicks_leave_the_store_wide_cards_alone():
     """The trips effect is store-wide; Trips, % would silently become the department's."""
     blocked = {(i["source"], i["target"]) for i in _page("revenue_drivers")["visualInteractions"]
                if i["type"] == "NoFilter"}
-    assert {(s, f"kpi_{i}") for s in ("departments", "bridge") for i in range(5)} <= blocked
+    assert {(s, t) for s in ("departments", "bridge", "walk") for t in ("kpis", "headline")} <= blocked
 
 
-@pytest.mark.parametrize("page", ["revenue_drivers", "store_performance"])
+def test_hover_page_is_a_tooltip_that_charts_use():
+    page = _page(HOVER)
+    assert page["type"] == "Tooltip" and page["visibility"] == "HiddenInViewMode"
+    users = {(p, name) for p in VISIBLE for name, v in _visuals(p).items()
+             if HOVER in json.dumps(v["visual"].get("visualContainerObjects", {}).get("visualTooltip", []))}
+    assert users == {("revenue_drivers", "departments"), ("product_analytics", "departments")}
+    # Product Analytics has no quarter, so a change against the prior quarter would mean nothing there.
+    assert "QoQ" not in json.dumps(_visuals(HOVER))
+
+
+@pytest.mark.parametrize("page", ["executive_overview", "revenue_drivers", "store_performance"])
 def test_quarter_slicer_is_single_shared_and_starts_at_q4(page):
     slicer = _visuals(page)["quarter"]["visual"]
     assert slicer["syncGroup"]["groupName"] == "quarter"
@@ -107,15 +117,15 @@ def test_quarter_slicer_is_single_shared_and_starts_at_q4(page):
     assert slicer["objects"]["selection"][0]["properties"]["strictSingleSelect"]["expr"]["Literal"]["Value"] == "true"
 
 
-@pytest.mark.parametrize("page", NEW)
-def test_new_pages_layout_alt_text_and_tooltips(page):
+@pytest.mark.parametrize("page", VISIBLE + list(DRILL))
+def test_layout_alt_text_and_tooltips(page):
     visuals = _visuals(page)
     boxes = []
     for name, v in visuals.items():
         p = v["position"]
         assert p["x"] >= 0 and p["y"] >= 0 and p["x"] + p["width"] <= 1280 and p["y"] + p["height"] <= 720, name
         assert v["visual"]["visualContainerObjects"]["general"][0]["properties"]["altText"], name
-        if v["visual"]["visualType"].endswith("Chart"):
+        if v["visual"]["visualType"].endswith("Chart") and name != "weekly":  # its metric is the reader's choice
             assert v["visual"]["query"]["queryState"]["Tooltips"]["projections"], name
         boxes.append((name, p["x"], p["y"], p["x"] + p["width"], p["y"] + p["height"]))
     for i, a in enumerate(boxes):
@@ -128,6 +138,46 @@ def test_national_estimates_are_labelled():
     promo = json.dumps(_visuals("promotion_effectiveness"))
     assert "national estimate" in promo and "estimates are national" in promo
     assert "National estimate" in json.dumps(_visuals("campaign_type_detail")["heading"])
+
+
+# --- page headlines ---------------------------------------------------------------------
+
+def _money(x):
+    return f"${abs(x) / 1e6:.2f}M" if abs(x) >= 1e6 else f"${abs(x) / 1e3:.1f}K"
+
+
+def test_every_headline_is_written_from_the_reconciled_numbers(dax):
+    """Each headline is rebuilt here from values already compared with SQL."""
+    lines = _json(ROOT / "reports" / "powerbi_headlines.json")
+    q4, basket = dax["q4/Net Sales QoQ %"], dax["q4/Avg Basket QoQ %"]
+    trips = (1 + q4) / (1 + basket) - 1
+    assert lines["overview/Q4 2017"] == (f"Q4 2017 sales rose {q4:.1%} to {_money(dax['q4/Net Sales'])}: "
+                                         f"{-trips:.1%} fewer trips, {basket:.1%} more spent on each.")
+    bridge, change = _group(dax, "bridge/Q4 2017/total/"), _group(dax, "department_change/Q4 2017/")
+    assert lines["drivers/Q4 2017"] == (
+        f"Spend per trip added {_money(bridge['Basket Value Effect'])}; the number of trips took away "
+        f"{_money(bridge['Trips Effect'])}. {max(change, key=change.get).capitalize()} rose {_money(max(change.values()))}, "
+        f"{min(change, key=change.get).capitalize()} fell {_money(min(change.values()))}.")
+    assert lines["drivers/Q2 2017"].startswith(
+        f"Spend per trip took away {_money(dax['bridge/Q2 2017/total/Basket Value Effect'])}; the number of trips added "
+        f"{_money(dax['bridge/Q2 2017/total/Trips Effect'])}.")
+    stores = _group(dax, "store/Q4 2017/all/")
+    assert lines["stores/Q4 2017"] == (
+        f"{stores['Stores with 30+ Households']} of {stores['Stores with Sales']} stores had 30 or more panel households, "
+        f"and they took {stores['Sales in Stores with 30+ Households %']:.1%} of sales.")
+    assert lines["customers"] == (
+        f"Champions are {dax['redesign/1. Champions/Segment Household Share %']:.1%} of households and "
+        f"{dax['rfm_segment/1. Champions/Segment Sales Share %']:.1%} of sales. At-risk households still hold "
+        f"{dax['rfm_segment/3. At risk/Segment Sales Share %']:.1%}.")
+    grocery = dax["department/GROCERY/Net Sales"]
+    assert lines["products"].startswith(f"Grocery brings in {grocery / dax['total/Net Sales']:.1%} of sales.")
+    assert lines["department/GROCERY"].startswith(f"Grocery: {_money(grocery)} in sales, ")
+    assert lines["segment/At risk, Q4 2017"] == (
+        f"At risk: {sum(_group(dax, 'migration/December 2017/3. At risk/from ').values())} households, and "
+        f"{dax['migration/December 2017/3. At risk/Moved In %']:.1%} of them arrived during the month.")
+    fails = sum(dax[f"campaign/Type {t}/Placebo Check is Fails"] for t in "ABC")
+    assert f"{fails} of 3 campaign types fail the placebo check" in lines["promotions"]
+    assert "caused" not in json.dumps(lines) and "lift" not in json.dumps(lines)
 
 
 # --- the three journeys, on the reconciled DAX values ---------------------------------

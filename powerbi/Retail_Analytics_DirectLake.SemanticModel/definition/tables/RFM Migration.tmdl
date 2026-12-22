@@ -34,6 +34,14 @@ table 'RFM Migration'
 		displayFolder: RFM migration
 		lineageTag: 2d5c42dc-3862-4a4d-b4e8-e12db3b37868
 
+	/// Page headline for Segment Movement.
+	measure 'Headline Segment' =
+			VAR S = SELECTEDVALUE ( 'RFM Migration'[to_segment] )
+			VAR Moved = [Moved In %]
+			RETURN IF ( NOT ISBLANK ( S ), MID ( S, 4, 50 ) & ": " & FORMAT ( [Migrating Households], "#,0", "en-US" ) & " households, and " & FORMAT ( ABS ( Moved ), "0.0%", "en-US" ) & " of them arrived during the month.", "Every segment. Right-click one on Revenue Drivers to see where its households came from." )
+		displayFolder: Narrative
+		lineageTag: c15fec65-d0b5-5e3d-8194-381f97eaebc0
+
 	column snapshot_date
 		dataType: dateTime
 		formatString: mmm d, yyyy

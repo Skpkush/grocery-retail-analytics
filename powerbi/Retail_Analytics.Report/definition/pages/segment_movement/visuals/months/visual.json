@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "months",
   "position": {
-    "x": 775,
-    "y": 485,
-    "z": 7000,
-    "width": 485,
-    "height": 215,
-    "tabOrder": 7000
+    "x": 828,
+    "y": 432,
+    "z": 8000,
+    "width": 436,
+    "height": 272,
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "tableEx",
@@ -155,6 +155,50 @@
           }
         }
       ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "150.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Date.month_name"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "120.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "RFM Migration.Migrating Households"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "120.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "RFM Migration.Moved In %"
+          }
+        }
+      ],
       "total": [
         {
           "properties": {
@@ -176,7 +220,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Month by month in the period chosen'"
+                  "Value": "'Month by month in the quarter'"
                 }
               }
             }
@@ -196,7 +240,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Month by month in the period chosen'"
+                  "Value": "'Month by month in the quarter'"
                 }
               }
             },
@@ -288,7 +332,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E2E8F0'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -297,7 +341,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "10D"
                 }
               }
             }
@@ -310,7 +354,67 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "preset": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Outer'"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0B1F2E'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "88D"
+                }
+              }
+            },
+            "shadowSpread": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "shadowBlur": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "angle": {
+              "expr": {
+                "Literal": {
+                  "Value": "90D"
+                }
+              }
+            },
+            "shadowDistance": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
                 }
               }
             }

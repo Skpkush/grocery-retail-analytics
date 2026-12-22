@@ -9,6 +9,9 @@ Power BI modeling MCP server and the XMLA endpoint return: {"rows": [{"[Key]": .
 
 The groups and their order follow the existing JSON, so a re-run changes only
 values. `python -m retail.reconcile` then compares every value with SQL.
+
+`--headlines` stores a run of powerbi/queries/headlines.dax (the page headlines, as text)
+in reports/powerbi_headlines.json instead.
 """
 
 from __future__ import annotations
@@ -20,6 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "reports" / "powerbi_dax_results.json"
+HEADLINES = ROOT / "reports" / "powerbi_headlines.json"
 
 
 def nest(rows: list[dict]) -> dict:
@@ -67,9 +71,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("result", type=Path)
     parser.add_argument("--source", required=True, help="which model, tool and date produced the result")
+    parser.add_argument("--headlines", action="store_true", help="the result is from headlines.dax")
     args = parser.parse_args()
     rows = json.loads(args.result.read_text(encoding="utf-8"))
     rows = rows["rows"] if isinstance(rows, dict) else rows
+    if args.headlines:
+        data = {"_about": f"Page headlines returned by {args.source}, from powerbi/queries/headlines.dax."}
+        data |= {r["[Key]"]: r["[Value]"] for r in rows}
+        HEADLINES.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        print(f"Wrote {len(rows)} headlines to {HEADLINES.relative_to(ROOT)}")
+        return 0
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     data = {"_about": f"DAX measure values returned by {args.source}, from "
                       "powerbi/queries/reconciliation.dax. Compared with SQL by `python -m retail.reconcile`."}

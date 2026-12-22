@@ -112,7 +112,7 @@ def test_dax_results_round_trip():
     """dax_results.py rebuilds the stored JSON exactly from its own (key, value) rows."""
     stored = json.loads((ROOT / "reports" / "powerbi_dax_results.json").read_text(encoding="utf-8"))
     flat = _flatten(stored)
-    assert len(flat) == 161  # the original 58, 41 R3-02 values and 62 R3-04 values
+    assert len(flat) == 170  # the original 58, 41 R3-02, 62 R3-04 and 9 redesign values
     assert len([k for k in flat if k.split("/")[0] in ORIGINAL_GROUPS]) == 58
     rebuilt = _tool("dax_results").nest([{"[Key]": k, "[Value]": v} for k, v in flat.items()])
     assert rebuilt == {k: v for k, v in stored.items() if not k.startswith("_")}
@@ -161,7 +161,7 @@ EN_US = [
 ]
 
 
-TEXT_MEASURES = {"Placebo Check", "Campaign Reading"}
+TEXT_MEASURES = {"Placebo Check", "Campaign Reading"}  # plus the page headlines and the SVG mini trends
 
 
 def test_every_number_and_date_has_an_en_us_format():
@@ -175,7 +175,8 @@ def test_every_number_and_date_has_an_en_us_format():
             name = head.group(2).strip("'")
             dtype = re.search(r"\n\t\tdataType: (\w+)", block)
             fmt = re.search(r"\n\t\tformatString: (.+)", block)
-            if head.group(1) == "measure" and (name.startswith("Color ") or name in TEXT_MEASURES):
+            if head.group(1) == "measure" and (name.startswith(("Color ", "Headline ", "Spark "))
+                                                 or name in TEXT_MEASURES):
                 continue  # text has no number format
             if head.group(1) == "column" and ("\n\t\tisHidden" in block or not dtype
                                               or dtype.group(1) not in ("double", "int64", "dateTime")):

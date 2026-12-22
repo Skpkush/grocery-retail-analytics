@@ -1,0 +1,3 @@
+EVALUATE
+GENERATE ( FILTER ( DISTINCT ( 'Date'[quarter_name] ), 'Date'[quarter_name] <> "Q1 2017" ),
+  ROW ( "sales", CALCULATE ( [Spark Net Sales] ), "trips", CALCULATE ( [Spark Baskets] ), "spend", CALCULATE ( [Spark Avg Basket Value] ), "hh", CALCULATE ( [Spark Households] ), "disc", CALCULATE ( [Spark Discount Rate] ) ) )

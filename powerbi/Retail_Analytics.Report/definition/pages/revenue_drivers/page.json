@@ -14,7 +14,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#F8FAFC'"
+                    "Value": "'#EEF2F6'"
                   }
                 }
               }
@@ -38,7 +38,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#F8FAFC'"
+                    "Value": "'#EEF2F6'"
                   }
                 }
               }
@@ -55,53 +55,58 @@
       "type": "NoFilter"
     },
     {
-      "source": "departments",
-      "target": "kpi_0",
+      "source": "quarter",
+      "target": "walk",
       "type": "NoFilter"
     },
     {
       "source": "departments",
-      "target": "kpi_1",
+      "target": "kpis",
       "type": "NoFilter"
     },
     {
       "source": "departments",
-      "target": "kpi_2",
+      "target": "headline",
+      "type": "NoFilter"
+    },
+    {
+      "source": "bridge",
+      "target": "kpis",
+      "type": "NoFilter"
+    },
+    {
+      "source": "bridge",
+      "target": "headline",
+      "type": "NoFilter"
+    },
+    {
+      "source": "walk",
+      "target": "kpis",
+      "type": "NoFilter"
+    },
+    {
+      "source": "walk",
+      "target": "headline",
       "type": "NoFilter"
     },
     {
       "source": "departments",
-      "target": "kpi_3",
-      "type": "NoFilter"
-    },
-    {
-      "source": "departments",
-      "target": "kpi_4",
+      "target": "walk",
       "type": "NoFilter"
     },
     {
       "source": "bridge",
-      "target": "kpi_0",
+      "target": "walk",
       "type": "NoFilter"
     },
     {
-      "source": "bridge",
-      "target": "kpi_1",
+      "source": "by_quarter",
+      "target": "walk",
       "type": "NoFilter"
     },
     {
-      "source": "bridge",
-      "target": "kpi_2",
-      "type": "NoFilter"
-    },
-    {
-      "source": "bridge",
-      "target": "kpi_3",
-      "type": "NoFilter"
-    },
-    {
-      "source": "bridge",
-      "target": "kpi_4",
+      "source": "segments",
+      "target": "walk",
       "type": "NoFilter"
     }
   ]

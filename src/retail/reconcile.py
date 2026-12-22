@@ -99,7 +99,7 @@ def sql_values() -> dict[str, float]:
                 f"department/{d}/Discount Rate %": row["disc"]}
     for k, v in load_stats().get("promotion_lift", {}).items():
         out[f"promotion_lift/{k}"] = v["lift_pct"] / 100
-    return out | r3_sql_values() | r3_page_sql_values()
+    return out | r3_sql_values() | r3_page_sql_values() | redesign_sql_values()
 
 
 def r3_sql_values() -> dict[str, float]:
@@ -257,6 +257,20 @@ def r3_page_sql_values() -> dict[str, float]:
                 f"campaign/{campaign_type}/Placebo Effect": t["placebo"]["effect_per_household_week"],
                 f"campaign/{campaign_type}/Placebo Check is Fails": int(t["placebo"]["p_value"] < 0.05)}
     return out
+
+
+def redesign_sql_values() -> dict[str, float]:
+    """R3-05 redesign: each quarter's household change and each segment's share of households."""
+    hh = {r["quarter_name"]: r["hh"] for r in execute_readonly_query("""
+        SELECT d.quarter_name, COUNT(DISTINCT s.household_id) AS hh
+        FROM fct_sales s JOIN dim_date d ON d.date_key = s.business_date WHERE s.is_merch GROUP BY 1""").rows}
+    names = sorted(hh)
+    out = {f"redesign/{q}/Households QoQ %": hh[q] / hh[before] - 1 for before, q in zip(names, names[1:], strict=False)}
+    segments = execute_readonly_query("""
+        SELECT r.rfm_segment, COUNT(DISTINCT s.household_id) AS hh
+        FROM fct_sales s JOIN mart_rfm_segments r USING (household_id) WHERE s.is_merch GROUP BY 1""").rows
+    total = sum(r["hh"] for r in segments)
+    return out | {f"redesign/{r['rfm_segment']}/Segment Household Share %": r["hh"] / total for r in segments}
 
 
 def _flatten(d: dict, prefix: str = "") -> dict[str, float]:

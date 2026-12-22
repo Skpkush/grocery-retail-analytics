@@ -14,7 +14,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#F8FAFC'"
+                    "Value": "'#EEF2F6'"
                   }
                 }
               }
@@ -38,7 +38,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#F8FAFC'"
+                    "Value": "'#EEF2F6'"
                   }
                 }
               }
@@ -50,93 +50,28 @@
   },
   "visualInteractions": [
     {
-      "source": "weekly",
-      "target": "kpi_0",
+      "source": "quarter",
+      "target": "weekly",
       "type": "NoFilter"
     },
     {
       "source": "weekly",
-      "target": "kpi_1",
+      "target": "kpis",
       "type": "NoFilter"
     },
     {
       "source": "weekly",
-      "target": "kpi_2",
+      "target": "headline",
       "type": "NoFilter"
     },
     {
       "source": "weekly",
-      "target": "kpi_3",
+      "target": "departments",
       "type": "NoFilter"
     },
     {
       "source": "weekly",
-      "target": "kpi_4",
-      "type": "NoFilter"
-    },
-    {
-      "source": "weekly",
-      "target": "delta_0",
-      "type": "NoFilter"
-    },
-    {
-      "source": "weekly",
-      "target": "delta_1",
-      "type": "NoFilter"
-    },
-    {
-      "source": "weekly",
-      "target": "delta_2",
-      "type": "NoFilter"
-    },
-    {
-      "source": "weekly",
-      "target": "delta_3",
-      "type": "NoFilter"
-    },
-    {
-      "source": "quarters",
-      "target": "kpi_0",
-      "type": "NoFilter"
-    },
-    {
-      "source": "quarters",
-      "target": "kpi_1",
-      "type": "NoFilter"
-    },
-    {
-      "source": "quarters",
-      "target": "kpi_2",
-      "type": "NoFilter"
-    },
-    {
-      "source": "quarters",
-      "target": "kpi_3",
-      "type": "NoFilter"
-    },
-    {
-      "source": "quarters",
-      "target": "kpi_4",
-      "type": "NoFilter"
-    },
-    {
-      "source": "quarters",
-      "target": "delta_0",
-      "type": "NoFilter"
-    },
-    {
-      "source": "quarters",
-      "target": "delta_1",
-      "type": "NoFilter"
-    },
-    {
-      "source": "quarters",
-      "target": "delta_2",
-      "type": "NoFilter"
-    },
-    {
-      "source": "quarters",
-      "target": "delta_3",
+      "target": "segments",
       "type": "NoFilter"
     }
   ]

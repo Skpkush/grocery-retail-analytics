@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "rfm_bar",
   "position": {
-    "x": 20,
-    "y": 190,
+    "x": 194,
+    "y": 186,
     "z": 6000,
-    "height": 270,
-    "width": 620,
+    "width": 460,
+    "height": 292,
     "tabOrder": 6000
   },
   "visual": {
@@ -28,8 +28,41 @@
               },
               "queryRef": "Household.rfm_segment",
               "nativeQueryRef": "rfm_segment",
-              "active": true,
               "displayName": "RFM segment"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "Segment Household Share %"
+                }
+              },
+              "queryRef": "Sales.Segment Household Share %",
+              "nativeQueryRef": "Segment Household Share %",
+              "displayName": "Share of households"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "Segment Sales Share %"
+                }
+              },
+              "queryRef": "Sales.Segment Sales Share %",
+              "nativeQueryRef": "Segment Sales Share %",
+              "displayName": "Share of sales"
             }
           ]
         },
@@ -78,24 +111,6 @@
               "nativeQueryRef": "Baskets per Household"
             }
           ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Sales"
-                    }
-                  },
-                  "Property": "Segment Sales Share %"
-                }
-              },
-              "queryRef": "Sales.Segment Sales Share %",
-              "nativeQueryRef": "Segment Sales Share %"
-            }
-          ]
         }
       },
       "sortDefinition": {
@@ -113,11 +128,30 @@
             },
             "direction": "Ascending"
           }
-        ]
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {
       "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#CBD5E1'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sales.Segment Household Share %"
+          }
+        },
         {
           "properties": {
             "fill": {
@@ -131,35 +165,9 @@
                 }
               }
             }
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Sales"
-                        }
-                      },
-                      "Property": "Color RFM Segment"
-                    }
-                  }
-                }
-              }
-            }
           },
           "selector": {
-            "data": [
-              {
-                "dataViewWildcard": {
-                  "matchingOption": 1
-                }
-              }
-            ]
+            "metadata": "Sales.Segment Sales Share %"
           }
         }
       ],
@@ -247,6 +255,26 @@
             }
           }
         }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top'"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -256,7 +284,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bar chart of share of sales by RFM segment; Champions hold the largest share.'"
+                  "Value": "'Bar chart by RFM segment: share of households in grey, share of sales in teal.'"
                 }
               }
             }
@@ -276,7 +304,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Share of sales by RFM segment'"
+                  "Value": "'Who brings in the sales?'"
                 }
               }
             },
@@ -335,7 +363,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Champions (teal) and At risk (amber) highlighted'"
+                  "Value": "'Share of households against share of sales, by RFM segment'"
                 }
               }
             },
@@ -413,7 +441,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E2E8F0'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -422,7 +450,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "10D"
                 }
               }
             }
@@ -435,7 +463,67 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "preset": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Outer'"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0B1F2E'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "88D"
+                }
+              }
+            },
+            "shadowSpread": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "shadowBlur": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "angle": {
+              "expr": {
+                "Literal": {
+                  "Value": "90D"
+                }
+              }
+            },
+            "shadowDistance": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
                 }
               }
             }

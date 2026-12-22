@@ -1,6 +1,6 @@
 # Power BI to SQL reconciliation
 
-**161 of 161 values match** (relative tolerance 1e-06).
+**170 of 170 values match** (relative tolerance 1e-06).
 
 DAX values come from the live Power BI model (`reports/powerbi_dax_results.json`). SQL values are recomputed independently against the DuckDB warehouse by `python -m retail.reconcile`. `tests/test_reconciliation.py` repeats the check on every test run.
 
@@ -167,3 +167,12 @@ DAX values come from the live Power BI model (`reports/powerbi_dax_results.json`
 | store/Q4 2017/all/Sales in Stores with 30+ Households % | 0.914847 | 0.914847 | yes |
 | store/Q4 2017/all/Stores with 30+ Households | 96 | 96 | yes |
 | store/Q4 2017/all/Stores with Sales | 248 | 248 | yes |
+| redesign/1. Champions/Segment Household Share % | 0.207945 | 0.207945 | yes |
+| redesign/2. Loyal/Segment Household Share % | 0.262667 | 0.262667 | yes |
+| redesign/3. At risk/Segment Household Share % | 0.128901 | 0.128901 | yes |
+| redesign/4. New / occasional/Segment Household Share % | 0.066883 | 0.066883 | yes |
+| redesign/5. Lapsed/Segment Household Share % | 0.271585 | 0.271585 | yes |
+| redesign/6. Needs attention/Segment Household Share % | 0.062019 | 0.062019 | yes |
+| redesign/Q2 2017/Households QoQ % | 0.010577 | 0.010577 | yes |
+| redesign/Q3 2017/Households QoQ % | 0.009594 | 0.009594 | yes |
+| redesign/Q4 2017/Households QoQ % | 0.002160 | 0.002160 | yes |

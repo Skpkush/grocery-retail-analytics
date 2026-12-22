@@ -1,0 +1,17 @@
+{
+  "_about": "Page headlines returned by the live Import model in Power BI Desktop (ADOMD, 2026-12-22), from powerbi/queries/headlines.dax.",
+  "customers": "Champions are 20.8% of households and 45.7% of sales. At-risk households still hold 13.4%.",
+  "department/GROCERY": "Grocery: $2.32M in sales, 55.2% of all sales.",
+  "drivers/Q2 2017": "Spend per trip took away $20.3K; the number of trips added $39.7K. Produce rose $6.9K, Grocery fell $7.0K.",
+  "drivers/Q3 2017": "Spend per trip took away $9.7K; the number of trips added $5.5K. Grocery rose $5.8K, Drug GM fell $7.1K.",
+  "drivers/Q4 2017": "Spend per trip added $76.3K; the number of trips took away $11.9K. Grocery rose $40.0K, Produce fell $5.3K.",
+  "overview/Q2 2017": "Q2 2017 sales rose 1.9% to $1.04M: 3.9% more trips, 1.9% less spent on each.",
+  "overview/Q3 2017": "Q3 2017 sales fell 0.4% to $1.04M: 0.5% more trips, 0.9% less spent on each.",
+  "overview/Q4 2017": "Q4 2017 sales rose 6.2% to $1.10M: 1.1% fewer trips, 7.4% more spent on each.",
+  "products": "Grocery brings in 55.2% of sales. Soft drinks is the largest category, at $182.1K.",
+  "promotions": "Products sold more in promoted weeks. Campaign effects can't be read: 3 of 3 campaign types fail the placebo check.",
+  "segment/At risk, Q4 2017": "At risk: 259 households, and 76.8% of them arrived during the month.",
+  "stores/Q2 2017": "91 of 267 stores had 30 or more panel households, and they took 90.8% of sales.",
+  "stores/Q3 2017": "92 of 278 stores had 30 or more panel households, and they took 91.2% of sales.",
+  "stores/Q4 2017": "96 of 248 stores had 30 or more panel households, and they took 91.5% of sales."
+}

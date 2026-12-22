@@ -44,7 +44,7 @@ flowchart LR
     B --> C["dbt staging<br/>8 views"]
     C --> D["dbt intermediate<br/>4 ephemeral models"]
     D --> E["dbt marts<br/>star schema + analytics marts"]
-    E --> F["Power BI report<br/>65 DAX measures"]
+    E --> F["Power BI report<br/>85 DAX measures"]
     E --> G["Streamlit app"]
     E --> H["src/retail/stats.py<br/>DiD regression, CIs"]
     T["201 data tests<br/>7 unit tests"] -.->|"dbt build"| E
@@ -148,8 +148,8 @@ real data.
 
 ## The Power BI report
 
-Seven pages, each built around one business question, plus three drill-through pages
-(department, customer segment, campaign type). [`docs/report_guide.md`](docs/report_guide.md) walks
+Seven pages, each titled with a business question and answered in one sentence that DAX writes from
+the filtered numbers, plus three drill-through pages (department, customer segment, campaign type). [`docs/report_guide.md`](docs/report_guide.md) walks
 through three questions from headline to cause: where Q4 growth came from, where at-risk
 households came from, and why the Type C campaign result can't be trusted.
 The report reads the dbt marts (exported to Parquet by `src/retail/export_powerbi.py`).
@@ -157,12 +157,12 @@ The report reads the dbt marts (exported to Parquet by `src/retail/export_powerb
 | | |
 |---|---|
 | ![Revenue Drivers](docs/images/powerbi_2_revenue_drivers.png) | ![Store Performance](docs/images/powerbi_5_store_performance.png) |
-| **Revenue Drivers:** the sales change split into trips and basket value, by department and quarter. | **Store Performance:** stores with 30+ panel households compared on reach, basket value and growth. |
+| **Revenue Drivers:** the sales change split into trips and spend per trip, with a waterfall of the year. | **Store Performance:** stores with 30+ panel households compared on reach, basket value and growth. |
 | ![Customer Analytics](docs/images/powerbi_3_customer_analytics.png) | ![Promotion Effectiveness](docs/images/powerbi_6_promotion_effectiveness.png) |
-| **Customer Analytics:** RFM segments and spend by income and household type. | **Promotion Effectiveness:** discount share, coupon habitual rate and the campaign tests, with failed placebo checks highlighted. |
+| **Customer Analytics:** each segment's share of households beside its share of sales. | **Promotion Effectiveness:** promoted weeks with 95% intervals, and each campaign's launch effect beside the placebo it fails. |
 
 The model is a star schema (Sales fact with Product, Household, Store and Date dimensions)
-with 65 DAX measures, including a revenue bridge (trips and basket value effects by department)
+with 85 DAX measures, including a revenue bridge (trips and basket value effects by department)
 and RFM migration; a Time Comparison calculation group (quarter, month, to-date, week and
 rolling 4-week items) and a Metric field parameter; the report layout is generated from code
 ([`powerbi/tools/build_report.py`](powerbi/tools/build_report.py)). The same model runs in

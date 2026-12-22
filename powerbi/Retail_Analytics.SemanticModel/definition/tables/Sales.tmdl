@@ -323,6 +323,172 @@ table Sales
 		displayFolder: Store performance
 		lineageTag: 7c54732c-8a3a-42a0-b627-af3a3e08eb27
 
+	/// Households change against the quarter before.
+	measure 'Households QoQ %' =
+			VAR Prior = CALCULATE ( [Households], DATEADD ( 'Date'[date_key], -1, QUARTER ) )
+			RETURN DIVIDE ( [Households] - Prior, Prior )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Time comparison
+		lineageTag: 5f47af4c-b951-5cd4-99ca-9aa2695c7f58
+
+	/// Font colour for the Households change.
+	measure 'Color Households QoQ' = IF ( [Households QoQ %] >= 0, "#15803D", "#B91C1C" )
+		displayFolder: Formatting
+		lineageTag: f85366b8-38cd-5886-a69d-fc11b4be8470
+
+	/// Share of all shopping households in the filter, to set beside Segment Sales Share %.
+	measure 'Segment Household Share %' = DIVIDE ( [Households], CALCULATE ( [Households], REMOVEFILTERS ( Household ) ) )
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: e4f43d49-0dee-5ae2-a63a-5290eaccc90e
+
+	/// Page headline, written from the numbers in the filter. Needs one quarter.
+	measure 'Headline Overview' =
+			VAR Q = SELECTEDVALUE ( 'Date'[quarter_name] )
+			VAR S = [Net Sales QoQ %]
+			VAR T = [Baskets QoQ %]
+			VAR B = [Avg Basket QoQ %]
+			VAR Sales = [Net Sales]
+			RETURN IF ( NOT ISBLANK ( S ), Q & " sales " & IF ( S >= 0, "rose ", "fell " ) & FORMAT ( ABS ( S ), "0.0%", "en-US" ) & " to " & IF ( ABS ( Sales ) >= 1000000, "$" & FORMAT ( ABS ( Sales ) / 1000000, "0.00", "en-US" ) & "M", "$" & FORMAT ( ABS ( Sales ) / 1000, "0.0", "en-US" ) & "K" ) & ": " & FORMAT ( ABS ( T ), "0.0%", "en-US" ) & IF ( T >= 0, " more", " fewer" ) & " trips, " & FORMAT ( ABS ( B ), "0.0%", "en-US" ) & IF ( B >= 0, " more", " less" ) & " spent on each." )
+		displayFolder: Narrative
+		lineageTag: 37076dd6-c4af-52c8-9ea3-7cc23524422a
+
+	/// Page headline for Revenue Drivers: the two effects and the department that moved most.
+	measure 'Headline Drivers' =
+			VAR T = [Bridge Trips Effect]
+			VAR B = [Bridge Basket Value Effect]
+			VAR Dept = ADDCOLUMNS ( ALL ( Product[department] ), "@c", [Bridge Sales Change] )
+			VAR Up = TOPN ( 1, Dept, [@c], DESC )
+			VAR Down = TOPN ( 1, Dept, [@c], ASC )
+			VAR UpName = SUBSTITUTE ( UPPER ( LEFT ( MAXX ( Up, Product[department] ), 1 ) ) & LOWER ( MID ( MAXX ( Up, Product[department] ), 2, 60 ) ), " gm", " GM" )
+			VAR UpValue = MAXX ( Up, [@c] )
+			VAR DownName = SUBSTITUTE ( UPPER ( LEFT ( MAXX ( Down, Product[department] ), 1 ) ) & LOWER ( MID ( MAXX ( Down, Product[department] ), 2, 60 ) ), " gm", " GM" )
+			VAR DownValue = MINX ( Down, [@c] )
+			RETURN IF ( NOT ISBLANK ( T ), "Spend per trip " & IF ( B >= 0, "added ", "took away " ) & IF ( ABS ( B ) >= 1000000, "$" & FORMAT ( ABS ( B ) / 1000000, "0.00", "en-US" ) & "M", "$" & FORMAT ( ABS ( B ) / 1000, "0.0", "en-US" ) & "K" ) & "; the number of trips " & IF ( T >= 0, "added ", "took away " ) & IF ( ABS ( T ) >= 1000000, "$" & FORMAT ( ABS ( T ) / 1000000, "0.00", "en-US" ) & "M", "$" & FORMAT ( ABS ( T ) / 1000, "0.0", "en-US" ) & "K" ) & ". " & UpName & IF ( UpValue >= 0, " rose ", " fell " ) & IF ( ABS ( UpValue ) >= 1000000, "$" & FORMAT ( ABS ( UpValue ) / 1000000, "0.00", "en-US" ) & "M", "$" & FORMAT ( ABS ( UpValue ) / 1000, "0.0", "en-US" ) & "K" ) & ", " & DownName & IF ( DownValue >= 0, " rose ", " fell " ) & IF ( ABS ( DownValue ) >= 1000000, "$" & FORMAT ( ABS ( DownValue ) / 1000000, "0.00", "en-US" ) & "M", "$" & FORMAT ( ABS ( DownValue ) / 1000, "0.0", "en-US" ) & "K" ) & "." )
+		displayFolder: Narrative
+		lineageTag: 34799b24-0d90-5c3c-8b88-c1ae66060c4f
+
+	/// Page headline for Customer Analytics.
+	measure 'Headline Customers' =
+			VAR C = CALCULATE ( [Segment Sales Share %], Household[rfm_segment] = "1. Champions" )
+			VAR H = CALCULATE ( [Segment Household Share %], Household[rfm_segment] = "1. Champions" )
+			VAR R = CALCULATE ( [Segment Sales Share %], Household[rfm_segment] = "3. At risk" )
+			RETURN "Champions are " & FORMAT ( ABS ( H ), "0.0%", "en-US" ) & " of households and " & FORMAT ( ABS ( C ), "0.0%", "en-US" ) & " of sales. At-risk households still hold " & FORMAT ( ABS ( R ), "0.0%", "en-US" ) & "."
+		displayFolder: Narrative
+		lineageTag: 29ec1da0-e8e7-5ab4-9ce3-182ba2949652
+
+	/// Page headline for Product Analytics.
+	measure 'Headline Products' =
+			VAR D = TOPN ( 1, ADDCOLUMNS ( ALL ( Product[department] ), "@s", [Net Sales] ), [@s], DESC )
+			VAR C = TOPN ( 1, ADDCOLUMNS ( ALL ( Product[product_category] ), "@s", [Net Sales] ), [@s], DESC )
+			VAR DShare = DIVIDE ( MAXX ( D, [@s] ), CALCULATE ( [Net Sales], REMOVEFILTERS ( Product ) ) )
+			RETURN SUBSTITUTE ( UPPER ( LEFT ( MAXX ( D, Product[department] ), 1 ) ) & LOWER ( MID ( MAXX ( D, Product[department] ), 2, 60 ) ), " gm", " GM" ) & " brings in " & FORMAT ( ABS ( DShare ), "0.0%", "en-US" ) & " of sales. " & SUBSTITUTE ( UPPER ( LEFT ( MAXX ( C, Product[product_category] ), 1 ) ) & LOWER ( MID ( MAXX ( C, Product[product_category] ), 2, 60 ) ), " gm", " GM" ) & " is the largest category, at " & IF ( ABS ( MAXX ( C, [@s] ) ) >= 1000000, "$" & FORMAT ( ABS ( MAXX ( C, [@s] ) ) / 1000000, "0.00", "en-US" ) & "M", "$" & FORMAT ( ABS ( MAXX ( C, [@s] ) ) / 1000, "0.0", "en-US" ) & "K" ) & "."
+		displayFolder: Narrative
+		lineageTag: 631f7eb0-a806-5dfe-beaf-da5fb4e3744a
+
+	/// Page headline for Store Performance.
+	measure 'Headline Stores' =
+			VAR Share = [Sales in Stores with 30+ Households %]
+			RETURN FORMAT ( [Stores with 30+ Households], "0", "en-US" ) & " of " & FORMAT ( [Stores with Sales], "0", "en-US" ) & " stores had 30 or more panel households, and they took " & FORMAT ( ABS ( Share ), "0.0%", "en-US" ) & " of sales."
+		displayFolder: Narrative
+		lineageTag: ca0cd402-bd07-5d78-adf1-a17cc2cac074
+
+	/// Page headline for Department Detail.
+	measure 'Headline Department' =
+			VAR D = SELECTEDVALUE ( Product[department] )
+			VAR Share = [Category Sales Share %]
+			VAR Sales = [Net Sales]
+			RETURN IF ( NOT ISBLANK ( D ), SUBSTITUTE ( UPPER ( LEFT ( D, 1 ) ) & LOWER ( MID ( D, 2, 60 ) ), " gm", " GM" ) & ": " & IF ( ABS ( Sales ) >= 1000000, "$" & FORMAT ( ABS ( Sales ) / 1000000, "0.00", "en-US" ) & "M", "$" & FORMAT ( ABS ( Sales ) / 1000, "0.0", "en-US" ) & "K" ) & " in sales, " & FORMAT ( ABS ( Share ), "0.0%", "en-US" ) & " of all sales.", "Every department. Right-click one on Revenue Drivers or Product Analytics to see it alone." )
+		displayFolder: Narrative
+		lineageTag: eac02e09-3a43-5130-99f6-2898ef42c4e5
+
+	/// Lower end of the quarterly waterfall's axis, from the sales the reader may see.
+	measure 'Axis Start Sales' = FLOOR ( 0.93 * MINX ( DISTINCT ( 'Date'[quarter_name] ), [Net Sales] ), 1000 )
+		formatString: \$#,0
+		displayFolder: Formatting
+		lineageTag: 3df2d7a4-ec14-571c-b9ac-27f2931a07f5
+
+	/// Upper end of the quarterly waterfall's axis, from the sales the reader may see.
+	measure 'Axis End Sales' = CEILING ( 1.03 * MAXX ( DISTINCT ( 'Date'[quarter_name] ), [Net Sales] ), 1000 )
+		formatString: \$#,0
+		displayFolder: Formatting
+		lineageTag: 13075cdb-c6fc-559b-9c18-90b96dcf0dd2
+
+	/// Mini trend of Net Sales by month, all year, as an SVG image; the chosen quarter is highlighted.
+	measure 'Spark Net Sales' =
+			VAR Months = ADDCOLUMNS ( CALCULATETABLE ( DISTINCT ( 'Date'[month_number] ), REMOVEFILTERS ( 'Date' ) ), "@v", VAR m = 'Date'[month_number] RETURN CALCULATE ( [Net Sales], REMOVEFILTERS ( 'Date' ), 'Date'[month_number] = m ) )
+			VAR Lo = MINX ( Months, [@v] )
+			VAR Hi = MAXX ( Months, [@v] )
+			VAR Points = ADDCOLUMNS ( Months, "@x", 4 + ( 'Date'[month_number] - 1 ) * 192 / 11, "@y", 32 - 26 * DIVIDE ( [@v] - Lo, Hi - Lo, 0.5 ) )
+			VAR Chosen = DISTINCT ( 'Date'[month_number] )
+			VAR Line = CONCATENATEX ( Points, FORMAT ( [@x], "0.0", "en-US" ) & "," & FORMAT ( [@y], "0.0", "en-US" ), " ", 'Date'[month_number] )
+			VAR Part = CONCATENATEX ( FILTER ( Points, 'Date'[month_number] IN Chosen ), FORMAT ( [@x], "0.0", "en-US" ) & "," & FORMAT ( [@y], "0.0", "en-US" ), " ", 'Date'[month_number] )
+			VAR LastPoint = TOPN ( 1, FILTER ( Points, 'Date'[month_number] IN Chosen ), 'Date'[month_number], DESC )
+			RETURN "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 36'><polygon points='4,36 " & Line & " 196,36' fill='%23F1F5F9'/><polyline points='" & Line & "' fill='none' stroke='%23CBD5E1' stroke-width='2' stroke-linejoin='round'/><polyline points='" & Part & "' fill='none' stroke='%230F766E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><circle cx='" & FORMAT ( MAXX ( LastPoint, [@x] ), "0.0", "en-US" ) & "' cy='" & FORMAT ( MAXX ( LastPoint, [@y] ), "0.0", "en-US" ) & "' r='4' fill='%230F766E' stroke='white' stroke-width='1.5'/></svg>"
+		displayFolder: Mini trends
+		lineageTag: 48f6d618-2f08-5bc3-b679-bb879079218c
+		dataCategory: ImageUrl
+
+	/// Mini trend of Baskets by month, all year, as an SVG image; the chosen quarter is highlighted.
+	measure 'Spark Baskets' =
+			VAR Months = ADDCOLUMNS ( CALCULATETABLE ( DISTINCT ( 'Date'[month_number] ), REMOVEFILTERS ( 'Date' ) ), "@v", VAR m = 'Date'[month_number] RETURN CALCULATE ( [Baskets], REMOVEFILTERS ( 'Date' ), 'Date'[month_number] = m ) )
+			VAR Lo = MINX ( Months, [@v] )
+			VAR Hi = MAXX ( Months, [@v] )
+			VAR Points = ADDCOLUMNS ( Months, "@x", 4 + ( 'Date'[month_number] - 1 ) * 192 / 11, "@y", 32 - 26 * DIVIDE ( [@v] - Lo, Hi - Lo, 0.5 ) )
+			VAR Chosen = DISTINCT ( 'Date'[month_number] )
+			VAR Line = CONCATENATEX ( Points, FORMAT ( [@x], "0.0", "en-US" ) & "," & FORMAT ( [@y], "0.0", "en-US" ), " ", 'Date'[month_number] )
+			VAR Part = CONCATENATEX ( FILTER ( Points, 'Date'[month_number] IN Chosen ), FORMAT ( [@x], "0.0", "en-US" ) & "," & FORMAT ( [@y], "0.0", "en-US" ), " ", 'Date'[month_number] )
+			VAR LastPoint = TOPN ( 1, FILTER ( Points, 'Date'[month_number] IN Chosen ), 'Date'[month_number], DESC )
+			RETURN "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 36'><polygon points='4,36 " & Line & " 196,36' fill='%23F1F5F9'/><polyline points='" & Line & "' fill='none' stroke='%23CBD5E1' stroke-width='2' stroke-linejoin='round'/><polyline points='" & Part & "' fill='none' stroke='%230F766E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><circle cx='" & FORMAT ( MAXX ( LastPoint, [@x] ), "0.0", "en-US" ) & "' cy='" & FORMAT ( MAXX ( LastPoint, [@y] ), "0.0", "en-US" ) & "' r='4' fill='%230F766E' stroke='white' stroke-width='1.5'/></svg>"
+		displayFolder: Mini trends
+		lineageTag: b31518e8-6f31-5400-bdd8-8569bed7609d
+		dataCategory: ImageUrl
+
+	/// Mini trend of Avg Basket Value by month, all year, as an SVG image; the chosen quarter is highlighted.
+	measure 'Spark Avg Basket Value' =
+			VAR Months = ADDCOLUMNS ( CALCULATETABLE ( DISTINCT ( 'Date'[month_number] ), REMOVEFILTERS ( 'Date' ) ), "@v", VAR m = 'Date'[month_number] RETURN CALCULATE ( [Avg Basket Value], REMOVEFILTERS ( 'Date' ), 'Date'[month_number] = m ) )
+			VAR Lo = MINX ( Months, [@v] )
+			VAR Hi = MAXX ( Months, [@v] )
+			VAR Points = ADDCOLUMNS ( Months, "@x", 4 + ( 'Date'[month_number] - 1 ) * 192 / 11, "@y", 32 - 26 * DIVIDE ( [@v] - Lo, Hi - Lo, 0.5 ) )
+			VAR Chosen = DISTINCT ( 'Date'[month_number] )
+			VAR Line = CONCATENATEX ( Points, FORMAT ( [@x], "0.0", "en-US" ) & "," & FORMAT ( [@y], "0.0", "en-US" ), " ", 'Date'[month_number] )
+			VAR Part = CONCATENATEX ( FILTER ( Points, 'Date'[month_number] IN Chosen ), FORMAT ( [@x], "0.0", "en-US" ) & "," & FORMAT ( [@y], "0.0", "en-US" ), " ", 'Date'[month_number] )
+			VAR LastPoint = TOPN ( 1, FILTER ( Points, 'Date'[month_number] IN Chosen ), 'Date'[month_number], DESC )
+			RETURN "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 36'><polygon points='4,36 " & Line & " 196,36' fill='%23F1F5F9'/><polyline points='" & Line & "' fill='none' stroke='%23CBD5E1' stroke-width='2' stroke-linejoin='round'/><polyline points='" & Part & "' fill='none' stroke='%230F766E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><circle cx='" & FORMAT ( MAXX ( LastPoint, [@x] ), "0.0", "en-US" ) & "' cy='" & FORMAT ( MAXX ( LastPoint, [@y] ), "0.0", "en-US" ) & "' r='4' fill='%230F766E' stroke='white' stroke-width='1.5'/></svg>"
+		displayFolder: Mini trends
+		lineageTag: 2f959e66-5c5e-5e8c-be2d-fd8ebca280c2
+		dataCategory: ImageUrl
+
+	/// Mini trend of Households by month, all year, as an SVG image; the chosen quarter is highlighted.
+	measure 'Spark Households' =
+			VAR Months = ADDCOLUMNS ( CALCULATETABLE ( DISTINCT ( 'Date'[month_number] ), REMOVEFILTERS ( 'Date' ) ), "@v", VAR m = 'Date'[month_number] RETURN CALCULATE ( [Households], REMOVEFILTERS ( 'Date' ), 'Date'[month_number] = m ) )
+			VAR Lo = MINX ( Months, [@v] )
+			VAR Hi = MAXX ( Months, [@v] )
+			VAR Points = ADDCOLUMNS ( Months, "@x", 4 + ( 'Date'[month_number] - 1 ) * 192 / 11, "@y", 32 - 26 * DIVIDE ( [@v] - Lo, Hi - Lo, 0.5 ) )
+			VAR Chosen = DISTINCT ( 'Date'[month_number] )
+			VAR Line = CONCATENATEX ( Points, FORMAT ( [@x], "0.0", "en-US" ) & "," & FORMAT ( [@y], "0.0", "en-US" ), " ", 'Date'[month_number] )
+			VAR Part = CONCATENATEX ( FILTER ( Points, 'Date'[month_number] IN Chosen ), FORMAT ( [@x], "0.0", "en-US" ) & "," & FORMAT ( [@y], "0.0", "en-US" ), " ", 'Date'[month_number] )
+			VAR LastPoint = TOPN ( 1, FILTER ( Points, 'Date'[month_number] IN Chosen ), 'Date'[month_number], DESC )
+			RETURN "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 36'><polygon points='4,36 " & Line & " 196,36' fill='%23F1F5F9'/><polyline points='" & Line & "' fill='none' stroke='%23CBD5E1' stroke-width='2' stroke-linejoin='round'/><polyline points='" & Part & "' fill='none' stroke='%230F766E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><circle cx='" & FORMAT ( MAXX ( LastPoint, [@x] ), "0.0", "en-US" ) & "' cy='" & FORMAT ( MAXX ( LastPoint, [@y] ), "0.0", "en-US" ) & "' r='4' fill='%230F766E' stroke='white' stroke-width='1.5'/></svg>"
+		displayFolder: Mini trends
+		lineageTag: 723713a0-8b75-53b8-b3ba-839dfc26b139
+		dataCategory: ImageUrl
+
+	/// Mini trend of Discount Rate % by month, all year, as an SVG image; the chosen quarter is highlighted.
+	measure 'Spark Discount Rate' =
+			VAR Months = ADDCOLUMNS ( CALCULATETABLE ( DISTINCT ( 'Date'[month_number] ), REMOVEFILTERS ( 'Date' ) ), "@v", VAR m = 'Date'[month_number] RETURN CALCULATE ( [Discount Rate %], REMOVEFILTERS ( 'Date' ), 'Date'[month_number] = m ) )
+			VAR Lo = MINX ( Months, [@v] )
+			VAR Hi = MAXX ( Months, [@v] )
+			VAR Points = ADDCOLUMNS ( Months, "@x", 4 + ( 'Date'[month_number] - 1 ) * 192 / 11, "@y", 32 - 26 * DIVIDE ( [@v] - Lo, Hi - Lo, 0.5 ) )
+			VAR Chosen = DISTINCT ( 'Date'[month_number] )
+			VAR Line = CONCATENATEX ( Points, FORMAT ( [@x], "0.0", "en-US" ) & "," & FORMAT ( [@y], "0.0", "en-US" ), " ", 'Date'[month_number] )
+			VAR Part = CONCATENATEX ( FILTER ( Points, 'Date'[month_number] IN Chosen ), FORMAT ( [@x], "0.0", "en-US" ) & "," & FORMAT ( [@y], "0.0", "en-US" ), " ", 'Date'[month_number] )
+			VAR LastPoint = TOPN ( 1, FILTER ( Points, 'Date'[month_number] IN Chosen ), 'Date'[month_number], DESC )
+			RETURN "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 36'><polygon points='4,36 " & Line & " 196,36' fill='%23F1F5F9'/><polyline points='" & Line & "' fill='none' stroke='%23CBD5E1' stroke-width='2' stroke-linejoin='round'/><polyline points='" & Part & "' fill='none' stroke='%230F766E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><circle cx='" & FORMAT ( MAXX ( LastPoint, [@x] ), "0.0", "en-US" ) & "' cy='" & FORMAT ( MAXX ( LastPoint, [@y] ), "0.0", "en-US" ) & "' r='4' fill='%230F766E' stroke='white' stroke-width='1.5'/></svg>"
+		displayFolder: Mini trends
+		lineageTag: 10f9d983-9658-56f9-8c81-dea395a7c209
+		dataCategory: ImageUrl
+
 	column business_date
 		dataType: dateTime
 		isHidden

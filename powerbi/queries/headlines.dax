@@ -1,0 +1,31 @@
+// The page headlines (Narrative measures) as text, one row per headline and filter.
+// The result is stored in reports/powerbi_headlines.json; tests/test_report_pages.py checks
+// every number in it against the reconciled values.
+EVALUATE
+UNION (
+    SELECTCOLUMNS (
+        GENERATE (
+            FILTER ( DISTINCT ( 'Date'[quarter_name] ), 'Date'[quarter_name] <> "Q1 2017" ),
+            VAR q = 'Date'[quarter_name]
+            RETURN
+                {
+                    ( "overview/" & q, CALCULATE ( [Headline Overview] ) ),
+                    ( "drivers/" & q, CALCULATE ( [Headline Drivers] ) ),
+                    ( "stores/" & q, CALCULATE ( [Headline Stores] ) )
+                }
+        ),
+        "Key", [Value1], "Value", [Value2]
+    ),
+    SELECTCOLUMNS (
+        {
+            ( "customers", [Headline Customers] ),
+            ( "products", [Headline Products] ),
+            ( "promotions", [Headline Promotions] ),
+            ( "department/GROCERY", CALCULATE ( [Headline Department], 'Product'[department] = "GROCERY" ) ),
+            ( "segment/At risk, Q4 2017",
+                CALCULATE ( [Headline Segment], 'RFM Migration'[to_segment] = "3. At risk", 'Date'[quarter_name] = "Q4 2017" ) )
+        },
+        "Key", [Value1], "Value", [Value2]
+    )
+)
+ORDER BY [Key]

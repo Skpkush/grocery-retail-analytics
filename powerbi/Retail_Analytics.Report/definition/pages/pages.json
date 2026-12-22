@@ -10,7 +10,8 @@
     "recommendations",
     "department_detail",
     "segment_movement",
-    "campaign_type_detail"
+    "campaign_type_detail",
+    "tooltip_department"
   ],
   "activePageName": "executive_overview"
 }

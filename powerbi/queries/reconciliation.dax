@@ -2,8 +2,9 @@
 // keyed like reports/powerbi_dax_results.json. The original 58 from Release 1 come first, then
 // the R3-02 measures: Time Comparison, the partial-week rule, the revenue bridge and RFM
 // migration; then the R3-04 pages: every department's Q4 change, stores, where at-risk
-// households came from, and each campaign type's launch effect and placebo. Runs unchanged on the Import model (Power BI Desktop) and the Direct Lake model
-// (Fabric). powerbi/tools/dax_results.py writes the result to the JSON, and
+// households came from, and each campaign type's launch effect and placebo; then the R3-05 redesign: each quarter's
+// household change and each segment's share of households. Runs unchanged on the Import model
+// (Power BI Desktop) and the Direct Lake model (Fabric). powerbi/tools/dax_results.py writes the result to the JSON, and
 // `python -m retail.reconcile` compares it with SQL.
 DEFINE
 VAR Overall =
@@ -202,6 +203,18 @@ VAR Campaigns =
         ),
         "Key", [Value1], "Value", [Value2]
     )
+VAR Redesign =
+    UNION (
+        SELECTCOLUMNS (
+            FILTER ( DISTINCT ( 'Date'[quarter_name] ), 'Date'[quarter_name] <> "Q1 2017" ),
+            "Key", "redesign/" & 'Date'[quarter_name] & "/Households QoQ %", "Value", CALCULATE ( [Households QoQ %] )
+        ),
+        SELECTCOLUMNS (
+            FILTER ( DISTINCT ( Household[rfm_segment] ), NOT ISBLANK ( [Households] ) ),
+            "Key", "redesign/" & Household[rfm_segment] & "/Segment Household Share %",
+            "Value", CALCULATE ( [Segment Household Share %] )
+        )
+    )
 EVALUATE
 UNION (
     SELECTCOLUMNS ( Overall, "Key", [Value1], "Value", [Value2] ),
@@ -211,7 +224,7 @@ UNION (
     SELECTCOLUMNS ( BridgeTotals, "Key", [Value1], "Value", [Value2] ),
     BridgeDepartments, MigrationAtRisk,
     SELECTCOLUMNS ( Migration, "Key", [Value1], "Value", [Value2] ),
-    DepartmentChange, StoreRows, PriorSegment, Campaigns,
+    DepartmentChange, StoreRows, PriorSegment, Campaigns, Redesign,
     SELECTCOLUMNS ( StoreTotals, "Key", [Value1], "Value", [Value2] )
 )
 ORDER BY [Key]

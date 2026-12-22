@@ -14,7 +14,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#F8FAFC'"
+                    "Value": "'#EEF2F6'"
                   }
                 }
               }
@@ -38,7 +38,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#F8FAFC'"
+                    "Value": "'#EEF2F6'"
                   }
                 }
               }
@@ -52,6 +52,16 @@
     {
       "source": "quarter",
       "target": "by_month",
+      "type": "NoFilter"
+    },
+    {
+      "source": "scatter",
+      "target": "headline",
+      "type": "NoFilter"
+    },
+    {
+      "source": "stores",
+      "target": "headline",
       "type": "NoFilter"
     }
   ]

@@ -18,14 +18,18 @@ SQL in [`reports/reconciliation.md`](../reports/reconciliation.md).
 | 7. Business Recommendations | What should be done, and how sure are we? | |
 | Department Detail, Segment Movement, Campaign Type Detail | Hidden pages, reached by drill-through | Back button, top right |
 
-Revenue Drivers and Store Performance share one **Quarter** slicer: choosing a quarter on one page
-sets it on the other. It starts at Q4 2017. Q1 isn't offered, because the data has no quarter before it.
+Executive Overview, Revenue Drivers and Store Performance share one **Quarter** slicer: choosing a
+quarter on one page sets it on the others. It starts at Q4 2017. Q1 isn't offered, because the data has no quarter before it.
+
+Each page title is a question. The green sentence under it is the answer, written by DAX from the
+numbers in the filter, so it changes when you choose another quarter. On Executive Overview, the five
+buttons above the trend change what it measures.
 
 ## Three journeys
 
 ### 1. Where did Q4 growth come from?
 
-1. **Executive Overview.** Q4 sales are up 6.2% on Q3, with 1.1% fewer transactions and a basket worth 7.4% more.
+1. **Executive Overview.** Q4 sales are up 6.2% on Q3, with 1.1% fewer trips and 7.4% more spent on each.
 2. Open **Revenue Drivers**. Sales rose by **+$64,390**. Fewer trips took away **−$11,909**; more spent per trip added **+$76,299**.
 3. Read the department chart. **GROCERY** rose +$39,965 and **DRUG GM** +$24,172, together about the whole rise. PRODUCE fell by $5,290 and MEAT-PCKGD by $4,138. Every department added up gives the +$64,390.
 4. Right-click **GROCERY** > **Drill through** > **Department Detail** for its categories and weekly sales. The quarter comes with you.
@@ -74,16 +78,18 @@ to "Launch effect" and hide the placebo.
 
 ## Tooltips
 
-Hover over any chart for the measures behind it.
+Hover over any chart for the measures behind it. On Revenue Drivers and Product Analytics, a department
+bar opens a small page: its sales, year trend, reach, own-brand share and discount rate.
 
 | Chart | The tooltip adds |
 |---|---|
-| Sales change by department | Net sales, and the trips and basket value effects |
-| Trips and basket value effect, every quarter | Total change and net sales |
-| Households by RFM segment | Share that moved in during the month |
-| Reach and basket value by store | Net sales vs the prior quarter, trips per household |
-| Net sales by department (stores) | Change vs the prior quarter, own-brand share, discount rate |
-| Net sales by month (stores) | Transactions, households, change vs the prior month |
+| What moved sales? | Net sales, and the trips and basket value effects |
+| How did sales move through the year? | Trips and spend per trip |
+| Trips or spend per trip? | Total change and net sales |
+| Which customers were left? | Share that moved in during the month |
+| Reach against spend per trip | Net sales vs the prior quarter, trips per household |
+| What do they buy there? | Change vs the prior quarter, own-brand share, discount rate |
+| How do sales move month by month? | Trips, households, change vs the prior month |
 | Segment a month earlier | Share of the segment |
 | Effect per household per week | 95% interval and p-value |
 

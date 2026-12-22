@@ -52,6 +52,26 @@ table 'Campaign Tests'
 		displayFolder: Formatting
 		lineageTag: 417f11ee-88f7-43d6-86e0-48a0dcde05e1
 
+	/// Low end of the test's 95% interval, for the interval bars.
+	measure 'Effect CI Low' = SELECTEDVALUE ( 'Campaign Tests'[ci_low] )
+		formatString: \$#,0.00;-\$#,0.00
+		displayFolder: Campaign test
+		lineageTag: 8d93b1bf-95bb-527c-87a8-d032a60be332
+
+	/// High end of the test's 95% interval, for the interval bars.
+	measure 'Effect CI High' = SELECTEDVALUE ( 'Campaign Tests'[ci_high] )
+		formatString: \$#,0.00;-\$#,0.00
+		displayFolder: Campaign test
+		lineageTag: a3d846a3-f1ea-5034-8415-d4043fba5dc8
+
+	/// Page headline for Promotion Effectiveness. States an association for promotions and what the placebo shows for campaigns.
+	measure 'Headline Promotions' =
+			VAR Types = COUNTROWS ( ALL ( 'Campaign Tests'[campaign_type] ) )
+			VAR Failing = COUNTROWS ( FILTER ( ALL ( 'Campaign Tests'[campaign_type] ), [Placebo Check] = "Fails" ) ) + 0
+			RETURN "Products sold more in promoted weeks. Campaign effects can't be read: " & Failing & " of " & Types & " campaign types fail the placebo check."
+		displayFolder: Narrative
+		lineageTag: 6bea5964-7df8-5765-b91f-81eb5e7e8fbe
+
 	column campaign_type
 		dataType: string
 		lineageTag: c45936de-2e22-4de2-a07e-42893395ec73

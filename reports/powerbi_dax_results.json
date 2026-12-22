@@ -1,5 +1,5 @@
 {
-  "_about": "DAX measure values returned by the live Import model (Retail_Analytics.pbip, Power BI Desktop 2.161) on 2026-12-22 after a full refresh, with the R3-04 measures, from powerbi/queries/reconciliation.dax. Compared with SQL by `python -m retail.reconcile`.",
+  "_about": "DAX measure values returned by the live Import model in Power BI Desktop (ADOMD, 2026-12-22), from powerbi/queries/reconciliation.dax. Compared with SQL by `python -m retail.reconcile`.",
   "total": {
     "Net Sales": 4198539.71,
     "Baskets": 141180,
@@ -100,5 +100,16 @@
     "Q4 2017/367": {"Avg Basket Value": 39.11585421412326, "Households": 116, "Net Sales": 34343.72000000022, "Net Sales QoQ %": 0.07407164163793774, "Store Sales Share %": 0.031202776728161616},
     "Q4 2017/406": {"Avg Basket Value": 44.8090697674423, "Households": 47, "Net Sales": 25048.270000000248, "Net Sales QoQ %": 0.0562089557525372, "Store Sales Share %": 0.022757452490199417},
     "Q4 2017/all": {"Sales in Stores with 30+ Households %": 0.9148474604791458, "Stores with 30+ Households": 96, "Stores with Sales": 248}
+  },
+  "redesign": {
+    "1. Champions": {"Segment Household Share %": 0.20794487231455208},
+    "2. Loyal": {"Segment Household Share %": 0.2626672071341711},
+    "3. At risk": {"Segment Household Share %": 0.12890149979732468},
+    "4. New / occasional": {"Segment Household Share %": 0.06688285366842318},
+    "5. Lapsed": {"Segment Household Share %": 0.2715849209566275},
+    "6. Needs attention": {"Segment Household Share %": 0.0620186461289015},
+    "Q2 2017": {"Households QoQ %": 0.010577346848832084},
+    "Q3 2017": {"Households QoQ %": 0.009594417793283908},
+    "Q4 2017": {"Households QoQ %": 0.0021598272138228943}
   }
 }
