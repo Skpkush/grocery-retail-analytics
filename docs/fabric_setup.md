@@ -31,6 +31,14 @@ Lakehouse tables with three-part names (`models/staging/_sources.yml`).
 
 ## Steps
 
+### 0. A work account, if you only have a personal email
+Fabric needs a work or school account, so a Gmail or Outlook.com address cannot sign up directly. This route is described in answers on Microsoft's own forum ([Q&A 1](https://learn.microsoft.com/en-us/answers/questions/5911904/how-to-get-access-to-ms-fabric-if-i-dont-have-a-co), [Q&A 2](https://learn.microsoft.com/en-us/answers/questions/5955914/unable-to-sign-up-for-microsoft-fabric-free-trial)). It has not been tried for this project yet:
+1. Create an Azure account with the personal email. This creates your own Microsoft Entra directory. Azure may ask for a phone number and a payment card.
+2. In the Azure portal, under Microsoft Entra ID → Users, create a user such as `fabric@<directory>.onmicrosoft.com`.
+3. Sign in to `app.fabric.microsoft.com` as that user, in a private browser window, and start the trial (step 1).
+
+Microsoft does not guarantee a trial for every directory, and says new ones may be limited to F4 ([Fabric trial](https://learn.microsoft.com/en-us/fabric/fundamentals/fabric-trial)). Use the same `onmicrosoft.com` user for `az login`.
+
 ### 1. Capacity
 - Use a **Fabric trial** for R2-07 and R2-08. It lasts 60 days and is an F4 or F64 capacity ([Fabric trial](https://learn.microsoft.com/en-us/fabric/fundamentals/fabric-trial)).
 - After the trial, create an **F2** capacity in Azure and keep it **paused** when idle (see Cost controls).
@@ -76,10 +84,20 @@ Get-Content .env | Where-Object { $_ -match '^[A-Z_]+=.+' } | ForEach-Object { $
 
 ### 5. Local tools, for running dbt against Fabric
 - `pip install -r requirements.txt -r requirements-fabric.txt`. This installs dbt-fabric and the Delta writer.
-- **ODBC Driver 18 for SQL Server.** dbt-fabric connects through it.
-- **Azure CLI** with `az login`, for `FABRIC_AUTH=cli` and for loading without a secret.
+- No separate ODBC driver: dbt-fabric 1.12 uses `mssql-python`, which brings its own.
+- **Azure CLI**, for `FABRIC_AUTH=cli` and for loading without a secret. Install it, open a new terminal, then sign in as the Fabric user. The option is for a user with no Azure subscription.
+
+```powershell
+winget install --exact --id Microsoft.AzureCLI
+```
+```powershell
+az login --allow-no-subscriptions
+```
 
 ### 6. First run (R2-07, run by the project owner)
+
+For this run, sign in as yourself (`FABRIC_AUTH=cli`). The service principal in step 3 is only needed for the scheduled load.
+Load `.env` first (step 4), with the project's virtual environment active.
 
 ```powershell
 $env:PYTHONPATH = "src"; python -m retail.ingest
@@ -94,8 +112,18 @@ dbt deps; dbt source freshness --target fabric
 $env:PYTHONPATH = "src"; python -m retail.release --target fabric
 ```
 
-Then compare the Warehouse with the DuckDB baseline for R2-07 parity. The recovery
-rehearsal (R2-08) follows `docs/recovery.md`, with `--rehearse-fault-after`.
+Then compare every published table, and the 23 control totals, with the DuckDB build.
+This only reads from Fabric:
+
+```powershell
+$env:PYTHONPATH = "src"; python scripts/fabric_parity.py --out evidence/02_fabric_run/parity.md
+```
+
+If dbt reports an invalid object name for a Lakehouse table straight after the load, the
+SQL analytics endpoint may not have caught up with the new Delta files. Open the endpoint
+in Fabric, refresh it, and run the command again.
+
+The recovery rehearsal (R2-08) follows `docs/recovery.md`, with `--rehearse-fault-after`.
 
 ## Access matrix
 
@@ -145,4 +173,5 @@ Least privilege: each identity has only the access its job needs, on this one wo
 | `scripts/check_no_credentials.py --history` (CI) | No credential format and no literal secret value in any tracked file. No credential format in any line ever committed on any branch. No secret file (`.env`, `*.pem`, `*.pfx`...) tracked. |
 | `tests/test_no_credentials.py` | The scanner finds planted secrets of each kind (including one committed and then removed), and passes references such as `{{ env_var(...) }}` and `${{ secrets.X }}`. `profiles.yml` takes every Fabric value from the environment. `.env.example` lists every setting with no secret value. |
 | `tests/test_fabric_load.py` | The scheduled load takes credentials only from `secrets.*` and locations only from `vars.*`, and can only read the repository. |
+| `scripts/fabric_parity.py` (`tests/test_fabric_parity.py`) | After a run: every published table and control total on Fabric equals the DuckDB build. The tests use a stand-in connection, not Fabric. |
 | `scripts/fabric_compile_offline.py` | Models, tests, snapshots and the release batch compile for Fabric with no connection. |

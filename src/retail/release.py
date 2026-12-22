@@ -96,7 +96,9 @@ def run(target: str | None = None, stage_only: bool = False, extra: list[str] | 
     release = Release(f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{_git_sha()}", target)
     logger.info("release %s: staged build and tests", release.release_id)
 
-    build = _dbt(["build", "--vars", json.dumps({"release_stage": True})], target, extra)
+    # Unit tests are DuckDB SQL fixtures (R2-01): they run on DuckDB and in CI, not on Fabric.
+    skip = ["--exclude-resource-type", "unit_test"] if target == "fabric" else []
+    build = _dbt(["build", *skip, "--vars", json.dumps({"release_stage": True})], target, extra)
     _results(release, extra)
     if build.returncode != 0 or release.failed_nodes or release.skipped:
         release.status = "blocked"
