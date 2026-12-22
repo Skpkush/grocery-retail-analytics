@@ -1,0 +1,17 @@
+Fabric: cast(cast(cast(v.moment as datetime2(6)) as datetime2(6)) at time zone 'UTC' at time zone 'Eastern Standard Time' as datetime2(6))
+
+  2017-01-01 04:59:59 UTC -> 2016-12-31 23:59:59 in the store
+  2017-01-01 05:00:00 UTC -> 2017-01-01 00:00:00 in the store
+  2017-03-12 06:45:00 UTC -> 2017-03-12 01:45:00 in the store
+  2017-03-12 07:00:00 UTC -> 2017-03-12 03:00:00 in the store
+  2017-03-13 03:59:59 UTC -> 2017-03-12 23:59:59 in the store
+  2017-03-13 04:00:00 UTC -> 2017-03-13 00:00:00 in the store
+  2017-11-05 05:45:00 UTC -> 2017-11-05 01:45:00 in the store
+  2017-11-05 06:00:00 UTC -> 2017-11-05 01:00:00 in the store
+  2017-11-06 04:59:59 UTC -> 2017-11-05 23:59:59 in the store
+  2017-11-06 05:00:00 UTC -> 2017-11-06 00:00:00 in the store
+  2018-01-01 04:59:59 UTC -> 2017-12-31 23:59:59 in the store
+  2018-01-01 05:00:00 UTC -> 2018-01-01 00:00:00 in the store
+
+2,778 moments checked against Python's time zone database: 0 wrong
+

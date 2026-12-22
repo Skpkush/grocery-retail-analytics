@@ -55,7 +55,10 @@ fixture instead of the full data), **pending** or **blocked**.
 | F04 | R2 | passed (CI sample, full data and Fabric): an incremental run misses an old correction, a full refresh equals a clean rebuild; full refresh is now the default for releases on Fabric | `02_backfill/README.md`, `../tests/test_backfill.py` |
 | F05 | R1 | passed (CI sample and full data) | `01_baseline/failure_tests.md` |
 | F06 | R1, R2 | passed (CI sample and Fabric): unknown product quarantined, a missing field or negative amount blocks the build. Several bad rows passed before two tests were added | `02_bad_rows/README.md`, `../tests/test_bad_rows.py` |
+| F07 | R1 | passed (full data, DuckDB and Fabric): 0 of 1,469,307 sales in the wrong retail week; both engines right at 2,778 midnights and clock-change moments | `02_store_time/README.md`, `../tests/test_store_time.py` |
 | F08 | R1 | passed (CI sample and full data) | `01_baseline/rfm_migration.md` |
+| F09 | R2 | passed (CI sample; also rehearsed on Fabric in R2-08) | `02_release/README.md`, `02_recovery/README.md` |
+| F10 | R3 | passed (Power BI Desktop, 183 of 183 values; not yet in the Fabric service) | `03_rls/README.md` |
 
 ## Plan changes
 
