@@ -59,6 +59,7 @@ fixture instead of the full data), **pending** or **blocked**.
 | F08 | R1 | passed (CI sample and full data) | `01_baseline/rfm_migration.md` |
 | F09 | R2 | passed (CI sample; also rehearsed on Fabric in R2-08) | `02_release/README.md`, `02_recovery/README.md` |
 | F10 | R3 | passed (Power BI Desktop, 183 of 183 values; not yet in the Fabric service) | `03_rls/README.md` |
+| F11 | R3 | passed (full data and CI sample): 9 of 9 altered promotion outputs caught by a recomputation from the raw files; 6 went unnoticed before | `03_promotion_check/README.md`, `../tests/test_promotion_check.py` |
 
 ## Plan changes
 
