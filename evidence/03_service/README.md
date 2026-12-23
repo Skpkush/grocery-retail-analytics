@@ -16,7 +16,7 @@ real second account: denied, no store, and one store. Still to do: the 3-minute 
 | The same user, report shared, no store mapped | **Sees nothing**: 37 of 37 values match SQL | `access/2_no_store.png`, `access/viewer_no_store.md` |
 | The same user with store 367 mapped | **Sees only store 367**: 37 of 37 values match SQL | `access/3` to `access/5`, `access/viewer_store_367.md` |
 | Store 367 taken away again | Back to nothing 17 s later: 37 of 37 | `access/viewer_no_store.md` |
-| Warehouse still equals the DuckDB build, after the tests | **Not finished yet**: the first run lost its connection, the second was interrupted | |
+| Warehouse still equals the DuckDB build, after the tests | 38 of 38 tables, 23 of 23 control totals | `access/parity_after_test.md` |
 
 The images in `pages/` are the service's own PDF export of the published report, not browser captures. The
 Segment Movement and Campaign Type drill-throughs were checked in Desktop only.
