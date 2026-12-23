@@ -30,7 +30,7 @@ Read these in order. After each, close it and say out loud what it does.
 2. Check it:
 
    ```powershell
-   python scripts/check_bridge.py evidence/01_checkpoint/my_bridge.sql --log
+   .venv\Scripts\python scripts/check_bridge.py evidence/01_checkpoint/my_bridge.sql --log
    ```
 
    It prints PASS or FAIL for the change, each effect and whether the effects add up,
@@ -62,16 +62,18 @@ Write `notes.md` in this folder:
 - The answer to the gate's interview check: *Could falling trip counts and rising
   sales happen together? Show the numbers.*
 
-Then add the R1-11 row to `evidence/index.md` yourself.
+Then update the R1-11 row in `evidence/index.md` yourself.
 
 ## 5. Gate 1 and the tag
 
 Gate 1 needs every test green on the full data and the sample (done on 17 Dec,
 `evidence/02_gate1/summary.md`), R1-11 passed, and v2.1 tagged. When R1-11 is done,
-open `powerbi/Retail_Analytics.pbip` once to check the reworded pages, then:
+open `powerbi/Retail_Analytics.pbip` once to check the reworded pages and merge the
+Release 1 pull request. Tag the merged `main`, not a later release branch:
 
 ```powershell
-git tag -a v2.1 -m "Release 1: DA case study"
+git fetch origin
+git tag -a v2.1 origin/main -m "Release 1: DA case study"
 ```
 
-Pushing the branch and the tag is your call.
+Pushing the tag is your call.

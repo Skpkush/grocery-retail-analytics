@@ -6,5 +6,5 @@
 -- Build it from fct_sales, fct_baskets and dim_date. The checker refuses
 -- mart_revenue_bridge, int_* models and kpi_by_quarter.
 --
--- Check it:   python scripts/check_bridge.py evidence/01_checkpoint/my_bridge.sql --log
+-- Check it:   .venv\Scripts\python scripts/check_bridge.py evidence/01_checkpoint/my_bridge.sql --log
 
