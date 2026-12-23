@@ -48,6 +48,12 @@ fixture instead of the full data), **pending** or **blocked**.
 | R3-05 | Report speed in Power BI Desktop: Performance Analyzer on all ten pages, and every query on its own, 5 cold and 5 warm runs each | passed in Desktop: **median page 323 ms** with an empty cache (target 3 s), **typical visual 228 ms** (target 500 ms). One miss: the page 1 KPI card, 507 ms with an empty cache. DAX Studio isn't installed, so the queries were timed through ADOMD. Timed in the Fabric service under R3-06 | `../reports/performance.md`, `03_performance/README.md`, `../tests/test_performance.py` |
 | R3-06 | Publish to the Fabric service; row-level security as a viewer and a denied user; screenshots; 3-minute video | **in progress**: the Direct Lake model and the report are published to the private workspace, and the published model returns **170 of 170 values equal to SQL**. The first check found a measure that was wrong on Direct Lake only; fixed. All seven main pages open in the browser, **median 0.6 s, slowest 1.9 s** over 30 opens (target 3 s). Access tested with a real second account: **denied** without a share, **nothing** without a store, **only store 367** when mapped (37 of 37 values equal to SQL each time). The test showed the report breaking for a single store; fixed. The video is pending | `03_service/README.md`, `03_service/values.md`, `03_service/access/`, `../scripts/publish_report.py`, `../scripts/service_access.py`, `../tests/test_publish_report.py`, `../tests/test_service_access.py`, `../tests/test_report_scales.py` |
 
+## Release 4: hand-over
+
+| Task | What | Status | Evidence |
+|---|---|---|---|
+| Reproduce | Rebuild from a clean checkout, following the README | passed on the sample: 254 of 257 dbt nodes passed, with 0 errors and 1 expected warning. The clean copy found a test that failed only after `pip install -e .`, and a wrong warning count in the README; both fixed | `04_reproduce/README.md`, `04_reproduce/clean_checkout.log` |
+
 ## Failure test matrix
 
 | ID | Release | Status | Where |
