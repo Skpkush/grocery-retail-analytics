@@ -15,8 +15,8 @@ The copilot is a differentiator, not the centre of the project. It may only:
 | Type | Question | Route | Response (start) |
 | --- | --- | --- | --- |
 | Approved metric | Which categories are bought together? | `sql` | **Answer:** ONIONS / POTATOES leads on lift (4.59). \| category_a \| category_b \| baskets_together \| support_pct \| confidence_a_to_b_pct \| lift \| \| --- \| --- \| --- \| --- \| ... |
-| Association, with caveat | Are coupons incremental? | `both` | **Bottom line:** About half of coupon redemptions go to households already buying the product. 50.6% of 2,046 scored redemptions (95% CI 48.5-52.8%) came from households ... |
-| Effect not identified | Do campaigns have an impact on spend? | `both` | **Bottom line:** The data cannot show whether campaigns increase spending. Difference-in-differences against the 910 never-targeted households fails its placebo test for ... |
+| Association, with caveat | Are coupons incremental? | `both` | **Bottom line:** Half of coupon redemptions follow a purchase of something the coupon covers; for the redeemed product itself it is about a quarter. 50.6% of 2,046 redemp... |
+| Effect not identified | Do campaigns have an impact on spend? | `both` | **Bottom line:** Campaign effects cannot be measured with this data: 3 of 3 campaign types fail the pre-launch check. Type C shows +$3.12 per household per week at launch... |
 | Unsupported metric | What is our profit margin by department? | `unsupported` | I can't answer that from this data. The dataset has no product costs, so margin and profit cannot be calculated. Sales, discounts and own-brand share are available instea... |
 | Outside the data | What were sales in 2019? | `unsupported` | I can't answer that from this data. The data covers 2017 only (one trading year), so other years cannot be answered. I can answer questions about: sales by quarter, week ... |
 | No approved analysis | Which colour sells best? | `unsupported` | I couldn't find this in the approved analyses or the documentation, so I won't guess. I can answer questions about: sales by quarter, week or department; top products and... |

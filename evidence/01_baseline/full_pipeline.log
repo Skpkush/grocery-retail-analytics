@@ -1,0 +1,337 @@
+2026-12-13 18:00:39,565 INFO 1/6 extract
+2026-12-13 18:00:39,930 INFO 2/6 land
+2026-12-13 18:00:40,128 INFO landed transactions           (up to date)
+2026-12-13 18:00:40,207 INFO landed promotions             (up to date)
+2026-12-13 18:00:40,218 INFO landed products               (up to date)
+2026-12-13 18:00:40,228 INFO landed demographics           (up to date)
+2026-12-13 18:00:40,238 INFO landed campaigns              (up to date)
+2026-12-13 18:00:40,251 INFO landed campaign_descriptions  (up to date)
+2026-12-13 18:00:40,340 INFO landed coupons                (up to date)
+2026-12-13 18:00:40,368 INFO landed coupon_redemptions     (up to date)
+2026-12-13 18:00:40,369 INFO 3/6 transform and test (dbt build)
+[0m12:30:57  Running with dbt=1.12.8
+[0m12:30:59  Registered adapter: duckdb=1.11.1
+[0m12:31:05  Found 28 models, 13 analyses, 103 data tests, 8 sources, 2 exposures, 951 macros, 6 unit tests
+[0m12:31:05  
+[0m12:31:05  Concurrency: 4 threads (target='dev')
+[0m12:31:05  
+[0m12:31:08  1 of 135 START sql table model main.dim_date ................................... [RUN]
+[0m12:31:08  2 of 135 START sql view model main.stg_completejourney__campaign_targets ....... [RUN]
+[0m12:31:08  3 of 135 START sql view model main.stg_completejourney__campaigns .............. [RUN]
+[0m12:31:08  4 of 135 START sql view model main.stg_completejourney__coupon_redemptions ..... [RUN]
+[0m12:31:09  2 of 135 OK created sql view model main.stg_completejourney__campaign_targets .. [[32mOK[0m in 1.52s]
+[0m12:31:09  8 of 135 START unit_test stg_completejourney__coupons::test_duplicate_coupon_rows_are_merged  [RUN]
+[0m12:31:10  3 of 135 OK created sql view model main.stg_completejourney__campaigns ......... [[32mOK[0m in 1.88s]
+[0m12:31:10  4 of 135 OK created sql view model main.stg_completejourney__coupon_redemptions  [[32mOK[0m in 1.90s]
+[0m12:31:10  5 of 135 START sql view model main.stg_completejourney__households ............. [RUN]
+[0m12:31:10  13 of 135 START unit_test stg_completejourney__products::test_fuel_and_gift_cards_are_flagged  [RUN]
+[0m12:31:10  1 of 135 OK created sql table model main.dim_date .............................. [[32mOK[0m in 2.04s]
+[0m12:31:10  6 of 135 START sql view model main.stg_completejourney__promotions ............. [RUN]
+[0m12:31:11  8 of 135 PASS stg_completejourney__coupons::test_duplicate_coupon_rows_are_merged  [[32mPASS[0m in 1.29s]
+[0m12:31:11  19 of 135 START sql view model main.stg_completejourney__coupons ............... [RUN]
+[0m12:31:11  13 of 135 PASS stg_completejourney__products::test_fuel_and_gift_cards_are_flagged  [[32mPASS[0m in 0.92s]
+[0m12:31:11  6 of 135 OK created sql view model main.stg_completejourney__promotions ........ [[32mOK[0m in 0.82s]
+[0m12:31:11  20 of 135 START sql view model main.stg_completejourney__products .............. [RUN]
+[0m12:31:11  21 of 135 START unit_test stg_completejourney__transactions::test_business_date_uses_store_local_time  [RUN]
+[0m12:31:11  5 of 135 OK created sql view model main.stg_completejourney__households ........ [[32mOK[0m in 1.07s]
+[0m12:31:11  7 of 135 START test assert_required_sources_not_empty .......................... [RUN]
+[0m12:31:11  19 of 135 OK created sql view model main.stg_completejourney__coupons .......... [[32mOK[0m in 0.84s]
+[0m12:31:11  9 of 135 START test dbt_utils_unique_combination_of_columns_stg_completejourney__campaign_targets_campaign_id__household_id  [RUN]
+[0m12:31:12  7 of 135 PASS assert_required_sources_not_empty ................................ [[32mPASS[0m in 0.56s]
+[0m12:31:12  10 of 135 START test accepted_values_stg_completejourney__campaigns_campaign_type__Type_A__Type_B__Type_C  [RUN]
+[0m12:31:12  21 of 135 PASS stg_completejourney__transactions::test_business_date_uses_store_local_time  [[32mPASS[0m in 0.97s]
+[0m12:31:12  28 of 135 START sql view model main.stg_completejourney__transactions .......... [RUN]
+[0m12:31:12  9 of 135 PASS dbt_utils_unique_combination_of_columns_stg_completejourney__campaign_targets_campaign_id__household_id  [[32mPASS[0m in 0.49s]
+[0m12:31:12  20 of 135 OK created sql view model main.stg_completejourney__products ......... [[32mOK[0m in 1.27s]
+[0m12:31:12  11 of 135 START test not_null_stg_completejourney__campaigns_campaign_id ....... [RUN]
+[0m12:31:12  12 of 135 START test unique_stg_completejourney__campaigns_campaign_id ......... [RUN]
+[0m12:31:12  10 of 135 PASS accepted_values_stg_completejourney__campaigns_campaign_type__Type_A__Type_B__Type_C  [[32mPASS[0m in 0.36s]
+[0m12:31:12  14 of 135 START test not_null_stg_completejourney__coupon_redemptions_redemption_date  [RUN]
+[0m12:31:12  11 of 135 PASS not_null_stg_completejourney__campaigns_campaign_id ............. [[32mPASS[0m in 0.40s]
+[0m12:31:12  14 of 135 PASS not_null_stg_completejourney__coupon_redemptions_redemption_date  [[32mPASS[0m in 0.28s]
+[0m12:31:12  12 of 135 PASS unique_stg_completejourney__campaigns_campaign_id ............... [[32mPASS[0m in 0.42s]
+[0m12:31:12  15 of 135 START test dbt_expectations_expect_table_row_count_to_equal_dim_date_365  [RUN]
+[0m12:31:13  16 of 135 START test dbt_utils_accepted_range_dim_date_retail_week__53__1 ...... [RUN]
+[0m12:31:13  17 of 135 START test not_null_dim_date_date_key ................................ [RUN]
+[0m12:31:13  28 of 135 OK created sql view model main.stg_completejourney__transactions ..... [[32mOK[0m in 1.09s]
+[0m12:31:13  15 of 135 PASS dbt_expectations_expect_table_row_count_to_equal_dim_date_365 ... [[32mPASS[0m in 0.35s]
+[0m12:31:13  16 of 135 PASS dbt_utils_accepted_range_dim_date_retail_week__53__1 ............ [[32mPASS[0m in 0.33s]
+[0m12:31:13  17 of 135 PASS not_null_dim_date_date_key ...................................... [[32mPASS[0m in 0.27s]
+[0m12:31:13  18 of 135 START test unique_dim_date_date_key .................................. [RUN]
+[0m12:31:13  22 of 135 START test accepted_values_stg_completejourney__households_income_band__Under_35K__35_74K__75_124K__125K_  [RUN]
+[0m12:31:13  23 of 135 START test not_null_stg_completejourney__households_age_order ........ [RUN]
+[0m12:31:13  24 of 135 START test not_null_stg_completejourney__households_household_id ..... [RUN]
+[0m12:31:13  18 of 135 PASS unique_dim_date_date_key ........................................ [[32mPASS[0m in 0.50s]
+[0m12:31:13  25 of 135 START test not_null_stg_completejourney__households_income_order ..... [RUN]
+[0m12:31:13  23 of 135 PASS not_null_stg_completejourney__households_age_order .............. [[32mPASS[0m in 0.49s]
+[0m12:31:13  22 of 135 PASS accepted_values_stg_completejourney__households_income_band__Under_35K__35_74K__75_124K__125K_  [[32mPASS[0m in 0.50s]
+[0m12:31:14  24 of 135 PASS not_null_stg_completejourney__households_household_id ........... [[32mPASS[0m in 0.24s]
+[0m12:31:14  26 of 135 START test unique_stg_completejourney__households_household_id ....... [RUN]
+[0m12:31:14  27 of 135 START test dbt_utils_unique_combination_of_columns_stg_completejourney__coupons_coupon_upc__product_id__campaign_id  [RUN]
+[0m12:31:14  29 of 135 START test not_null_stg_completejourney__products_product_id ......... [RUN]
+[0m12:31:14  25 of 135 PASS not_null_stg_completejourney__households_income_order ........... [[32mPASS[0m in 0.41s]
+[0m12:31:14  30 of 135 START test unique_stg_completejourney__products_product_id ........... [RUN]
+[0m12:31:14  26 of 135 PASS unique_stg_completejourney__households_household_id ............. [[32mPASS[0m in 0.51s]
+[0m12:31:14  29 of 135 PASS not_null_stg_completejourney__products_product_id ............... [[32mPASS[0m in 0.40s]
+[0m12:31:14  31 of 135 START sql table model main.dim_campaign .............................. [RUN]
+[0m12:31:14  27 of 135 PASS dbt_utils_unique_combination_of_columns_stg_completejourney__coupons_coupon_upc__product_id__campaign_id  [[32mPASS[0m in 0.57s]
+[0m12:31:14  32 of 135 START test assert_derived_week_matches_source_week ................... [RUN]
+[0m12:31:14  33 of 135 START test not_null_stg_completejourney__transactions_basket_id ...... [RUN]
+[0m12:31:14  30 of 135 PASS unique_stg_completejourney__products_product_id ................. [[32mPASS[0m in 0.41s]
+[0m12:31:14  34 of 135 START test not_null_stg_completejourney__transactions_business_date .. [RUN]
+[0m12:31:14  33 of 135 PASS not_null_stg_completejourney__transactions_basket_id ............ [[32mPASS[0m in 0.24s]
+[0m12:31:14  35 of 135 START test not_null_stg_completejourney__transactions_household_id ... [RUN]
+[0m12:31:15  31 of 135 OK created sql table model main.dim_campaign ......................... [[32mOK[0m in 0.64s]
+[0m12:31:15  36 of 135 START test not_null_stg_completejourney__transactions_product_id ..... [RUN]
+[0m12:31:15  35 of 135 PASS not_null_stg_completejourney__transactions_household_id ......... [[32mPASS[0m in 0.41s]
+[0m12:31:15  37 of 135 START sql incremental model main.fct_promotions ...................... [RUN]
+[0m12:31:15  36 of 135 PASS not_null_stg_completejourney__transactions_product_id ........... [[32mPASS[0m in 0.24s]
+[0m12:31:15  38 of 135 START sql table model main.dim_coupon ................................ [RUN]
+[0m12:31:16  32 of 135 PASS assert_derived_week_matches_source_week ......................... [[32mPASS[0m in 1.89s]
+[0m12:31:16  39 of 135 START sql table model main.dim_product ............................... [RUN]
+[0m12:31:16  34 of 135 PASS not_null_stg_completejourney__transactions_business_date ........ [[32mPASS[0m in 1.93s]
+[0m12:31:16  38 of 135 OK created sql table model main.dim_coupon ........................... [[32mOK[0m in 1.20s]
+[0m12:31:16  40 of 135 START test accepted_values_dim_campaign_campaign_type__Type_A__Type_B__Type_C  [RUN]
+[0m12:31:16  41 of 135 START test dbt_utils_expression_is_true_dim_campaign_end_date_start_date  [RUN]
+[0m12:31:17  40 of 135 PASS accepted_values_dim_campaign_campaign_type__Type_A__Type_B__Type_C  [[32mPASS[0m in 0.53s]
+[0m12:31:17  41 of 135 PASS dbt_utils_expression_is_true_dim_campaign_end_date_start_date ... [[32mPASS[0m in 0.47s]
+[0m12:31:17  42 of 135 START test not_null_dim_campaign_campaign_id ......................... [RUN]
+[0m12:31:17  43 of 135 START test unique_dim_campaign_campaign_id ........................... [RUN]
+[0m12:31:17  42 of 135 PASS not_null_dim_campaign_campaign_id ............................... [[32mPASS[0m in 0.30s]
+[0m12:31:17  43 of 135 PASS unique_dim_campaign_campaign_id ................................. [[32mPASS[0m in 0.27s]
+[0m12:31:17  44 of 135 START test dbt_utils_unique_combination_of_columns_dim_coupon_coupon_upc__product_id__campaign_id  [RUN]
+[0m12:31:17  45 of 135 START test relationships_dim_coupon_campaign_id__campaign_id__ref_dim_campaign_  [RUN]
+[0m12:31:18  45 of 135 PASS relationships_dim_coupon_campaign_id__campaign_id__ref_dim_campaign_  [[32mPASS[0m in 0.52s]
+[0m12:31:18  46 of 135 START sql table model main.fct_campaign_targets ...................... [RUN]
+[0m12:31:18  44 of 135 PASS dbt_utils_unique_combination_of_columns_dim_coupon_coupon_upc__product_id__campaign_id  [[32mPASS[0m in 0.86s]
+[0m12:31:18  47 of 135 START sql table model main.fct_coupon_redemptions .................... [RUN]
+[0m12:31:19  39 of 135 OK created sql table model main.dim_product .......................... [[32mOK[0m in 2.83s]
+[0m12:31:19  49 of 135 START unit_test dim_household::test_households_without_survey_are_kept  [RUN]
+[0m12:31:20  46 of 135 OK created sql table model main.fct_campaign_targets ................. [[32mOK[0m in 1.65s]
+[0m12:31:20  55 of 135 START unit_test fct_sales::test_fct_sales_business_rules ............. [RUN]
+[0m12:31:20  47 of 135 OK created sql table model main.fct_coupon_redemptions ............... [[32mOK[0m in 1.98s]
+[0m12:31:21  48 of 135 START sql table model main.quarantine_transactions ................... [RUN]
+[0m12:31:21  55 of 135 PASS fct_sales::test_fct_sales_business_rules ........................ [[32mPASS[0m in 1.29s]
+[0m12:31:21  65 of 135 START sql incremental model main.fct_sales ........................... [RUN]
+[0m12:31:21  49 of 135 PASS dim_household::test_households_without_survey_are_kept .......... [[32mPASS[0m in 2.28s]
+[0m12:31:21  66 of 135 START sql table model main.dim_household ............................. [RUN]
+[0m12:31:26  37 of 135 OK created sql incremental model main.fct_promotions ................. [[32mOK[0m in 11.56s]
+[0m12:31:26  50 of 135 START test accepted_values_dim_product_brand__National__Private ...... [RUN]
+[0m12:31:27  66 of 135 OK created sql table model main.dim_household ........................ [[32mOK[0m in 5.38s]
+[0m12:31:27  48 of 135 OK created sql table model main.quarantine_transactions .............. [[32mOK[0m in 6.10s]
+[0m12:31:27  51 of 135 START test assert_uncategorized_products_within_limit ................ [RUN]
+[0m12:31:27  52 of 135 START test not_null_dim_product_product_category ..................... [RUN]
+[0m12:31:27  50 of 135 PASS accepted_values_dim_product_brand__National__Private ............ [[32mPASS[0m in 0.31s]
+[0m12:31:27  53 of 135 START test not_null_dim_product_product_id ........................... [RUN]
+[0m12:31:27  51 of 135 PASS assert_uncategorized_products_within_limit ...................... [[32mPASS[0m in 0.20s]
+[0m12:31:27  52 of 135 PASS not_null_dim_product_product_category ........................... [[32mPASS[0m in 0.21s]
+[0m12:31:27  54 of 135 START test unique_dim_product_product_id ............................. [RUN]
+[0m12:31:27  56 of 135 START test dbt_utils_unique_combination_of_columns_fct_campaign_targets_campaign_id__household_id  [RUN]
+[0m12:31:27  53 of 135 PASS not_null_dim_product_product_id ................................. [[32mPASS[0m in 0.33s]
+[0m12:31:27  57 of 135 START test not_null_fct_campaign_targets_household_id ................ [RUN]
+[0m12:31:27  56 of 135 PASS dbt_utils_unique_combination_of_columns_fct_campaign_targets_campaign_id__household_id  [[32mPASS[0m in 0.34s]
+[0m12:31:27  58 of 135 START test relationships_fct_campaign_targets_campaign_id__campaign_id__ref_dim_campaign_  [RUN]
+[0m12:31:27  54 of 135 PASS unique_dim_product_product_id ................................... [[32mPASS[0m in 0.40s]
+[0m12:31:27  57 of 135 PASS not_null_fct_campaign_targets_household_id ...................... [[32mPASS[0m in 0.19s]
+[0m12:31:27  59 of 135 START test assert_redeemed_coupons_exist ............................. [RUN]
+[0m12:31:27  60 of 135 START test assert_redemptions_from_targeted_households ............... [RUN]
+[0m12:31:28  58 of 135 PASS relationships_fct_campaign_targets_campaign_id__campaign_id__ref_dim_campaign_  [[32mPASS[0m in 0.32s]
+[0m12:31:28  61 of 135 START test not_null_fct_coupon_redemptions_redemption_date ........... [RUN]
+[0m12:31:28  60 of 135 PASS assert_redemptions_from_targeted_households ..................... [[32mPASS[0m in 0.26s]
+[0m12:31:28  62 of 135 START test relationships_fct_coupon_redemptions_campaign_id__campaign_id__ref_dim_campaign_  [RUN]
+[0m12:31:28  59 of 135 PASS assert_redeemed_coupons_exist ................................... [[32mPASS[0m in 0.42s]
+[0m12:31:28  65 of 135 OK created sql incremental model main.fct_sales ...................... [[32mOK[0m in 6.91s]
+[0m12:31:28  63 of 135 START sql table model main.mart_coupon_redemptions ................... [RUN]
+[0m12:31:28  64 of 135 START sql table model main.mart_rfm_segments ......................... [RUN]
+[0m12:31:28  61 of 135 PASS not_null_fct_coupon_redemptions_redemption_date ................. [[32mPASS[0m in 0.30s]
+[0m12:31:28  62 of 135 PASS relationships_fct_coupon_redemptions_campaign_id__campaign_id__ref_dim_campaign_  [[32mPASS[0m in 0.29s]
+[0m12:31:28  67 of 135 START test assert_duplicate_promotion_listings_within_limit .......... [RUN]
+[0m12:31:28  68 of 135 START test dbt_utils_unique_combination_of_columns_fct_promotions_product_id__store_id__week  [RUN]
+[0m12:31:28  67 of 135 PASS assert_duplicate_promotion_listings_within_limit ................ [[32mPASS[0m in 0.36s]
+[0m12:31:29  69 of 135 START test not_null_fct_promotions_week .............................. [RUN]
+[0m12:31:29  69 of 135 PASS not_null_fct_promotions_week .................................... [[32mPASS[0m in 0.12s]
+[0m12:31:29  70 of 135 START test assert_households_without_demographics_within_limit ....... [RUN]
+[0m12:31:29  70 of 135 PASS assert_households_without_demographics_within_limit ............. [[32mPASS[0m in 0.12s]
+[0m12:31:29  71 of 135 START test dbt_utils_accepted_range_dim_household_campaigns_received__0  [RUN]
+[0m12:31:29  71 of 135 PASS dbt_utils_accepted_range_dim_household_campaigns_received__0 .... [[32mPASS[0m in 0.17s]
+[0m12:31:29  72 of 135 START test not_null_dim_household_has_demographics ................... [RUN]
+[0m12:31:29  72 of 135 PASS not_null_dim_household_has_demographics ......................... [[32mPASS[0m in 0.34s]
+[0m12:31:29  73 of 135 START test not_null_dim_household_household_id ....................... [RUN]
+[0m12:31:30  73 of 135 PASS not_null_dim_household_household_id ............................. [[32mPASS[0m in 0.17s]
+[0m12:31:30  74 of 135 START test unique_dim_household_household_id ......................... [RUN]
+[0m12:31:30  74 of 135 PASS unique_dim_household_household_id ............................... [[32mPASS[0m in 0.19s]
+[0m12:31:30  75 of 135 START test relationships_fct_coupon_redemptions_household_id__household_id__ref_dim_household_  [RUN]
+[0m12:31:30  75 of 135 PASS relationships_fct_coupon_redemptions_household_id__household_id__ref_dim_household_  [[32mPASS[0m in 0.17s]
+[0m12:31:30  76 of 135 START test assert_orphan_lines_within_limit .......................... [RUN]
+[0m12:31:30  76 of 135 PASS assert_orphan_lines_within_limit ................................ [[32mPASS[0m in 0.22s]
+[0m12:31:30  77 of 135 START test assert_basket_has_one_household_and_store ................. [RUN]
+[0m12:31:33  63 of 135 OK created sql table model main.mart_coupon_redemptions .............. [[32mOK[0m in 5.36s]
+[0m12:31:33  78 of 135 START test assert_no_exact_duplicate_lines ........................... [RUN]
+[0m12:31:34  77 of 135 PASS assert_basket_has_one_household_and_store ....................... [[32mPASS[0m in 3.33s]
+[0m12:31:34  79 of 135 START test assert_sales_value_reconciles_to_the_cent ................. [RUN]
+[0m12:31:35  79 of 135 PASS assert_sales_value_reconciles_to_the_cent ....................... [[32mPASS[0m in 0.89s]
+[0m12:31:35  68 of 135 PASS dbt_utils_unique_combination_of_columns_fct_promotions_product_id__store_id__week  [[32mPASS[0m in 6.37s]
+[0m12:31:35  80 of 135 START test assert_transaction_rows_reconcile ......................... [RUN]
+[0m12:31:35  81 of 135 START test assert_zero_quantity_lines_within_limit ................... [RUN]
+[0m12:31:35  80 of 135 PASS assert_transaction_rows_reconcile ............................... [[32mPASS[0m in 0.32s]
+[0m12:31:35  81 of 135 PASS assert_zero_quantity_lines_within_limit ......................... [[32mPASS[0m in 0.34s]
+[0m12:31:35  82 of 135 START test assert_zero_value_lines_within_limit ...................... [RUN]
+[0m12:31:35  83 of 135 START test dbt_utils_accepted_range_fct_sales_coupon_disc__0 ......... [RUN]
+[0m12:31:35  78 of 135 PASS assert_no_exact_duplicate_lines ................................. [[32mPASS[0m in 1.68s]
+[0m12:31:35  84 of 135 START test dbt_utils_accepted_range_fct_sales_coupon_match_disc__0 ... [RUN]
+[0m12:31:35  82 of 135 PASS assert_zero_value_lines_within_limit ............................ [[32mPASS[0m in 0.33s]
+[0m12:31:35  83 of 135 PASS dbt_utils_accepted_range_fct_sales_coupon_disc__0 ............... [[32mPASS[0m in 0.32s]
+[0m12:31:35  85 of 135 START test dbt_utils_accepted_range_fct_sales_retail_disc__0 ......... [RUN]
+[0m12:31:35  86 of 135 START test dbt_utils_accepted_range_fct_sales_sales_value__0 ......... [RUN]
+[0m12:31:35  84 of 135 PASS dbt_utils_accepted_range_fct_sales_coupon_match_disc__0 ......... [[32mPASS[0m in 0.18s]
+[0m12:31:35  87 of 135 START test not_null_fct_sales_basket_id .............................. [RUN]
+[0m12:31:36  85 of 135 PASS dbt_utils_accepted_range_fct_sales_retail_disc__0 ............... [[32mPASS[0m in 0.20s]
+[0m12:31:36  86 of 135 PASS dbt_utils_accepted_range_fct_sales_sales_value__0 ............... [[32mPASS[0m in 0.20s]
+[0m12:31:36  88 of 135 START test not_null_fct_sales_business_date .......................... [RUN]
+[0m12:31:36  87 of 135 PASS not_null_fct_sales_basket_id .................................... [[32mPASS[0m in 0.25s]
+[0m12:31:36  89 of 135 START test not_null_fct_sales_household_id ........................... [RUN]
+[0m12:31:36  90 of 135 START test not_null_fct_sales_product_id ............................. [RUN]
+[0m12:31:36  88 of 135 PASS not_null_fct_sales_business_date ................................ [[32mPASS[0m in 0.30s]
+[0m12:31:36  91 of 135 START test relationships_fct_sales_business_date__date_key__ref_dim_date_  [RUN]
+[0m12:31:36  90 of 135 PASS not_null_fct_sales_product_id ................................... [[32mPASS[0m in 0.17s]
+[0m12:31:36  89 of 135 PASS not_null_fct_sales_household_id ................................. [[32mPASS[0m in 0.23s]
+[0m12:31:36  92 of 135 START test relationships_fct_sales_household_id__household_id__ref_dim_household_  [RUN]
+[0m12:31:36  93 of 135 START test relationships_fct_sales_product_id__product_id__ref_dim_product_  [RUN]
+[0m12:31:36  92 of 135 PASS relationships_fct_sales_household_id__household_id__ref_dim_household_  [[32mPASS[0m in 0.28s]
+[0m12:31:36  91 of 135 PASS relationships_fct_sales_business_date__date_key__ref_dim_date_ .. [[32mPASS[0m in 0.40s]
+[0m12:31:36  94 of 135 START test not_null_mart_coupon_redemptions_is_habitual .............. [RUN]
+[0m12:31:36  95 of 135 START test not_null_mart_coupon_redemptions_is_scored ................ [RUN]
+[0m12:31:36  93 of 135 PASS relationships_fct_sales_product_id__product_id__ref_dim_product_  [[32mPASS[0m in 0.40s]
+[0m12:31:36  96 of 135 START test not_null_mart_coupon_redemptions_redemption_id ............ [RUN]
+[0m12:31:36  94 of 135 PASS not_null_mart_coupon_redemptions_is_habitual .................... [[32mPASS[0m in 0.20s]
+[0m12:31:36  95 of 135 PASS not_null_mart_coupon_redemptions_is_scored ...................... [[32mPASS[0m in 0.17s]
+[0m12:31:37  97 of 135 START test relationships_mart_coupon_redemptions_campaign_id__campaign_id__ref_dim_campaign_  [RUN]
+[0m12:31:37  98 of 135 START test relationships_mart_coupon_redemptions_household_id__household_id__ref_dim_household_  [RUN]
+[0m12:31:37  96 of 135 PASS not_null_mart_coupon_redemptions_redemption_id .................. [[32mPASS[0m in 0.21s]
+[0m12:31:37  99 of 135 START test unique_mart_coupon_redemptions_redemption_id .............. [RUN]
+[0m12:31:37  64 of 135 OK created sql table model main.mart_rfm_segments .................... [[32mOK[0m in 8.79s]
+[0m12:31:37  97 of 135 PASS relationships_mart_coupon_redemptions_campaign_id__campaign_id__ref_dim_campaign_  [[32mPASS[0m in 0.34s]
+[0m12:31:37  101 of 135 START unit_test fct_baskets::test_baskets_hold_merchandise_only ..... [RUN]
+[0m12:31:37  98 of 135 PASS relationships_mart_coupon_redemptions_household_id__household_id__ref_dim_household_  [[32mPASS[0m in 0.35s]
+[0m12:31:37  100 of 135 START sql table model main.fct_campaign_spend_panel ................. [RUN]
+[0m12:31:37  102 of 135 START test accepted_values_mart_rfm_segments_deal_segment__1_Full_price_25_on_deal___2_Balanced_25_40___3_Deal_leaning_40_55___4_Deal_dependent_55_  [RUN]
+[0m12:31:37  99 of 135 PASS unique_mart_coupon_redemptions_redemption_id .................... [[32mPASS[0m in 0.40s]
+[0m12:31:37  103 of 135 START test accepted_values_mart_rfm_segments_f_score__False__1__2__3__4__5  [RUN]
+[0m12:31:38  102 of 135 PASS accepted_values_mart_rfm_segments_deal_segment__1_Full_price_25_on_deal___2_Balanced_25_40___3_Deal_leaning_40_55___4_Deal_dependent_55_  [[32mPASS[0m in 0.58s]
+[0m12:31:38  104 of 135 START test accepted_values_mart_rfm_segments_m_score__False__1__2__3__4__5  [RUN]
+[0m12:31:38  103 of 135 PASS accepted_values_mart_rfm_segments_f_score__False__1__2__3__4__5  [[32mPASS[0m in 0.53s]
+[0m12:31:38  105 of 135 START test accepted_values_mart_rfm_segments_r_score__False__1__2__3__4__5  [RUN]
+[0m12:31:38  105 of 135 PASS accepted_values_mart_rfm_segments_r_score__False__1__2__3__4__5  [[32mPASS[0m in 0.24s]
+[0m12:31:38  104 of 135 PASS accepted_values_mart_rfm_segments_m_score__False__1__2__3__4__5  [[32mPASS[0m in 0.39s]
+[0m12:31:38  106 of 135 START test accepted_values_mart_rfm_segments_rfm_segment__1_Champions__2_Loyal__3_At_risk__4_New_occasional__5_Lapsed__6_Needs_attention  [RUN]
+[0m12:31:38  101 of 135 PASS fct_baskets::test_baskets_hold_merchandise_only ................ [[32mPASS[0m in 1.10s]
+[0m12:31:38  107 of 135 START test assert_every_merch_household_has_one_segment ............. [RUN]
+[0m12:31:38  113 of 135 START sql table model main.fct_baskets .............................. [RUN]
+[0m12:31:38  106 of 135 PASS accepted_values_mart_rfm_segments_rfm_segment__1_Champions__2_Loyal__3_At_risk__4_New_occasional__5_Lapsed__6_Needs_attention  [[32mPASS[0m in 0.41s]
+[0m12:31:38  107 of 135 PASS assert_every_merch_household_has_one_segment ................... [[32mPASS[0m in 0.31s]
+[0m12:31:38  108 of 135 START test dbt_utils_accepted_range_mart_rfm_segments_recency_days__366__0  [RUN]
+[0m12:31:38  109 of 135 START test not_null_mart_rfm_segments_household_id .................. [RUN]
+[0m12:31:39  108 of 135 PASS dbt_utils_accepted_range_mart_rfm_segments_recency_days__366__0  [[32mPASS[0m in 0.21s]
+[0m12:31:39  109 of 135 PASS not_null_mart_rfm_segments_household_id ........................ [[32mPASS[0m in 0.22s]
+[0m12:31:39  110 of 135 START test not_null_mart_rfm_segments_rfm_segment ................... [RUN]
+[0m12:31:39  111 of 135 START test relationships_mart_rfm_segments_household_id__household_id__ref_dim_household_  [RUN]
+[0m12:31:39  100 of 135 OK created sql table model main.fct_campaign_spend_panel ............ [[32mOK[0m in 1.78s]
+[0m12:31:39  112 of 135 START test unique_mart_rfm_segments_household_id .................... [RUN]
+[0m12:31:39  110 of 135 PASS not_null_mart_rfm_segments_rfm_segment ......................... [[32mPASS[0m in 0.31s]
+[0m12:31:39  114 of 135 START test accepted_values_fct_campaign_spend_panel_period__placebo_pre__pre__post  [RUN]
+[0m12:31:39  112 of 135 PASS unique_mart_rfm_segments_household_id .......................... [[32mPASS[0m in 0.21s]
+[0m12:31:39  111 of 135 PASS relationships_mart_rfm_segments_household_id__household_id__ref_dim_household_  [[32mPASS[0m in 0.43s]
+[0m12:31:39  115 of 135 START test accepted_values_fct_campaign_spend_panel_treated__False__0__1  [RUN]
+[0m12:31:39  116 of 135 START test dbt_utils_accepted_range_fct_campaign_spend_panel_weekly_spend__0  [RUN]
+[0m12:31:39  114 of 135 PASS accepted_values_fct_campaign_spend_panel_period__placebo_pre__pre__post  [[32mPASS[0m in 0.27s]
+[0m12:31:39  117 of 135 START test dbt_utils_unique_combination_of_columns_fct_campaign_spend_panel_campaign_id__household_id__period  [RUN]
+[0m12:31:39  115 of 135 PASS accepted_values_fct_campaign_spend_panel_treated__False__0__1 .. [[32mPASS[0m in 0.17s]
+[0m12:31:39  116 of 135 PASS dbt_utils_accepted_range_fct_campaign_spend_panel_weekly_spend__0  [[32mPASS[0m in 0.18s]
+[0m12:31:39  118 of 135 START test not_null_fct_campaign_spend_panel_weekly_spend ........... [RUN]
+[0m12:31:39  119 of 135 START test relationships_fct_campaign_spend_panel_campaign_id__campaign_id__ref_dim_campaign_  [RUN]
+[0m12:31:40  118 of 135 PASS not_null_fct_campaign_spend_panel_weekly_spend ................. [[32mPASS[0m in 0.23s]
+[0m12:31:40  120 of 135 START test relationships_fct_campaign_spend_panel_household_id__household_id__ref_dim_household_  [RUN]
+[0m12:31:40  119 of 135 PASS relationships_fct_campaign_spend_panel_campaign_id__campaign_id__ref_dim_campaign_  [[32mPASS[0m in 0.25s]
+[0m12:31:40  117 of 135 PASS dbt_utils_unique_combination_of_columns_fct_campaign_spend_panel_campaign_id__household_id__period  [[32mPASS[0m in 0.42s]
+[0m12:31:40  120 of 135 PASS relationships_fct_campaign_spend_panel_household_id__household_id__ref_dim_household_  [[32mPASS[0m in 0.12s]
+[0m12:31:40  121 of 135 START sql table model main.mart_campaign_did ........................ [RUN]
+[0m12:31:40  121 of 135 OK created sql table model main.mart_campaign_did ................... [[32mOK[0m in 0.45s]
+[0m12:31:40  122 of 135 START test accepted_values_mart_campaign_did_campaign_type__Type_A__Type_B__Type_C  [RUN]
+[0m12:31:40  123 of 135 START test accepted_values_mart_campaign_did_test__launch__placebo .. [RUN]
+[0m12:31:40  124 of 135 START test dbt_utils_unique_combination_of_columns_mart_campaign_did_campaign_type__test  [RUN]
+[0m12:31:41  122 of 135 PASS accepted_values_mart_campaign_did_campaign_type__Type_A__Type_B__Type_C  [[32mPASS[0m in 0.28s]
+[0m12:31:41  123 of 135 PASS accepted_values_mart_campaign_did_test__launch__placebo ........ [[32mPASS[0m in 0.29s]
+[0m12:31:41  124 of 135 PASS dbt_utils_unique_combination_of_columns_mart_campaign_did_campaign_type__test  [[32mPASS[0m in 0.29s]
+[0m12:31:41  113 of 135 OK created sql table model main.fct_baskets ......................... [[32mOK[0m in 3.12s]
+[0m12:31:41  125 of 135 START test not_null_fct_baskets_basket_id ........................... [RUN]
+[0m12:31:41  126 of 135 START test relationships_fct_baskets_business_date__date_key__ref_dim_date_  [RUN]
+[0m12:31:41  127 of 135 START test relationships_fct_baskets_household_id__household_id__ref_dim_household_  [RUN]
+[0m12:31:41  128 of 135 START test unique_fct_baskets_basket_id ............................. [RUN]
+[0m12:31:41  125 of 135 PASS not_null_fct_baskets_basket_id ................................. [[32mPASS[0m in 0.22s]
+[0m12:31:42  126 of 135 PASS relationships_fct_baskets_business_date__date_key__ref_dim_date_  [[32mPASS[0m in 0.23s]
+[0m12:31:42  127 of 135 PASS relationships_fct_baskets_household_id__household_id__ref_dim_household_  [[32mPASS[0m in 0.23s]
+[0m12:31:42  128 of 135 PASS unique_fct_baskets_basket_id ................................... [[32mPASS[0m in 0.25s]
+[0m12:31:42  129 of 135 START sql table model main.mart_basket_affinity ..................... [RUN]
+[0m12:31:45  129 of 135 OK created sql table model main.mart_basket_affinity ................ [[32mOK[0m in 1.32s]
+[0m12:31:45  131 of 135 START test dbt_utils_accepted_range_mart_basket_affinity_baskets_together__500  [RUN]
+[0m12:31:45  132 of 135 START test dbt_utils_accepted_range_mart_basket_affinity_lift__False__0  [RUN]
+[0m12:31:45  133 of 135 START test dbt_utils_expression_is_true_mart_basket_affinity_category_a_category_b  [RUN]
+[0m12:31:45  130 of 135 NO-OP exposure power_bi_retail_report ............................... [[33mNO-OP[0m in 0.00s]
+[0m12:31:45  134 of 135 START test dbt_utils_unique_combination_of_columns_mart_basket_affinity_category_a__category_b  [RUN]
+[0m12:31:45  131 of 135 PASS dbt_utils_accepted_range_mart_basket_affinity_baskets_together__500  [[32mPASS[0m in 0.14s]
+[0m12:31:45  133 of 135 PASS dbt_utils_expression_is_true_mart_basket_affinity_category_a_category_b  [[32mPASS[0m in 0.14s]
+[0m12:31:45  132 of 135 PASS dbt_utils_accepted_range_mart_basket_affinity_lift__False__0 ... [[32mPASS[0m in 0.14s]
+[0m12:31:45  135 of 135 NO-OP exposure streamlit_app ........................................ [[33mNO-OP[0m in 0.00s]
+[0m12:31:45  134 of 135 PASS dbt_utils_unique_combination_of_columns_mart_basket_affinity_category_a__category_b  [[32mPASS[0m in 0.10s]
+[0m12:31:45  
+[0m12:31:45  Finished running 2 exposures, 2 incremental models, 14 table models, 103 data tests, 6 unit tests, 8 view models in 0 hours 0 minutes and 39.98 seconds (39.98s).
+[0m12:31:46  
+[0m12:31:46  [32mCompleted successfully[0m
+[0m12:31:46  
+[0m12:31:46  Done. PASS=133 WARN=0 ERROR=0 SKIP=0 NO-OP=2 REUSED=0 TOTAL=135
+2026-12-13 18:01:49,230 INFO   dim_campaign                         27 rows
+2026-12-13 18:01:49,230 INFO   dim_coupon                      111,332 rows
+2026-12-13 18:01:49,231 INFO   dim_date                            365 rows
+2026-12-13 18:01:49,231 INFO   dim_household                     2,469 rows
+2026-12-13 18:01:49,231 INFO   dim_product                      92,331 rows
+2026-12-13 18:01:49,231 INFO   fct_baskets                     141,180 rows
+2026-12-13 18:01:49,231 INFO   fct_campaign_spend_panel         63,498 rows
+2026-12-13 18:01:49,231 INFO   fct_campaign_targets              6,589 rows
+2026-12-13 18:01:49,231 INFO   fct_coupon_redemptions            2,102 rows
+2026-12-13 18:01:49,231 INFO   fct_promotions               20,927,744 rows
+2026-12-13 18:01:49,231 INFO   fct_sales                     1,464,471 rows
+2026-12-13 18:01:49,231 INFO   mart_basket_affinity                780 rows
+2026-12-13 18:01:49,231 INFO   mart_campaign_did                     6 rows
+2026-12-13 18:01:49,231 INFO   mart_coupon_redemptions           2,102 rows
+2026-12-13 18:01:49,231 INFO   mart_rfm_segments                 2,467 rows
+2026-12-13 18:01:49,231 INFO   quarantine_transactions           4,836 rows
+2026-12-13 18:01:49,231 INFO 4/6 quality report
+ 92% ▕██████████████████████████████████▉   ▏ (<1 second remaining)      93% ▕███████████████████████████████████▎  ▏ (<1 second remaining)      97% ▕████████████████████████████████████▊ ▏ (<1 second remaining)      98% ▕█████████████████████████████████████▏▏ (<1 second remaining)      99% ▕█████████████████████████████████████▌▏ (<1 second remaining)     100% ▕██████████████████████████████████████▏ (00:00:02.34 elapsed)     
+100% ▕██████████████████████████████████████▏ (<1 second remaining)     2026-12-13 18:01:53,119 INFO   PASS Basket belongs to one household and store        0
+2026-12-13 18:01:53,119 INFO   PASS Campaign end on or after start                   0
+2026-12-13 18:01:53,119 INFO   PASS Derived retail week matches the source week      0
+2026-12-13 18:01:53,119 INFO   PASS Every shopping household has one segment row     0
+2026-12-13 18:01:53,119 INFO   PASS Income band mapped for every surveyed household  0
+2026-12-13 18:01:53,119 INFO   PASS Landing rows reconcile to fact + quarantine      0
+2026-12-13 18:01:53,119 INFO   PASS No negative sales or discounts                   0
+2026-12-13 18:01:53,119 INFO   PASS Redeemed coupons exist in the coupon master      0
+2026-12-13 18:01:53,119 INFO   PASS Redemptions come from targeted households        0
+2026-12-13 18:01:53,120 INFO   PASS Sales dates fall inside the calendar             0
+2026-12-13 18:01:53,120 INFO   PASS Sales reference a known household                0
+2026-12-13 18:01:53,120 INFO   PASS Sales reference a known product                  0
+2026-12-13 18:01:53,120 INFO   PASS Sales value reconciles to the cent               0
+2026-12-13 18:01:53,120 INFO   PASS Unique basket_id                                 0
+2026-12-13 18:01:53,120 INFO   PASS Unique household_id                              0
+2026-12-13 18:01:53,120 INFO   PASS Unique product_id                                0
+2026-12-13 18:01:53,120 INFO   PASS Unique promotion key                             0
+2026-12-13 18:01:53,120 INFO   PASS Duplicate promotion listings (merged)            12,785
+2026-12-13 18:01:53,120 INFO   PASS Exact duplicate transaction lines                0
+2026-12-13 18:01:53,120 INFO   PASS Households without demographics                  1,668
+2026-12-13 18:01:53,120 INFO   PASS Orphan transaction lines (quarantined)           4,836
+2026-12-13 18:01:53,121 INFO   PASS Products without a category                      540
+2026-12-13 18:01:53,121 INFO   PASS Zero-quantity merchandise lines                  4,062
+2026-12-13 18:01:53,121 INFO   PASS Zero-value merchandise lines                     6,248
+2026-12-13 18:01:53,121 INFO 5/6 statistical tests
+ 33% ▕████████████▌                         ▏ (~4 seconds remaining)     34% ▕████████████▉                         ▏ (~4 seconds remaining)     35% ▕█████████████▎                        ▏ (~4 seconds remaining)     37% ▕██████████████                        ▏ (~3 seconds remaining)     38% ▕██████████████▍                       ▏ (~3 seconds remaining)     39% ▕██████████████▊                       ▏ (~3 seconds remaining)     40% ▕███████████████▏                      ▏ (~3 seconds remaining)     41% ▕███████████████▌                      ▏ (~3 seconds remaining)     42% ▕███████████████▉                      ▏ (~3 seconds remaining)     43% ▕████████████████▎                     ▏ (~3 seconds remaining)     44% ▕████████████████▋                     ▏ (~3 seconds remaining)     45% ▕█████████████████                     ▏ (~3 seconds remaining)     46% ▕█████████████████▍                    ▏ (~3 seconds remaining)     47% ▕█████████████████▊                    ▏ (~3 seconds remaining)     48% ▕██████████████████▏                   ▏ (~3 seconds remaining)     49% ▕██████████████████▌                   ▏ (~3 seconds remaining)     50% ▕███████████████████                   ▏ (~3 seconds remaining)     51% ▕███████████████████▍                  ▏ (~3 seconds remaining)     52% ▕███████████████████▊                  ▏ (~3 seconds remaining)     53% ▕████████████████████▏                 ▏ (~3 seconds remaining)     54% ▕████████████████████▌                 ▏ (~3 seconds remaining)     56% ▕█████████████████████▎                ▏ (~3 seconds remaining)     59% ▕██████████████████████▍               ▏ (~2 seconds remaining)     61% ▕███████████████████████▏              ▏ (~2 seconds remaining)     63% ▕███████████████████████▉              ▏ (~2 seconds remaining)     65% ▕████████████████████████▋             ▏ (~2 seconds remaining)     67% ▕█████████████████████████▍            ▏ (~1 second remaining)      69% ▕██████████████████████████▏           ▏ (~1 second remaining)      70% ▕██████████████████████████▌           ▏ (~1 second remaining)      71% ▕██████████████████████████▉           ▏ (~1 second remaining)      72% ▕███████████████████████████▎          ▏ (~1 second remaining)      73% ▕███████████████████████████▋          ▏ (~1 second remaining)      76% ▕████████████████████████████▉         ▏ (~1 second remaining)      79% ▕██████████████████████████████        ▏ (~1 second remaining)      79% ▕██████████████████████████████        ▏ (~1 second remaining)      80% ▕██████████████████████████████▍       ▏ (<1 second remaining)      81% ▕██████████████████████████████▊       ▏ (<1 second remaining)      82% ▕███████████████████████████████▏      ▏ (<1 second remaining)      91% ▕██████████████████████████████████▌   ▏ (<1 second remaining)     100% ▕██████████████████████████████████████▏ (00:00:07.46 elapsed)     
+ 96% ▕████████████████████████████████████▍ ▏ (<1 second remaining)      97% ▕████████████████████████████████████▊ ▏ (<1 second remaining)      99% ▕█████████████████████████████████████▌▏ (<1 second remaining)     2026-12-13 18:02:08,483 INFO 6/6 insights report and Power BI export
+2026-12-13 18:02:25,593 INFO pipeline finished in 106s

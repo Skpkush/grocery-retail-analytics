@@ -1,0 +1,460 @@
+{
+  "merch_sales": {
+    "name": "merch_sales",
+    "value": 4198539.71,
+    "text": "$4,198,539.71",
+    "source": "SQL: SELECT round(sum(sales_value), 2) FROM fct_sales WHERE is_merch",
+    "checked_by": "scripts/control_totals.py, tests/test_executive_brief.py (re-runs it)"
+  },
+  "baskets": {
+    "name": "baskets",
+    "value": 141180,
+    "text": "141,180",
+    "source": "SQL: SELECT count(*) FROM fct_baskets",
+    "checked_by": "scripts/control_totals.py, tests/test_executive_brief.py (re-runs it)"
+  },
+  "households": {
+    "name": "households",
+    "value": 2467,
+    "text": "2,467",
+    "source": "SQL: SELECT count(DISTINCT household_id) FROM fct_baskets",
+    "checked_by": "scripts/control_totals.py, tests/test_executive_brief.py (re-runs it)"
+  },
+  "known_lines": {
+    "name": "known_lines",
+    "value": 1464471,
+    "text": "1,464,471",
+    "source": "SQL: SELECT count(*) FROM fct_sales",
+    "checked_by": "scripts/control_totals.py, tests/test_executive_brief.py (re-runs it)"
+  },
+  "quarantined_lines": {
+    "name": "quarantined_lines",
+    "value": 4836,
+    "text": "4,836",
+    "source": "SQL: SELECT count(*) FROM quarantine_transactions",
+    "checked_by": "scripts/control_totals.py, tests/test_executive_brief.py (re-runs it)"
+  },
+  "promotion_listings": {
+    "name": "promotion_listings",
+    "value": 20940529,
+    "text": "20,940,529",
+    "source": "SQL: SELECT count(*) FROM read_parquet('{landing}/promotions.parquet')",
+    "checked_by": "scripts/control_totals.py, tests/test_executive_brief.py (re-runs it)"
+  },
+  "promotion_keys": {
+    "name": "promotion_keys",
+    "value": 20927744,
+    "text": "20,927,744",
+    "source": "SQL: SELECT count(*) FROM fct_promotions",
+    "checked_by": "scripts/control_totals.py, tests/test_executive_brief.py (re-runs it)"
+  },
+  "trips_q3": {
+    "name": "trips_q3",
+    "value": 35825,
+    "text": "35,825",
+    "source": "SQL: SELECT count(*) FROM fct_baskets b JOIN dim_date d ON d.date_key = b.business_date WHERE d.quarter_number = 3",
+    "checked_by": "scripts/control_totals.py, tests/test_executive_brief.py (re-runs it)"
+  },
+  "trips_q4": {
+    "name": "trips_q4",
+    "value": 35428,
+    "text": "35,428",
+    "source": "SQL: SELECT count(*) FROM fct_baskets b JOIN dim_date d ON d.date_key = b.business_date WHERE d.quarter_number = 4",
+    "checked_by": "scripts/control_totals.py, tests/test_executive_brief.py (re-runs it)"
+  },
+  "basket_value_q3": {
+    "name": "basket_value_q3",
+    "value": 28.93,
+    "text": "$28.93",
+    "source": "SQL: SELECT round(sum(s.sales_value) / (SELECT count(*) FROM fct_baskets b JOIN dim_date d ON d.date_key = b.business_date WHERE d.quarter_number = 3), 2) FROM fct_sales s JOIN dim_date d ON d.date_key = s.business_date WHERE d.quarter_number = 3 AND s.is_merch",
+    "checked_by": "tests/dbt/assert_revenue_bridge_closes.sql, tests/test_executive_brief.py (re-runs it)"
+  },
+  "basket_value_q4": {
+    "name": "basket_value_q4",
+    "value": 31.07,
+    "text": "$31.07",
+    "source": "SQL: SELECT round(sum(s.sales_value) / (SELECT count(*) FROM fct_baskets b JOIN dim_date d ON d.date_key = b.business_date WHERE d.quarter_number = 4), 2) FROM fct_sales s JOIN dim_date d ON d.date_key = s.business_date WHERE d.quarter_number = 4 AND s.is_merch",
+    "checked_by": "tests/dbt/assert_revenue_bridge_closes.sql, tests/test_executive_brief.py (re-runs it)"
+  },
+  "bridge_change": {
+    "name": "bridge_change",
+    "value": 64390.19,
+    "text": "+$64,390.19",
+    "source": "SQL: SELECT round(sum(sales_change), 2) FROM mart_revenue_bridge WHERE base_quarter = 3",
+    "checked_by": "tests/dbt/assert_revenue_bridge_closes.sql, scripts/control_totals.py, tests/test_executive_brief.py (re-runs it)"
+  },
+  "bridge_trips": {
+    "name": "bridge_trips",
+    "value": -11908.72,
+    "text": "-$11,908.72",
+    "source": "SQL: SELECT round(sum(trips_effect), 2) FROM mart_revenue_bridge WHERE base_quarter = 3",
+    "checked_by": "tests/dbt/assert_revenue_bridge_closes.sql, scripts/control_totals.py, tests/test_executive_brief.py (re-runs it)"
+  },
+  "bridge_basket": {
+    "name": "bridge_basket",
+    "value": 76298.91,
+    "text": "+$76,298.91",
+    "source": "SQL: SELECT round(sum(basket_value_effect), 2) FROM mart_revenue_bridge WHERE base_quarter = 3",
+    "checked_by": "tests/dbt/assert_revenue_bridge_closes.sql, scripts/control_totals.py, tests/test_executive_brief.py (re-runs it)"
+  },
+  "never_targeted": {
+    "name": "never_targeted",
+    "value": 910,
+    "text": "910",
+    "source": "SQL: SELECT count(DISTINCT household_id) FROM fct_campaign_spend_panel WHERE treated = 0",
+    "checked_by": "scripts/control_totals.py, tests/test_executive_brief.py (re-runs it)"
+  },
+  "dec_at_risk": {
+    "name": "dec_at_risk",
+    "value": 259,
+    "text": "259",
+    "source": "SQL: SELECT sum(households) FROM mart_rfm_migration WHERE snapshot_date = (SELECT max(snapshot_date) FROM mart_rfm_migration) AND to_segment = '3. At risk'",
+    "checked_by": "tests/dbt/assert_rfm_migration_balances.sql, tests/test_executive_brief.py (re-runs it)"
+  },
+  "dec_at_risk_new": {
+    "name": "dec_at_risk_new",
+    "value": 199,
+    "text": "199",
+    "source": "SQL: SELECT sum(households) FROM mart_rfm_migration WHERE snapshot_date = (SELECT max(snapshot_date) FROM mart_rfm_migration) AND to_segment = '3. At risk' AND from_segment IS DISTINCT FROM '3. At risk'",
+    "checked_by": "tests/dbt/assert_rfm_migration_balances.sql, tests/test_executive_brief.py (re-runs it)"
+  },
+  "dec_at_risk_from_top": {
+    "name": "dec_at_risk_from_top",
+    "value": 176,
+    "text": "176",
+    "source": "SQL: SELECT sum(households) FROM mart_rfm_migration WHERE snapshot_date = (SELECT max(snapshot_date) FROM mart_rfm_migration) AND to_segment = '3. At risk' AND from_segment IN ('1. Champions', '2. Loyal')",
+    "checked_by": "tests/dbt/assert_rfm_migration_balances.sql, tests/test_executive_brief.py (re-runs it)"
+  },
+  "top_decile": {
+    "name": "top_decile",
+    "value": 10.0,
+    "text": "10%",
+    "source": "analyses/07_customer_concentration.sql: one row per decile",
+    "checked_by": "tests/test_warehouse.py::test_shares_sum_to_100, tests/test_executive_brief.py (re-runs it)"
+  },
+  "top_decile_share": {
+    "name": "top_decile_share",
+    "value": 34.2,
+    "text": "34.2%",
+    "source": "analyses/07_customer_concentration.sql: first decile, sales_share_pct",
+    "checked_by": "tests/test_warehouse.py::test_shares_sum_to_100, tests/test_executive_brief.py (re-runs it)"
+  },
+  "champions": {
+    "name": "champions",
+    "value": 513,
+    "text": "513",
+    "source": "analyses/06_rfm_segments.sql: 1. Champions",
+    "checked_by": "tests/test_warehouse.py::test_shares_sum_to_100, tests/test_executive_brief.py (re-runs it)"
+  },
+  "champions_hh_share": {
+    "name": "champions_hh_share",
+    "value": 20.794487231455207,
+    "text": "21%",
+    "source": "analyses/06_rfm_segments.sql: Champions households / all segmented households",
+    "checked_by": "tests/test_warehouse.py::test_shares_sum_to_100, tests/test_executive_brief.py (re-runs it)"
+  },
+  "champions_sales_share": {
+    "name": "champions_sales_share",
+    "value": 45.7,
+    "text": "45.7%",
+    "source": "analyses/06_rfm_segments.sql: 1. Champions, sales_share_pct",
+    "checked_by": "tests/test_warehouse.py::test_shares_sum_to_100, tests/test_executive_brief.py (re-runs it)"
+  },
+  "at_risk": {
+    "name": "at_risk",
+    "value": 318,
+    "text": "318",
+    "source": "analyses/06_rfm_segments.sql: 3. At risk",
+    "checked_by": "tests/test_warehouse.py::test_shares_sum_to_100, tests/test_executive_brief.py (re-runs it)"
+  },
+  "at_risk_recency": {
+    "name": "at_risk_recency",
+    "value": 26.0,
+    "text": "26",
+    "source": "analyses/06_rfm_segments.sql: 3. At risk, avg_recency_days",
+    "checked_by": "tests/test_warehouse.py::test_shares_sum_to_100, tests/test_executive_brief.py (re-runs it)"
+  },
+  "at_risk_sales_share": {
+    "name": "at_risk_sales_share",
+    "value": 13.4,
+    "text": "13.4%",
+    "source": "analyses/06_rfm_segments.sql: 3. At risk, sales_share_pct",
+    "checked_by": "tests/test_warehouse.py::test_shares_sum_to_100, tests/test_executive_brief.py (re-runs it)"
+  },
+  "data_year": {
+    "name": "data_year",
+    "value": "2017",
+    "text": "2017",
+    "source": "dbt_project.yml: var data_start_date",
+    "checked_by": "dim_date row-count test in models/marts/core/_core__models.yml"
+  },
+  "lookback_days": {
+    "name": "lookback_days",
+    "value": 56,
+    "text": "56",
+    "source": "dbt_project.yml: var habitual_lookback_days",
+    "checked_by": "tests/dbt/assert_coupon_lookbacks_reproduce_published_flag.sql"
+  },
+  "incremental_lookback": {
+    "name": "incremental_lookback",
+    "value": 3,
+    "text": "3",
+    "source": "dbt_project.yml: var incremental_lookback_days",
+    "checked_by": "tests/test_incremental.py, tests/test_replay.py"
+  },
+  "coupon_pct": {
+    "name": "coupon_pct",
+    "value": 50.6,
+    "text": "50.6%",
+    "source": "reports/sensitivity.json: coupons.published.pct",
+    "checked_by": "tests/test_sensitivity.py"
+  },
+  "coupon_ci": {
+    "name": "coupon_ci",
+    "value": [
+      47.8,
+      53.4
+    ],
+    "text": "95% CI 47.8-53.4%",
+    "source": "reports/sensitivity.json: coupons.published.ci95_clustered (households resampled)",
+    "checked_by": "tests/test_sensitivity.py"
+  },
+  "coupon_redemptions": {
+    "name": "coupon_redemptions",
+    "value": 2046,
+    "text": "2,046",
+    "source": "reports/sensitivity.json: coupons.published.redemptions",
+    "checked_by": "tests/test_sensitivity.py, scripts/control_totals.py"
+  },
+  "coupon_households": {
+    "name": "coupon_households",
+    "value": 405,
+    "text": "405",
+    "source": "reports/sensitivity.json: coupons.published.households",
+    "checked_by": "tests/test_sensitivity.py, scripts/control_totals.py"
+  },
+  "same_product_pct": {
+    "name": "same_product_pct",
+    "value": 24.9,
+    "text": "24.9%",
+    "source": "reports/sensitivity.json: coupons.by_window.56.same_product.pct",
+    "checked_by": "tests/test_sensitivity.py"
+  },
+  "same_product_ci": {
+    "name": "same_product_ci",
+    "value": [
+      21.9,
+      28.3
+    ],
+    "text": "95% CI 21.9-28.3%",
+    "source": "reports/sensitivity.json: coupons.by_window.56.same_product.ci95_clustered",
+    "checked_by": "tests/test_sensitivity.py"
+  },
+  "promo_both": {
+    "name": "promo_both",
+    "value": 224.8,
+    "text": "224.8%",
+    "source": "reports/sensitivity.json: promotions.published_population.display_mailer",
+    "checked_by": "tests/test_sensitivity.py"
+  },
+  "promo_both_ci": {
+    "name": "promo_both_ci",
+    "value": [
+      213.3,
+      238.0
+    ],
+    "text": "95% CI 213.3-238.0%",
+    "source": "reports/sensitivity.json: promotions.published_population.display_mailer.ci95_products_resampled",
+    "checked_by": "tests/test_sensitivity.py"
+  },
+  "promo_display": {
+    "name": "promo_display",
+    "value": 129.2,
+    "text": "129.2%",
+    "source": "reports/sensitivity.json: promotions.published_population.display_only",
+    "checked_by": "tests/test_sensitivity.py"
+  },
+  "promo_mailer": {
+    "name": "promo_mailer",
+    "value": 131.1,
+    "text": "131.1%",
+    "source": "reports/sensitivity.json: promotions.published_population.mailer_only",
+    "checked_by": "tests/test_sensitivity.py"
+  },
+  "common_pairs": {
+    "name": "common_pairs",
+    "value": 69903,
+    "text": "69,903",
+    "source": "reports/sensitivity.json: promotions.common.pairs",
+    "checked_by": "tests/test_sensitivity.py"
+  },
+  "common_both": {
+    "name": "common_both",
+    "value": 192.7,
+    "text": "192.7%",
+    "source": "reports/sensitivity.json: promotions.common_pairs.display_mailer.0",
+    "checked_by": "tests/test_sensitivity.py"
+  },
+  "failing_types": {
+    "name": "failing_types",
+    "value": [
+      3,
+      3
+    ],
+    "text": "3 of 3",
+    "source": "reports/stats_results.json: campaign_did.*.placebo.p_value < 0.05",
+    "checked_by": "tests/test_event_study.py"
+  },
+  "typec_launch": {
+    "name": "typec_launch",
+    "value": 3.12,
+    "text": "+$3.12",
+    "source": "reports/stats_results.json: campaign_did.Type C.did",
+    "checked_by": "tests/test_event_study.py"
+  },
+  "typec_launch_ci": {
+    "name": "typec_launch_ci",
+    "value": [
+      0.26,
+      5.97
+    ],
+    "text": "95% CI +$0.26 to +$5.97",
+    "source": "reports/stats_results.json: campaign_did.Type C.did.ci95",
+    "checked_by": "tests/test_event_study.py"
+  },
+  "typec_placebo": {
+    "name": "typec_placebo",
+    "value": -5.26,
+    "text": "-$5.26",
+    "source": "reports/stats_results.json: campaign_did.Type C.placebo",
+    "checked_by": "tests/test_event_study.py"
+  },
+  "typec_placebo_ci": {
+    "name": "typec_placebo_ci",
+    "value": [
+      -7.98,
+      -2.54
+    ],
+    "text": "95% CI -$7.98 to -$2.54",
+    "source": "reports/stats_results.json: campaign_did.Type C.placebo.ci95",
+    "checked_by": "tests/test_event_study.py"
+  },
+  "alpha": {
+    "name": "alpha",
+    "value": 0.05,
+    "text": "5%",
+    "source": "reports/experiment_power.json: alpha",
+    "checked_by": "tests/test_experiment.py"
+  },
+  "power": {
+    "name": "power",
+    "value": 0.8,
+    "text": "80%",
+    "source": "reports/experiment_power.json: power",
+    "checked_by": "tests/test_experiment.py"
+  },
+  "holdout": {
+    "name": "holdout",
+    "value": 0.1,
+    "text": "10%",
+    "source": "reports/experiment_power.json: holdout",
+    "checked_by": "tests/test_experiment.py"
+  },
+  "pooled_campaigns": {
+    "name": "pooled_campaigns",
+    "value": 16,
+    "text": "16",
+    "source": "reports/experiment_power.json: pooled.All types.campaigns",
+    "checked_by": "tests/test_experiment.py"
+  },
+  "mde_10": {
+    "name": "mde_10",
+    "value": 4.44,
+    "text": "$4.44",
+    "source": "reports/experiment_power.json: pooled.All types.mde",
+    "checked_by": "tests/test_experiment.py"
+  },
+  "min_effect": {
+    "name": "min_effect",
+    "value": 3.12,
+    "text": "$3.12",
+    "source": "reports/experiment_power.json: minimum_effect",
+    "checked_by": "tests/test_experiment.py"
+  },
+  "power_at_min": {
+    "name": "power_at_min",
+    "value": 0.525,
+    "text": "52%",
+    "source": "reports/experiment_power.json: pooled.All types.power_at_min_effect",
+    "checked_by": "tests/test_experiment.py"
+  },
+  "smallest_holdout": {
+    "name": "smallest_holdout",
+    "value": 0.3,
+    "text": "30%",
+    "source": "reports/experiment_power.json: pooled.All types.smallest_holdout_that_detects",
+    "checked_by": "tests/test_experiment.py"
+  },
+  "mde_smallest": {
+    "name": "mde_smallest",
+    "value": 2.88,
+    "text": "$2.88",
+    "source": "reports/experiment_power.json: pooled.All types.mde_by_holdout",
+    "checked_by": "tests/test_experiment.py"
+  },
+  "typea_mde": {
+    "name": "typea_mde",
+    "value": 7.23,
+    "text": "$7.23",
+    "source": "reports/experiment_power.json: typical_campaign.Type A.mde",
+    "checked_by": "tests/test_experiment.py"
+  },
+  "typea_households": {
+    "name": "typea_households",
+    "value": 1077,
+    "text": "1,077",
+    "source": "reports/experiment_power.json: typical_campaign.Type A.households",
+    "checked_by": "tests/test_experiment.py"
+  },
+  "control_ok": {
+    "name": "control_ok",
+    "value": [
+      23,
+      23
+    ],
+    "text": "23 of 23",
+    "source": "scripts/control_totals.py",
+    "checked_by": "scripts/control_totals.py"
+  },
+  "recon_ok": {
+    "name": "recon_ok",
+    "value": [
+      58,
+      58
+    ],
+    "text": "58 of 58",
+    "source": "src/retail/reconcile.py",
+    "checked_by": "tests/test_reconciliation.py"
+  },
+  "dbt_data_tests": {
+    "name": "dbt_data_tests",
+    "value": 152,
+    "text": "152",
+    "source": "target/manifest.json: test nodes",
+    "checked_by": "dbt build"
+  },
+  "dbt_unit_tests": {
+    "name": "dbt_unit_tests",
+    "value": 7,
+    "text": "7",
+    "source": "target/manifest.json: unit tests",
+    "checked_by": "dbt build"
+  },
+  "promotion_duplicates": {
+    "name": "promotion_duplicates",
+    "value": 12785,
+    "text": "12,785",
+    "source": "promotion_listings - promotion_keys",
+    "checked_by": "scripts/control_totals.py (both counts)"
+  }
+}

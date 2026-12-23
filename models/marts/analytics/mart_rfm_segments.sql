@@ -10,14 +10,7 @@ select
     r_score,
     f_score,
     m_score,
-    case
-        when r_score >= 4 and f_score >= 4 and m_score >= 4 then '1. Champions'
-        when r_score >= 3 and f_score >= 3 then '2. Loyal'
-        when r_score <= 2 and f_score >= 3 then '3. At risk'
-        when r_score >= 4 and f_score <= 2 then '4. New / occasional'
-        when r_score <= 2 and f_score <= 2 then '5. Lapsed'
-        else '6. Needs attention'
-    end                             as rfm_segment,
+    {{ rfm_segment('r_score', 'f_score', 'm_score') }} as rfm_segment,  -- macros/rfm_segment.sql
     case
         when monetary <= 0 or promo_share is null then null
         when promo_share < 0.25 then '1. Full-price (<25% on deal)'

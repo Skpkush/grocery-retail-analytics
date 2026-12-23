@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "3. The data cannot show whether campaigns increase spending",
+                    "value": "3. Campaign effects cannot be measured with this data: 3 of 3 campaign types fail the pre-launch check",
                     "textStyle": {
                       "fontSize": "12pt",
                       "color": "#0F766E",
@@ -32,7 +32,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Difference-in-differences against the 910 never-targeted households fails its placebo test for 3 of 3 campaign types. Targeted households were already spending less than controls before launch, by up to $5.26 per household per week. Redemption rates differ by type (Type A 16.6%, Type B 6.5%), but redemption is not the same as extra spend.",
+                    "value": "All 3 campaign types fail the pre-launch (placebo) check against the 910 never-targeted households. Type C: +$3.12 per household per week at launch (95% CI +$0.26 to +$5.97) beside -$5.26 before launch (95% CI -$7.98 to -$2.54).",
                     "textStyle": {
                       "fontSize": "8.5pt",
                       "color": "#0F172A",
@@ -53,7 +53,7 @@
                     }
                   },
                   {
-                    "value": "Hold out a random 10% of every campaign's target list, so future campaigns have a valid comparison group and ROI can be measured.",
+                    "value": "Hold out a random set of households from every target list and analyse campaigns together: a 10% holdout detects $4.44 per household per week, a 30% holdout $2.88 (docs/experiment_design.md).",
                     "textStyle": {
                       "fontSize": "8.5pt",
                       "color": "#0F172A",
@@ -74,7 +74,7 @@
                     }
                   },
                   {
-                    "value": "This does not say campaigns fail. It says the current targeting makes their effect impossible to separate from the households' existing trend.",
+                    "value": "This does not say campaigns fail: targeting picks households whose spending was already changing.",
                     "textStyle": {
                       "fontSize": "8.5pt",
                       "color": "#475569",
@@ -116,7 +116,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Finding 3: The data cannot show whether campaigns increase spending'"
+                  "Value": "'Finding 3: Campaign effects cannot be measured with this data: 3 of 3 campaign types fail the pre-launch check'"
                 }
               }
             }

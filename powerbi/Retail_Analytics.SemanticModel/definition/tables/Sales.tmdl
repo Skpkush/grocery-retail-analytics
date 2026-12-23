@@ -200,7 +200,7 @@ table Sales
 		displayFolder: Promotions
 		lineageTag: 8b438e5e-d23e-411d-874c-25b86a94c387
 
-	/// Share of scored redemptions by households that already bought the product in the prior 56 days (matches 10_coupon_incrementality.sql). A proxy for non-incremental coupon spend.
+	/// Share of scored redemptions by households that bought any product the coupon covers in the prior 56 days (matches 10_coupon_incrementality.sql). A proxy: an earlier purchase does not show that the coupon changed nothing, and for the redeemed product itself the share is about a quarter (reports/sensitivity.md).
 	measure 'Habitual Redemption %' = DIVIDE ( [Habitual Redemptions], [Scored Redemptions] )
 		formatString: 0.0%
 		displayFolder: Promotions

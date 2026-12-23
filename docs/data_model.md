@@ -24,6 +24,12 @@ A star schema in DuckDB, built by dbt in three layers: `models/staging` (one typ
 | `mart_basket_affinity` | One category pair bought together | category_a + category_b | - | 780 |
 | `fct_campaign_spend_panel` | One campaign x household x DiD period | campaign_id + household_id + period | dim_campaign, dim_household | 63,498 |
 | `mart_campaign_did` | One campaign type x test (launch or placebo) | campaign_type + test | - | 6 |
+| `mart_revenue_bridge` | One quarter pair x department x brand: sales change split into trips and basket value | base_quarter + department + brand | - | 122 |
+| `fct_household_rfm_monthly` | One household x month-end from its first trip: RFM scores and segment | snapshot_date + household_id | dim_household | 28,120 |
+| `mart_rfm_migration` | One month-end x from segment x to segment: households moving | snapshot_date + from_segment + to_segment | - | 320 |
+| `mart_coupon_redemption_lookbacks` | One redemption under two habitual definitions at 28/56/84 days | redemption_id | mart_coupon_redemptions | 2,102 |
+| `fct_campaign_event_weeks` | One campaign x household x week from 16 before launch to 8 after | campaign_id + household_id + event_week | dim_campaign, dim_household | 447,645 |
+| `mart_promotion_pairs` | One promoted product x store: weeks and sales by promotion state and baseline | product_id + store_id | dim_product | 366,900 |
 
 ## Relationships
 

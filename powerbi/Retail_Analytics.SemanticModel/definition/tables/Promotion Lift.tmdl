@@ -1,18 +1,20 @@
-/// Display / mailer sales lift vs the same product x store in unpromoted weeks, with bootstrap 95% CI (reports/stats_results.json). Upper bound: promotions are not randomly assigned.
+/// Sales in promoted weeks (display + mailer, display only, mailer only) against the same product x store in unpromoted weeks, with a 95% CI that resamples products (reports/sensitivity.json). An observed association, not a causal effect: promotions are not randomly assigned. Object names keep the earlier 'lift' wording so DAX and the reconciliation are unchanged.
 table 'Promotion Lift'
 	lineageTag: ff38d8af-056b-46b3-bbfc-fde3a39d6caf
 
-	/// Sales lift vs the same product x store in unpromoted weeks (upper bound; not randomised).
+	/// How much higher sales were in promoted weeks than in the same product x store's unpromoted weeks. An observed association, not a causal effect.
 	measure 'Promotion Lift %' = DIVIDE ( MAX ( 'Promotion Lift'[lift_pct] ), 100 )
 		formatString: 0%
 		displayFolder: Promotions
 		lineageTag: 1a6108f0-ef92-4afc-a637-e91430c2f2c8
 
+	/// Low end of the 95% interval, products resampled.
 	measure 'Lift CI Low %' = DIVIDE ( MAX ( 'Promotion Lift'[ci_low_pct] ), 100 )
 		formatString: 0%
 		displayFolder: Promotions
 		lineageTag: 6ec3e066-ecf8-45da-9118-b958dc75adbb
 
+	/// High end of the 95% interval, products resampled.
 	measure 'Lift CI High %' = DIVIDE ( MAX ( 'Promotion Lift'[ci_high_pct] ), 100 )
 		formatString: 0%
 		displayFolder: Promotions

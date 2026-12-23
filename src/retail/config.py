@@ -8,7 +8,8 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"  # downloaded source files, untouched
-LANDING_DIR = DATA_DIR / "landing"  # source files converted to Parquet, untyped
+# source files converted to Parquet, untyped; RETAIL_LANDING_DIR moves it (tests, dbt sources)
+LANDING_DIR = Path(os.getenv("RETAIL_LANDING_DIR", DATA_DIR / "landing"))
 # dbt writes the warehouse; the `ci` target builds a separate file from the sample.
 WAREHOUSE_PATH = Path(os.getenv("RETAIL_WAREHOUSE", DATA_DIR / "warehouse.duckdb"))
 QUALITY_REPORT_PATH = DATA_DIR / "quality_report.json"

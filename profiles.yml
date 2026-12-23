@@ -5,9 +5,11 @@ grocery_retail:
   target: dev
   outputs:
     # Full dataset: sources are the Parquet files written by `python -m retail.ingest`.
+    # RETAIL_WAREHOUSE (and RETAIL_LANDING_DIR in _sources.yml) let tests build a
+    # disposable warehouse elsewhere; both default to the data/ folder.
     dev:
       type: duckdb
-      path: data/warehouse.duckdb
+      path: "{{ env_var('RETAIL_WAREHOUSE', 'data/warehouse.duckdb') }}"
       schema: main
       threads: 4
     # Small committed sample (sample_data/*.csv). Used by GitHub Actions.

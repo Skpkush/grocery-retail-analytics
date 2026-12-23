@@ -19,11 +19,24 @@ vars:
   # A coupon redemption is "habitual" if the household bought a covered product
   # in this many days before redeeming.
   habitual_lookback_days: 56
+  # Look-back windows compared in the coupon sensitivity analysis (R1-06), all on
+  # one cohort: redemptions with at least the longest window of history.
+  coupon_lookback_windows: [28, 56, 84]
+  # Promotion sensitivity (R1-07): weeks after a promotion left out of the
+  # unpromoted baseline, to test whether a post-promotion dip inflates the
+  # comparison. 0 = every unpromoted week, as in analyses/11_promotion_lift.sql.
+  promotion_post_weeks: [0, 1, 2, 4]
   # Late-arriving transaction lines are re-processed this many days back on
   # every incremental run of fct_sales.
   incremental_lookback_days: 3
   # Weeks of history in each difference-in-differences window.
   did_pre_weeks: 8
+  # Campaign event study (R1-08): full weeks shown after launch.
+  event_study_post_weeks: 8
+  # Months of trips and spend behind each monthly RFM snapshot (frequency and
+  # monetary). A snapshot whose window starts before data_start_date is left
+  # unscored, so with 3 the first scored month is March 2017.
+  rfm_window_months: 3
 
 models:
   grocery_retail:

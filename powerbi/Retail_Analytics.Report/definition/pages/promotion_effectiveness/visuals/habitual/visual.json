@@ -79,7 +79,8 @@
                 }
               },
               "queryRef": "Sales.Habitual Redemption %",
-              "nativeQueryRef": "Habitual Redemption %"
+              "nativeQueryRef": "Habitual Redemption %",
+              "displayName": "Redeemed after a covered purchase %"
             }
           ]
         }
@@ -199,7 +200,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Coupon redemptions by existing buyers, by campaign type'"
+                  "Value": "'Redeemed after buying a covered product in the prior 56 days, by campaign type (proxy)'"
                 }
               }
             }
@@ -219,7 +220,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Coupon redemptions by existing buyers, by campaign type'"
+                  "Value": "'Redeemed after buying a covered product in the prior 56 days, by campaign type (proxy)'"
                 }
               }
             },

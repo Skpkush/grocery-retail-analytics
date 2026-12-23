@@ -17,6 +17,7 @@ st.set_page_config(page_title="Retail Analytics", page_icon="🛒", layout="wide
 
 from retail import analytics, audit  # noqa: E402
 from retail.config import QUALITY_REPORT_PATH, WAREHOUSE_PATH  # noqa: E402
+from retail.findings import holdout_recommendation  # noqa: E402
 from retail.sql_guard import SQLValidationError, execute_readonly_query  # noqa: E402
 
 TEAL, AMBER, SLATE = "#0F766E", "#D97706", "#475569"
@@ -36,7 +37,7 @@ def ensure_warehouse() -> None:
     """Build the warehouse on first start (e.g. a fresh Streamlit Cloud container).
 
     The 20.9M-row promotions file needs more memory than a small host has, so it is
-    skipped; the promotion-lift results come from the committed reports instead.
+    skipped; the promotion results come from the committed reports instead.
     """
     if WAREHOUSE_PATH.exists():
         return
@@ -70,6 +71,13 @@ def run(key: str) -> pd.DataFrame:
 @st.cache_data(show_spinner=False)
 def stats() -> dict:
     return analytics.load_stats()
+
+
+@st.cache_data(show_spinner=False)
+def report_json(name: str) -> dict:
+    """A committed results file in reports/ (sensitivity.json, event_study.json)."""
+    path = Path(__file__).resolve().parent / "reports" / name
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 @st.cache_data(show_spinner=False)
@@ -175,12 +183,29 @@ def customers() -> None:
 
 def campaigns() -> None:
     s = stats()
-    st.markdown("**Coupon redemptions by households already buying the product** (56-day look-back)")
-    if "coupon_habitual" in s:
-        cols = st.columns(4)
-        for col, (k, v) in zip(cols, s["coupon_habitual"].items(), strict=False):
-            col.metric(k, f"{v['habitual_pct']:.1f}%",
-                       help=f"95% CI {v['ci95_pct'][0]}-{v['ci95_pct'][1]}%, n={v['redemptions']:,}")
+    coupons = report_json("sensitivity.json").get("coupons", {})
+    if coupons:
+        st.markdown("**Coupon redemptions following an earlier purchase** (56-day look-back, "
+                    f"common cohort of {coupons['cohort']['redemptions']:,} redemptions, "
+                    f"{coupons['cohort']['first_redemption']} to {coupons['cohort']['last_redemption']})")
+        rows = []
+        for w, v in coupons["by_window"].items():
+            for key, label in (("any_product", "Any product the coupon covers"),
+                               ("same_product", "The redeemed product")):
+                x = v[key]
+                rows.append({"look_back_days": int(w), "definition": label, "share_pct": x["pct"],
+                             "ci_low": x["ci95_clustered"][0], "ci_high": x["ci95_clustered"][1],
+                             "redemptions": x["redemptions"], "households": x["households"]})
+        cp = pd.DataFrame(rows)
+        fig = px.bar(cp, x="look_back_days", y="share_pct", color="definition", barmode="group",
+                     error_y=cp.ci_high - cp.share_pct, error_y_minus=cp.share_pct - cp.ci_low,
+                     title="Share of redemptions with an earlier purchase (%), 95% CI, households resampled",
+                     color_discrete_sequence=[AMBER, TEAL])
+        fig.update_xaxes(type="category", title="Look-back (days)")
+        chart(fig, height=320)
+        note("The published 50.6% counts a purchase of anything the coupon covers. For the redeemed "
+             "product itself (identifiable for about half the redemptions) the share is about a quarter. "
+             "Neither measures whether the coupon changed behaviour. Detail: reports/sensitivity.md.")
     st.dataframe(run("campaign_reach"), hide_index=True, use_container_width=True)
     if "campaign_did" in s:
         st.markdown("**Campaign impact test: difference-in-differences with a placebo check**")
@@ -192,7 +217,9 @@ def campaigns() -> None:
                              "test": "Launch effect" if test == "did" else "Placebo (pre-launch)",
                              "effect_$_per_household_week": x["effect_per_household_week"],
                              "ci_low": x["ci95"][0], "ci_high": x["ci95"][1],
-                             "p_value": round(x["p_value"], 4)})
+                             "p_value": round(x["p_value"], 4),
+                             "causal_claim": "Unsuitable: placebo fails" if r["placebo"]["p_value"] < 0.05
+                             else "Placebo passes"})
         did = pd.DataFrame(rows)
         fig = px.scatter(did, x="effect_$_per_household_week", y="campaign_type", color="test",
                          title="Effect on weekly spend ($), 95% CI",
@@ -204,21 +231,47 @@ def campaigns() -> None:
         fig.add_vline(x=0, line_dash="dot", line_color=SLATE)
         chart(fig, height=300)
         st.dataframe(did, hide_index=True, use_container_width=True)
-        note("A significant placebo means targeted households were already trending differently "
-             "before launch, so the launch effect is not a causal estimate. Recommendation: hold "
-             "out a random 10% of every target list.")
+        events = report_json("event_study.json")
+        if events:
+            pts = pd.DataFrame([{**p, "campaign_type": t, "ci_low": p["ci95"][0], "ci_high": p["ci95"][1]}
+                                for t, r in events.items() for p in r["points"]])
+            fig = px.scatter(pts, x="event_week", y="estimate", facet_col="campaign_type",
+                             error_y=pts.ci_high - pts.estimate, error_y_minus=pts.estimate - pts.ci_low,
+                             color="period", color_discrete_map={"placebo_pre": AMBER, "pre": AMBER,
+                                                                 "post": TEAL},
+                             title="Week by week: targeted minus never-targeted households, change in weekly "
+                                   "spend ($) against the 8 weeks before launch")
+            fig.add_vline(x=-0.5, line_dash="dot", line_color=SLATE)
+            fig.add_hline(y=0, line_color=SLATE)
+            chart(fig, height=360)
+        rec = holdout_recommendation(report_json("experiment_power.json"))
+    note("Every campaign type fails the placebo test: targeted households were already moving "
+             "differently from never-targeted ones before launch, so no launch figure (including Type C's "
+             "+$3.12) is a causal estimate. Recommendation: "
+             + rec[0].lower() + rec[1:])
 
 
 def promotions() -> None:
-    s = stats().get("promotion_lift", {})
-    if s:
-        lift = pd.DataFrame([{"promotion": k, "lift_pct": v["lift_pct"], "ci_low": v["ci95_pct"][0],
-                              "ci_high": v["ci95_pct"][1], "pairs": v["pairs"]} for k, v in s.items()])
-        chart(px.bar(lift, x="promotion", y="lift_pct", text="lift_pct",
-                     error_y=lift.ci_high - lift.lift_pct, error_y_minus=lift.lift_pct - lift.ci_low,
-                     title="Sales lift vs the same product x store in unpromoted weeks (%)",
-                     color_discrete_sequence=[TEAL]), height=340)
-        note("Promotions are not randomly assigned, so treat lift as an upper bound.")
+    promo = report_json("sensitivity.json").get("promotions", {})
+    if promo:
+        rows = []
+        for state, label in (("display_mailer", "Display + mailer"), ("display_only", "Display only"),
+                             ("mailer_only", "Mailer only")):
+            for scope, v in (("Published pairs", promo["published_population"][state]),
+                             ("Common pairs (all three types)", promo["common_pairs"][state]["0"])):
+                rows.append({"promotion": label, "pairs": scope, "difference_pct": v["difference_pct"],
+                             "ci_low": v["ci95_products_resampled"][0], "ci_high": v["ci95_products_resampled"][1],
+                             "n_pairs": v["pairs"]})
+        lift = pd.DataFrame(rows)
+        chart(px.bar(lift, x="promotion", y="difference_pct", color="pairs", barmode="group",
+                     text="difference_pct",
+                     error_y=lift.ci_high - lift.difference_pct, error_y_minus=lift.difference_pct - lift.ci_low,
+                     title="Sales in promoted weeks vs the same product x store in unpromoted weeks (%, "
+                           "observed association)",
+                     color_discrete_sequence=[TEAL, SLATE]), height=360)
+        note("Observed associations, not causal effects: promotions are timed to demand. The published "
+             "figures compare different product x store pairs; the common pairs had all three types. "
+             "Intervals resample products. Detail: reports/sensitivity.md.")
     st.markdown("**Own-brand opportunity**: large categories, private-label share and price gap")
     st.dataframe(run("private_label_gap"), hide_index=True, use_container_width=True)
 

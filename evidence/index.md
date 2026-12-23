@@ -1,0 +1,33 @@
+# Evidence index
+
+A task is done only when its acceptance test passes and its evidence is saved
+here. Every entry is marked **passed**, **simulated** (run on the CI sample or a
+fixture instead of the full data), **pending** or **blocked**.
+
+## Release 1: DA case study (`release/1-da`)
+
+| Task | What | Status | Evidence |
+|---|---|---|---|
+| R1-01 | Landing manifest (mode, raw hash, row count); placeholders never reused as data | passed (F02, fixture data) | `tests/test_ingest.py`, `01_baseline/failure_tests.md` |
+| R1-02 | Empty-target recovery in `fct_promotions` and `fct_sales`; blocking empty-source test | passed (F01 on the full data: 20,927,744 keys; also on the CI sample) | `tests/test_incremental.py`, `01_baseline/failure_tests.md` |
+| R1-03 | Replay safety: identical scans kept, rerun changes nothing, a withdrawn day or week is cleared | passed (F03, F05 on the CI sample; full vs incremental EXCEPT ALL (0, 0) both ways on the full data) | `tests/test_replay.py`, `01_baseline/failure_tests.md` |
+| R1-04 | `mart_revenue_bridge` with department and own-brand drill-down | passed (Q4 − Q3 = +$64,390.19 = trips −$11,908.72 + basket value +$76,298.91, full data) | `tests/dbt/assert_revenue_bridge_closes.sql`, unit test in `models/marts/analytics/_analytics__models.yml`, `01_baseline/revenue_bridge.md` |
+| R1-05 | Monthly household snapshot and `mart_rfm_migration` | passed (F08 on the CI sample and full data; no household before its first trip; every month balances) | `tests/test_rfm_snapshot.py`, `tests/dbt/assert_household_snapshot_starts_at_first_trip.sql`, `tests/dbt/assert_rfm_migration_balances.sql`, `01_baseline/rfm_migration.md` |
+| R1-06 | Coupon rework: 28/56/84 days on one cohort, product-level definition, breadth table, household-clustered bootstrap | passed (every claim states population, period, sample size and a 95% interval; the published 1,036 of 2,046 is reproduced exactly) | `reports/sensitivity.md`, `reports/sensitivity.json`, `tests/test_sensitivity.py`, `tests/dbt/assert_coupon_lookbacks_reproduce_published_flag.sql` |
+| R1-07 | Promotion rework: common product x store pairs, post-promotion sensitivity, observed-association wording | passed (overlap and coverage of the common pairs reported; display + mailer +224.8% published vs +192.7% on the 69,903 common pairs, -32.1 points; product-resampled intervals; published figures reproduced exactly) | `reports/sensitivity.md`, `reports/sensitivity.json`, `tests/test_sensitivity.py`, `models/marts/analytics/mart_promotion_pairs.sql` |
+| R1-08 | Campaign event-study chart; corrected wording in findings, app and methodology | passed (Type C shows +$3.12 at launch beside -$5.26 before launch; all 3 types flagged unsuitable for causal claims; the event study's placebo window reproduces the published placebo exactly; coupon and promotion findings reworded from R1-06/R1-07) | `reports/findings.md`, `docs/images/campaign_event_study.svg`, `reports/event_study.json`, `tests/test_event_study.py`, `tests/dbt/assert_event_weeks_tile_the_did_panel.sql` |
+| R1-09 | Experiment brief: power of a randomised holdout at 5% significance and 80% power | passed (No: a 10% holdout detects $7.23 / $21.91 / $19.88 per household per week on a typical Type A / B / C campaign and $4.44 across all 16 campaigns, against a minimum effect of $3.12; a 30% pooled holdout detects $2.88; closed form agrees with simulation, 79% power at its MDE) | `docs/experiment_design.md`, `reports/experiment_power.json`, `tests/test_experiment.py` |
+| R1-10 | Executive brief, README entry points (DA / Power BI / AE), interview Q&A | passed (62 facts, each from a warehouse query, an analysis or a tested results file, listed with its check; the templates contain no typed-in numbers; SQL facts re-run to the committed values; README test counts match the dbt manifest and its findings numbers appear in the generated reports; insights coupon and promotion items reworded to match R1-06/R1-07) | `reports/executive_brief.md`, `reports/executive_brief.json`, `docs/interview_qa.md`, `tests/test_executive_brief.py` |
+| Power BI wording | Report text, model descriptions and design guide brought in line with R1-06 to R1-08 before tagging v2.1 | passed (no retired claim in any report visual, TMDL file, the generator or the design guide; the saved report already has the generator's wording; recommendation cards match `findings.json`; exported promotion intervals resample products; the 58 reconciled values unchanged) | `tests/test_powerbi_wording.py`, `powerbi/tools/build_report.py --sync-text` |
+| Gate 1 pre-check | Full pipeline, both dbt builds, control totals, full test suite including the full-data tests | passed (dbt 189 pass / 0 error on the full data and the CI sample; 23 of 23 control totals; pytest 80 passed + 3 full-data passed; ruff clean) | `02_gate1/summary.md` and its logs |
+| Baseline | Control totals on the full data | passed (23 of 23, bridge included) | `01_baseline/control_totals.md`, `scripts/control_totals.py` |
+
+## Failure test matrix
+
+| ID | Release | Status | Where |
+|---|---|---|---|
+| F01 | R1 | passed (full data and CI sample) | `01_baseline/failure_tests.md` |
+| F02 | R1 | passed (fixture data; reuse confirmed on the full data) | `01_baseline/failure_tests.md` |
+| F03 | R1 | passed (CI sample and full data) | `01_baseline/failure_tests.md` |
+| F05 | R1 | passed (CI sample and full data) | `01_baseline/failure_tests.md` |
+| F08 | R1 | passed (CI sample and full data) | `01_baseline/rfm_migration.md` |

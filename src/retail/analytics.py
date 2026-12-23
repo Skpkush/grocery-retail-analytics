@@ -22,6 +22,7 @@ from retail.sql_guard import execute_readonly_query, rows_to_markdown
 
 REPORT_PATH = REPORTS_DIR / "insights.md"
 STATS_PATH = REPORTS_DIR / "stats_results.json"
+SENSITIVITY_PATH = REPORTS_DIR / "sensitivity.json"
 
 
 @dataclass(frozen=True)
@@ -64,6 +65,10 @@ def run_analysis(key: str) -> pd.DataFrame:
     return pd.DataFrame(result.rows, columns=result.columns)
 
 
+def load_sensitivity() -> dict:
+    return json.loads(SENSITIVITY_PATH.read_text(encoding="utf-8")) if SENSITIVITY_PATH.exists() else {}
+
+
 def load_stats() -> dict:
     return json.loads(STATS_PATH.read_text(encoding="utf-8")) if STATS_PATH.exists() else {}
 
@@ -101,37 +106,45 @@ def headline_findings() -> list[str]:
         f"of sales and the top 20% generate {conc.cumulative_share_pct.iloc[1]:.1f}%."
     )
 
-    if "coupon_habitual" in stats:
-        allc, a = stats["coupon_habitual"]["All"], stats["coupon_habitual"].get("Type A", {})
+    sens = load_sensitivity()
+    coupons = sens.get("coupons", {})
+    if coupons:
+        pub, same = coupons["published"], coupons["by_window"]["56"]["same_product"]
         f.append(
-            f"About half of coupon redemptions subsidise purchases that were already happening: "
-            f"{allc['habitual_pct']:.1f}% (95% CI {allc['ci95_pct'][0]}-{allc['ci95_pct'][1]}%) came from "
-            f"households that bought the same product in the previous 56 days, rising to "
-            f"{a.get('habitual_pct', float('nan')):.1f}% for Type A campaigns. Recommendation: exclude "
-            "recent buyers of a product from that product's coupon."
+            f"Half of coupon redemptions follow a purchase of something the coupon covers: "
+            f"{pub['pct']:.1f}% (95% CI {pub['ci95_clustered'][0]}-{pub['ci95_clustered'][1]}%, households "
+            "resampled) came from households that bought any covered product in the previous 56 days. "
+            f"For the product actually redeemed it is {same['pct']:.1f}% (95% CI "
+            f"{same['ci95_clustered'][0]}-{same['ci95_clustered'][1]}%). This is a proxy: an earlier "
+            "purchase does not show the coupon changed nothing. Recommendation: define 'recent buyer' by "
+            "the product redeemed before excluding anyone from a coupon mailing, and test it with a holdout."
         )
 
     if "campaign_did" in stats:
         failed = [t for t, r in stats["campaign_did"].items() if r["placebo"]["p_value"] < 0.05]
         worst = min(r["placebo"]["effect_per_household_week"] for r in stats["campaign_did"].values())
         f.append(
-            "Campaign ROI cannot be measured reliably with the current design. A difference-in-differences "
+            "Campaign effects cannot be measured reliably with the current design. A difference-in-differences "
             "test against never-targeted households fails its placebo check for "
             f"{len(failed)} of {len(stats['campaign_did'])} campaign types: targeted households' spend was "
             f"already falling relative to controls before launch (by up to ${abs(worst):.2f} per "
             "household per week). Targeting is aimed at "
-            "declining shoppers, so any measured 'lift' is confounded. Recommendation: hold out a random "
-            "10% of each target list."
+            "declining shoppers, so any launch difference is confounded. Recommendation: a randomised "
+            "holdout from every target list, sized in docs/experiment_design.md."
         )
 
-    if stats.get("promotion_lift"):
-        p = stats["promotion_lift"]
-        both, mailer, display = p["Display + mailer"], p["Mailer only"], p["Display only"]
+    promos = sens.get("promotions", {})
+    if promos:
+        pub = promos["published_population"]
+        both = pub["display_mailer"]
         f.append(
-            f"In-store support compounds. Versus the same product in the same store in unpromoted weeks, "
-            f"a mailer alone lifts sales {mailer['lift_pct']:.0f}% and a display alone "
-            f"{display['lift_pct']:.0f}%, but both together lift them {both['lift_pct']:.0f}% "
-            f"(95% CI {both['ci95_pct'][0]:.0f}-{both['ci95_pct'][1]:.0f}%)."
+            "Promoted weeks are associated with higher sales, most with a display and a mailer together. "
+            "Versus the same product in the same store in unpromoted weeks, sales were "
+            f"{both['difference_pct']:.1f}% higher with both (95% CI {both['ci95_products_resampled'][0]}-"
+            f"{both['ci95_products_resampled'][1]}%, products resampled), "
+            f"{pub['display_only']['difference_pct']:.1f}% with a display only and "
+            f"{pub['mailer_only']['difference_pct']:.1f}% with a mailer only. This is an observed "
+            "association, not a causal effect: the retailer chooses what and when to promote."
         )
 
     pl = run_analysis("private_label_gap")

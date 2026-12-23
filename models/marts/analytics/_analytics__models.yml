@@ -61,11 +61,159 @@ models:
                 values: ["1. Full-price (<25% on deal)", "2. Balanced (25-40%)",
                          "3. Deal-leaning (40-55%)", "4. Deal-dependent (55%+)"]
 
+  - name: mart_revenue_bridge
+    description: >
+      Revenue bridge: the change in merchandise sales between consecutive
+      quarters, split into a trips effect and a basket value effect with the
+      midpoint decomposition, at department x brand grain so it can be cut by
+      department or own brand and still close. Q3 to Q4 2017: +$64,390.19 =
+      trips -$11,908.72 + basket value +$76,298.91.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [base_quarter, department, brand]
+    columns:
+      - name: bridge
+        description: Label, for example "Q3 2017 to Q4 2017".
+        data_tests: [not_null]
+      - name: base_quarter
+        description: Quarter number the change is measured from.
+      - name: compare_quarter
+        description: The next quarter (base_quarter + 1).
+      - name: department
+        description: Store department.
+        data_tests: [not_null]
+      - name: brand
+        description: National or Private (own brand).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["National", "Private"]
+      - name: is_own_brand
+        description: True for own-brand (Private) products.
+      - name: base_trips
+        description: Store-wide merchandise baskets in the base quarter (the same on every row of a pair).
+      - name: compare_trips
+        description: Store-wide merchandise baskets in the compare quarter.
+      - name: base_sales
+        description: The segment's merchandise sales in the base quarter.
+      - name: compare_sales
+        description: The segment's merchandise sales in the compare quarter.
+      - name: base_spend_per_trip
+        description: Segment sales per store-wide trip in the base quarter; summed over segments, the basket value.
+      - name: compare_spend_per_trip
+        description: Segment sales per store-wide trip in the compare quarter.
+      - name: sales_change
+        description: compare_sales - base_sales; always equals trips_effect + basket_value_effect.
+      - name: trips_effect
+        description: Change in trips x the segment's average spend per trip over the two quarters.
+        data_tests: [not_null]
+      - name: basket_value_effect
+        description: Change in the segment's spend per trip x the average trip count over the two quarters.
+        data_tests: [not_null]
+
+  - name: fct_household_rfm_monthly
+    description: >
+      Monthly household RFM snapshot: one row per household x month-end from the
+      month of its first merchandise trip. Recency counts from the last trip on
+      or before the month-end; trips and sales cover the trailing
+      var('rfm_window_months') months (3). Months whose window starts before the
+      data (January, February) are kept unscored. Each month uses only data up to
+      its own month-end, so later trips never change earlier snapshots.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [snapshot_date, household_id]
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "is_scored = (window_start >= date '{{ var(\"data_start_date\") }}')"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "is_scored = (rfm_segment is not null)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "is_scored or (r_score is null and f_score is null and m_score is null)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "first_trip_date <= snapshot_date and last_trip_date <= snapshot_date"
+    columns:
+      - name: snapshot_date
+        description: Month-end the snapshot is taken at.
+        data_tests: [not_null]
+      - name: household_id
+        description: Foreign key to dim_household.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_household')
+                field: household_id
+      - name: window_start
+        description: First day of the trailing window behind window_trips and window_sales.
+      - name: is_scored
+        description: False when the window starts before the data does; such rows carry no scores.
+      - name: recency_days
+        description: Days from the last trip to the day after the month-end (1 = shopped on the last day).
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+      - name: window_trips
+        description: Merchandise baskets in the trailing window (0 if none).
+      - name: window_sales
+        description: Merchandise sales in the trailing window.
+      - name: rfm_segment
+        description: Segment from macros/rfm_segment.sql; null when unscored.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["1. Champions", "2. Loyal", "3. At risk", "4. New / occasional", "5. Lapsed", "6. Needs attention"]
+
+  - name: mart_rfm_migration
+    description: >
+      Households moving between RFM segments from one scored month-end to the
+      next. Entrants (first trip during the month) come from
+      '0. First trip this month'. Balanced by tests/dbt/assert_rfm_migration_balances.sql.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [snapshot_date, from_segment, to_segment]
+    columns:
+      - name: snapshot_date
+        description: The month-end households moved to.
+        data_tests: [not_null]
+      - name: previous_snapshot_date
+        description: The scored month-end before it.
+        data_tests: [not_null]
+      - name: from_segment
+        description: Segment last month, or '0. First trip this month'.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["0. First trip this month", "1. Champions", "2. Loyal", "3. At risk",
+                         "4. New / occasional", "5. Lapsed", "6. Needs attention"]
+      - name: to_segment
+        description: Segment this month.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["1. Champions", "2. Loyal", "3. At risk", "4. New / occasional", "5. Lapsed", "6. Needs attention"]
+      - name: is_unchanged
+        description: True when the household stayed in the same segment.
+      - name: households
+        description: Households making this move.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+
   - name: mart_coupon_redemptions
     description: >
       One row per coupon redemption, flagged habitual when the household bought
-      a covered product in the 56 days before. Source of the finding that about
-      half of coupon redemptions go to shoppers already buying the product.
+      any product the coupon covers in the 56 days before (the published
+      definition: 1,036 of 2,046 scored redemptions). The 28/84-day and
+      redeemed-product versions are in mart_coupon_redemption_lookbacks.
     columns:
       - name: redemption_id
         description: Primary key, stable across runs (ordered by date, household, coupon, campaign).
@@ -89,6 +237,118 @@ models:
         data_tests: [not_null]
       - name: is_habitual
         description: True when a covered product was bought in the 56 days before redeeming.
+        data_tests: [not_null]
+
+  - name: mart_coupon_redemption_lookbacks
+    description: >
+      One row per coupon redemption under two "habitual" definitions (bought any
+      covered product; bought the redeemed product itself) at 28, 56 and 84 days,
+      with coupon breadth and the common-cohort flag. Input to the coupon section
+      of reports/sensitivity.md. mart_coupon_redemptions keeps the published
+      56-day definition; assert_coupon_lookbacks_reproduce_published_flag checks
+      this model matches it.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "(not any_product_prior_28d or any_product_prior_56d) and (not any_product_prior_56d or any_product_prior_84d)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "same_product_prior_84d is null or ((not same_product_prior_28d or same_product_prior_56d) and (not same_product_prior_56d or same_product_prior_84d))"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "(product_match = 'no match') = (same_product_prior_56d is null)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "not coalesce(same_product_prior_84d, false) or any_product_prior_84d"
+    columns:
+      - name: redemption_id
+        description: Primary key, the same id as in mart_coupon_redemptions.
+        data_tests: [unique, not_null]
+      - name: in_common_cohort
+        description: True when the redemption has at least 84 days of history, so every window applies.
+        data_tests: [not_null]
+      - name: coupon_breadth
+        description: Distinct products the coupon covers.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+      - name: breadth_band
+        description: coupon_breadth in five bands.
+      - name: product_match
+        description: How many covered products the household bought with a coupon discount on the redemption day.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["no match", "one product", "several products"]
+      - name: days_since_covered_purchase
+        description: Days from the latest earlier purchase of any covered product (within 84 days) to the redemption.
+      - name: days_since_same_product
+        description: Days from the latest earlier purchase of the redeemed product (within 84 days) to the redemption.
+
+  - name: mart_promotion_pairs
+    description: >
+      One row per promoted product x store pair (promoted and sold at least once
+      in retail weeks 2-52): weeks and sales in each promotion state and in
+      unpromoted baseline weeks, with baselines that leave out 0, 1, 2 or 4 weeks
+      after a promotion. Input to the promotion section of reports/sensitivity.md.
+      Comparisons on it are observed associations, not causal effects.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [product_id, store_id]
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "display_mailer_weeks + display_only_weeks + mailer_only_weeks + baseline_post0_weeks = 51"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "display_mailer_weeks + display_only_weeks + mailer_only_weeks > 0"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "baseline_post0_weeks >= baseline_post1_weeks and baseline_post1_weeks >= baseline_post2_weeks and baseline_post2_weeks >= baseline_post4_weeks"
+    columns:
+      - name: product_id
+        description: Foreign key to dim_product.
+        data_tests: [not_null]
+      - name: store_id
+        description: Store.
+        data_tests: [not_null]
+      - name: baseline_post0_weeks
+        description: Unpromoted weeks (all of them).
+      - name: baseline_post4_weeks
+        description: Unpromoted weeks more than 4 weeks after the pair's latest promotion (or before its first).
+
+  - name: fct_campaign_event_weeks
+    description: >
+      Weekly merchandise spend for each campaign x household (targeted, or never
+      targeted by any campaign) from 16 weeks before launch to 8 full weeks
+      after it. Input to the campaign event-study chart (src/retail/event_study.py).
+      assert_event_weeks_tile_the_did_panel checks its pre and placebo weeks
+      rebuild fct_campaign_spend_panel exactly.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [campaign_id, household_id, event_week]
+    columns:
+      - name: event_week
+        description: Weeks from launch; week 0 starts on the launch day.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -16
+                max_value: 7
+      - name: period
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["placebo_pre", "pre", "post"]
+      - name: treated
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: weekly_spend
         data_tests: [not_null]
 
   - name: mart_basket_affinity
@@ -193,3 +453,48 @@ models:
           (treated after - treated before) - (control after - control before), in
           dollars per household per week. A non-zero placebo value means the
           groups were already diverging before launch.
+
+unit_tests:
+  - name: test_revenue_bridge_midpoint_decomposition
+    description: >
+      Hand-worked example. Q3: 2 trips, $10 national department A + $30 own-brand
+      department B = $40 ($20 a trip). Q4: 4 trips, $60 + $60 = $120 ($30 a trip).
+      Trips effect = 2 x (20 + 30) / 2 = 50; basket value effect = (30 - 20) x
+      (2 + 4) / 2 = 30; together 80 = 120 - 40. Per segment, A: 2 x (5 + 15) / 2
+      = 20 and (15 - 5) x 3 = 30; B: 2 x (15 + 15) / 2 = 30 and 0.
+    model: mart_revenue_bridge
+    given:
+      - input: ref('fct_baskets')
+        rows:
+          - {basket_id: "B1", business_date: "2017-07-03"}
+          - {basket_id: "B2", business_date: "2017-08-01"}
+          - {basket_id: "B3", business_date: "2017-10-02"}
+          - {basket_id: "B4", business_date: "2017-11-01"}
+          - {basket_id: "B5", business_date: "2017-11-02"}
+          - {basket_id: "B6", business_date: "2017-12-01"}
+      - input: ref('fct_sales')
+        rows:
+          - {product_id: "PA", business_date: "2017-07-03", sales_value: 10.0, is_merch: true}
+          - {product_id: "PB", business_date: "2017-08-01", sales_value: 30.0, is_merch: true}
+          - {product_id: "PA", business_date: "2017-10-02", sales_value: 60.0, is_merch: true}
+          - {product_id: "PB", business_date: "2017-11-01", sales_value: 60.0, is_merch: true}
+          - {product_id: "FUEL", business_date: "2017-11-01", sales_value: 99.0, is_merch: false}
+      - input: ref('dim_product')
+        rows:
+          - {product_id: "PA", department: "A", brand: "National"}
+          - {product_id: "PB", department: "B", brand: "Private"}
+          - {product_id: "FUEL", department: "FUEL", brand: "National"}
+      - input: ref('dim_date')
+        rows:
+          - {date_key: "2017-07-03", quarter_number: 3, quarter_name: "Q3 2017"}
+          - {date_key: "2017-08-01", quarter_number: 3, quarter_name: "Q3 2017"}
+          - {date_key: "2017-10-02", quarter_number: 4, quarter_name: "Q4 2017"}
+          - {date_key: "2017-11-01", quarter_number: 4, quarter_name: "Q4 2017"}
+          - {date_key: "2017-11-02", quarter_number: 4, quarter_name: "Q4 2017"}
+          - {date_key: "2017-12-01", quarter_number: 4, quarter_name: "Q4 2017"}
+    expect:
+      rows:
+        - {bridge: "Q3 2017 to Q4 2017", department: "A", brand: "National", is_own_brand: false,
+           base_trips: 2, compare_trips: 4, sales_change: 50.0, trips_effect: 20.0, basket_value_effect: 30.0}
+        - {bridge: "Q3 2017 to Q4 2017", department: "B", brand: "Private", is_own_brand: true,
+           base_trips: 2, compare_trips: 4, sales_change: 30.0, trips_effect: 30.0, basket_value_effect: 0.0}

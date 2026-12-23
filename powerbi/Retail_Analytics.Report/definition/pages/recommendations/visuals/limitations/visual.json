@@ -56,7 +56,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "- Promotions and campaigns are not randomised, so lift is an association.",
+                    "value": "- Promotions and campaigns are not randomised: promotion results are observed associations, and campaign effects are not identified.",
                     "textStyle": {
                       "fontSize": "9pt",
                       "color": "#0F172A",

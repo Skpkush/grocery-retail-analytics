@@ -1,0 +1,327 @@
+{
+  "alpha": 0.05,
+  "power": 0.8,
+  "holdout": 0.1,
+  "multiplier": 2.8016,
+  "simulations": 1000,
+  "seed": 20261216,
+  "minimum_effect": 3.12,
+  "minimum_effect_source": "reports/stats_results.json: campaign_did, Type C, did",
+  "excluded_campaigns": [
+    23
+  ],
+  "campaigns": [
+    {
+      "campaign_id": 7,
+      "campaign_type": "Type B",
+      "households": 198,
+      "post_weeks": 5.0,
+      "pre_mean": 65.49,
+      "post_sd": 46.8,
+      "rho": 0.794,
+      "mde_10pct": 18.87
+    },
+    {
+      "campaign_id": 8,
+      "campaign_type": "Type A",
+      "households": 1076,
+      "post_weeks": 7.0,
+      "pre_mean": 51.52,
+      "post_sd": 41.21,
+      "rho": 0.78,
+      "mde_10pct": 7.34
+    },
+    {
+      "campaign_id": 9,
+      "campaign_type": "Type B",
+      "households": 176,
+      "post_weeks": 4.71,
+      "pre_mean": 56.55,
+      "post_sd": 42.06,
+      "rho": 0.74,
+      "mde_10pct": 19.92
+    },
+    {
+      "campaign_id": 10,
+      "campaign_type": "Type B",
+      "households": 123,
+      "post_weeks": 4.71,
+      "pre_mean": 73.44,
+      "post_sd": 49.06,
+      "rho": 0.74,
+      "mde_10pct": 27.77
+    },
+    {
+      "campaign_id": 11,
+      "campaign_type": "Type B",
+      "households": 214,
+      "post_weeks": 6.71,
+      "pre_mean": 70.99,
+      "post_sd": 45.38,
+      "rho": 0.784,
+      "mde_10pct": 17.97
+    },
+    {
+      "campaign_id": 12,
+      "campaign_type": "Type B",
+      "households": 170,
+      "post_weeks": 4.71,
+      "pre_mean": 73.71,
+      "post_sd": 50.85,
+      "rho": 0.82,
+      "mde_10pct": 20.87
+    },
+    {
+      "campaign_id": 13,
+      "campaign_type": "Type A",
+      "households": 1077,
+      "post_weeks": 6.86,
+      "pre_mean": 51.8,
+      "post_sd": 41.51,
+      "rho": 0.791,
+      "mde_10pct": 7.23
+    },
+    {
+      "campaign_id": 14,
+      "campaign_type": "Type C",
+      "households": 224,
+      "post_weeks": 9.43,
+      "pre_mean": 71.75,
+      "post_sd": 49.76,
+      "rho": 0.79,
+      "mde_10pct": 19.05
+    },
+    {
+      "campaign_id": 15,
+      "campaign_type": "Type C",
+      "households": 17,
+      "post_weeks": 14.71,
+      "pre_mean": 50.87,
+      "post_sd": 28.75,
+      "rho": 0.543,
+      "mde_10pct": 54.68
+    },
+    {
+      "campaign_id": 16,
+      "campaign_type": "Type B",
+      "households": 188,
+      "post_weeks": 4.71,
+      "pre_mean": 75.8,
+      "post_sd": 54.76,
+      "rho": 0.807,
+      "mde_10pct": 22.04
+    },
+    {
+      "campaign_id": 17,
+      "campaign_type": "Type B",
+      "households": 202,
+      "post_weeks": 4.71,
+      "pre_mean": 73.4,
+      "post_sd": 53.67,
+      "rho": 0.833,
+      "mde_10pct": 19.49
+    },
+    {
+      "campaign_id": 18,
+      "campaign_type": "Type A",
+      "households": 1133,
+      "post_weeks": 8.0,
+      "pre_mean": 49.73,
+      "post_sd": 44.08,
+      "rho": 0.827,
+      "mde_10pct": 6.87
+    },
+    {
+      "campaign_id": 19,
+      "campaign_type": "Type B",
+      "households": 130,
+      "post_weeks": 4.71,
+      "pre_mean": 66.57,
+      "post_sd": 52.41,
+      "rho": 0.823,
+      "mde_10pct": 24.39
+    },
+    {
+      "campaign_id": 20,
+      "campaign_type": "Type C",
+      "households": 244,
+      "post_weeks": 5.0,
+      "pre_mean": 73.56,
+      "post_sd": 60.66,
+      "rho": 0.768,
+      "mde_10pct": 23.24
+    },
+    {
+      "campaign_id": 21,
+      "campaign_type": "Type B",
+      "households": 65,
+      "post_weeks": 3.71,
+      "pre_mean": 80.35,
+      "post_sd": 70.12,
+      "rho": 0.699,
+      "mde_10pct": 58.08
+    },
+    {
+      "campaign_id": 22,
+      "campaign_type": "Type B",
+      "households": 276,
+      "post_weeks": 3.71,
+      "pre_mean": 69.97,
+      "post_sd": 57.46,
+      "rho": 0.786,
+      "mde_10pct": 19.97
+    }
+  ],
+  "typical_campaign": {
+    "Type A": {
+      "campaigns": 3,
+      "households": 1077,
+      "post_sd": 41.51,
+      "rho": 0.791,
+      "residual_sd": 25.4,
+      "pre_mean": 51.52,
+      "mde": 7.23,
+      "detects_min_effect": false,
+      "mde_by_holdout": {
+        "10%": 7.23,
+        "20%": 5.42,
+        "30%": 4.73,
+        "40%": 4.43,
+        "50%": 4.34
+      },
+      "households_needed_10pct": 5779,
+      "households_needed_50pct": 2081
+    },
+    "Type B": {
+      "campaigns": 10,
+      "households": 182,
+      "post_sd": 51.63,
+      "rho": 0.79,
+      "residual_sd": 31.65,
+      "pre_mean": 72.19,
+      "mde": 21.91,
+      "detects_min_effect": false,
+      "mde_by_holdout": {
+        "10%": 21.91,
+        "20%": 16.43,
+        "30%": 14.34,
+        "40%": 13.42,
+        "50%": 13.15
+      },
+      "households_needed_10pct": 8978,
+      "households_needed_50pct": 3232
+    },
+    "Type C": {
+      "campaigns": 3,
+      "households": 224,
+      "post_sd": 49.76,
+      "rho": 0.768,
+      "residual_sd": 31.87,
+      "pre_mean": 71.75,
+      "mde": 19.88,
+      "detects_min_effect": false,
+      "mde_by_holdout": {
+        "10%": 19.88,
+        "20%": 14.91,
+        "30%": 13.02,
+        "40%": 12.18,
+        "50%": 11.93
+      },
+      "households_needed_10pct": 9099,
+      "households_needed_50pct": 3276
+    }
+  },
+  "pooled": {
+    "Type A": {
+      "campaigns": 3,
+      "list_entries": 3286,
+      "households": 1456,
+      "pre_mean": 51.0,
+      "mde": 4.38,
+      "mde_pct_of_pre_spend": 8.6,
+      "false_positive_rate": 0.059,
+      "power_at_mde": 0.82,
+      "power_at_min_effect": 0.548,
+      "detects_min_effect": false,
+      "smallest_holdout_that_detects": 0.3,
+      "list_entries_needed_10pct": 6481,
+      "mde_by_holdout": {
+        "10%": 4.38,
+        "20%": 3.16,
+        "30%": 2.78,
+        "40%": 2.49,
+        "50%": 2.61
+      }
+    },
+    "Type B": {
+      "campaigns": 10,
+      "list_entries": 1742,
+      "households": 892,
+      "pre_mean": 70.0,
+      "mde": 7.37,
+      "mde_pct_of_pre_spend": 10.5,
+      "false_positive_rate": 0.066,
+      "power_at_mde": 0.803,
+      "power_at_min_effect": 0.256,
+      "detects_min_effect": false,
+      "smallest_holdout_that_detects": null,
+      "list_entries_needed_10pct": 9720,
+      "mde_by_holdout": {
+        "10%": 7.37,
+        "20%": 5.37,
+        "30%": 4.58,
+        "40%": 4.36,
+        "50%": 4.47
+      }
+    },
+    "Type C": {
+      "campaigns": 3,
+      "list_entries": 485,
+      "households": 353,
+      "pre_mean": 71.93,
+      "mde": 13.56,
+      "mde_pct_of_pre_spend": 18.9,
+      "false_positive_rate": 0.061,
+      "power_at_mde": 0.795,
+      "power_at_min_effect": 0.127,
+      "detects_min_effect": false,
+      "smallest_holdout_that_detects": null,
+      "list_entries_needed_10pct": 9165,
+      "mde_by_holdout": {
+        "10%": 13.56,
+        "20%": 10.18,
+        "30%": 8.98,
+        "40%": 8.23,
+        "50%": 8.01
+      }
+    },
+    "All types": {
+      "campaigns": 16,
+      "list_entries": 5513,
+      "households": 1511,
+      "pre_mean": 58.84,
+      "mde": 4.44,
+      "mde_pct_of_pre_spend": 7.6,
+      "false_positive_rate": 0.066,
+      "power_at_mde": 0.813,
+      "power_at_min_effect": 0.525,
+      "detects_min_effect": false,
+      "smallest_holdout_that_detects": 0.3,
+      "list_entries_needed_10pct": 11187,
+      "mde_by_holdout": {
+        "10%": 4.44,
+        "20%": 3.33,
+        "30%": 2.88,
+        "40%": 2.64,
+        "50%": 2.65
+      }
+    }
+  },
+  "closed_form_check": {
+    "campaign_id": 18,
+    "households": 1133,
+    "closed_form_mde": 6.87,
+    "simulated_power": 0.79,
+    "false_positive_rate": 0.045
+  }
+}
