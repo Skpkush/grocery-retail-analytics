@@ -11,6 +11,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import service_access  # noqa: E402
 
+from retail import rls_check  # noqa: E402
+
 USER = "someone@example.com"
 
 
@@ -21,7 +23,8 @@ def test_a_missing_or_unsafe_user_name_is_refused(monkeypatch, name):
         service_access.test_user()
 
 
-def test_the_query_does_not_count_the_empty_row_of_direct_lake():
+def test_the_query_does_not_count_the_empty_row_of_direct_lake(monkeypatch):
+    monkeypatch.setattr(rls_check, "probe_store", lambda stores: "406")  # normally read from the warehouse
     query = service_access.service_query(USER, ["367"])
     assert "COUNTROWS ( ALL ( Household ) )" not in query
     assert "COUNTROWS ( ALLNOBLANKROW ( Household ) )" in query

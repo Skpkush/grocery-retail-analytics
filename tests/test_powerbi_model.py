@@ -14,7 +14,7 @@ import re
 import sys
 
 import pytest
-from conftest import ROOT, requires_warehouse
+from conftest import ROOT, requires_promotions, requires_warehouse
 
 from retail.export_powerbi import EXPORTS, SEEDS_DIR, _stats_tables
 from retail.reconcile import _flatten
@@ -203,19 +203,20 @@ def test_weekly_trend_analysis_skips_the_partial_week():
     assert df.loc[53, "wow_growth_pct"] == pytest.approx(-27.4)
 
 
-def test_analysis_seeds_match_the_statistics():
-    for name, frame in _stats_tables().items():
-        with (SEEDS_DIR / f"analysis_{name}.csv").open(encoding="utf-8", newline="") as f:
-            rows = list(csv.DictReader(f))
-        assert len(rows) == len(frame), name
-        assert list(rows[0]) == list(frame.columns), name
-        for row, (_, expected) in zip(rows, frame.iterrows(), strict=True):
-            for col in frame.columns:
-                value = expected[col]
-                if isinstance(value, float):
-                    assert abs(float(row[col]) - value) <= 1e-9 * max(1, abs(value)), (name, col)
-                else:
-                    assert row[col] == str(value), (name, col)
+@pytest.mark.parametrize("name", [pytest.param("promotion_lift", marks=requires_promotions), "campaign_tests"])
+def test_analysis_seeds_match_the_statistics(name):
+    frame = _stats_tables()[name]
+    with (SEEDS_DIR / f"analysis_{name}.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == len(frame) > 0
+    assert list(rows[0]) == list(frame.columns)
+    for row, (_, expected) in zip(rows, frame.iterrows(), strict=True):
+        for col in frame.columns:
+            value = expected[col]
+            if isinstance(value, float):
+                assert abs(float(row[col]) - value) <= 1e-9 * max(1, abs(value)), col
+            else:
+                assert row[col] == str(value), col
 
 
 def test_no_measure_counts_the_empty_row_direct_lake_adds():
