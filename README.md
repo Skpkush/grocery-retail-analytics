@@ -146,8 +146,9 @@ costs or margins, so no savings or ROI are claimed.
 
 ## Data quality and testing
 
-`dbt build` runs **201 data tests and 7 unit tests** and passes with 0 errors and
-0 warnings on both the full data and the CI sample.
+`dbt build` runs **201 data tests and 7 unit tests** and passes with 0 errors on
+both the full data and the CI sample. The sample gives one expected warning: it doesn't contain one of the
+stores in the invented user-to-store mapping. The full data gives none.
 
 - **25 business data quality checks**, 24 of them migrated from the original Python quality gate,
   each tagged `meta.dq_check`. 18 are blocking (for example: source rows = `fct_sales` +
