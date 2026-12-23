@@ -148,6 +148,22 @@ python scripts/service_check.py
   row to every table on the "one" side of a relationship, even when every key matches, so
   `COUNTROWS ( ALL ( Household ) )` returned 2,470 instead of 2,469. Measures use `ALLNOBLANKROW` for this.
 
+**Give a reader access.** Do the first step once, by hand; later publishes keep it, the shares and the role members.
+
+1. Model settings > Gateway and cloud connections: use a cloud connection to the Warehouse with a fixed sign-in and
+   single sign-on **off**. Otherwise every reader needs their own access to the Warehouse, where the store role doesn't apply.
+2. Report > Manage permissions > Direct access: add the reader. Clear "Allow recipients to share" and "build content".
+   Don't use the Share button's default link: it can let everyone in the organisation view and share.
+3. Model > Security: add the reader to **Store Scope** (their stores) or **National** (every store).
+4. Store Scope only: add one row per store to the Warehouse table `pbi_store_access`, then refresh the model. With no row they
+   see nothing. The table is built from `seeds/powerbi/rls_store_access.csv`, which holds made-up names: a release replaces
+   rows added by hand, and real names must not go into Git.
+
+**Take access away.** Remove the share and the role membership. If you only change the store mapping, refresh the model and
+check that it has the new rows: a refresh can report "Completed" and still use the old ones for a short time.
+
+**Test it.** `scripts/service_access.py` compares what a test user sees with SQL; its first lines say how to run it.
+
 ## Access matrix
 
 Least privilege: each identity has only the access its job needs, on this one workspace.
@@ -156,12 +172,12 @@ Least privilege: each identity has only the access its job needs, on this one wo
 |---|---|---|---|---|---|
 | Project owner | Owner of the repository | **Admin**: the only role that can delete the workspace or add admins | All | Owner or Contributor: pause, resume, resize, budget | Own Entra account with MFA; never stored |
 | `retail-fabric-loader` service principal | GitHub Actions and the release runner | **Contributor**: create and write items, but cannot add people or share | Writes Lakehouse tables and builds the Warehouse schemas `retail` and `retail_staging` | **None** | Client secret: GitHub secret `FABRIC_CLIENT_SECRET`, 6-month expiry, rotated |
-| Report readers | People who read the Power BI report | **Viewer**, or a Power BI app audience with no workspace role | Read the report and semantic model | None | Own Entra account |
+| Report readers | People who read the Power BI report | **None**: the report is shared with them directly | Read the report and its semantic model, no resharing; one row-level security role | None | Own Entra account |
 | Reviewers | Anyone looking at the portfolio | None | None: they see the repository, evidence and screenshots | None | None |
 
 **Notes**
-- **Viewers get read-only data access.** They can query Lakehouse tables only through the SQL analytics endpoint, and change nothing.
-- **Row-level security (R3-03, F10) only filters Viewers.** Admin, Member and Contributor roles can edit the model, so RLS does not restrict them. So report readers must be Viewers or app users, never Contributors, and the RLS test needs a Viewer identity.
+- **The workspace Viewer role is not used for report readers.** It gives read-only access to more than the report: a Viewer can query Lakehouse tables only through the SQL analytics endpoint, and change nothing.
+- **Row-level security (R3-03, F10) doesn't restrict people who can edit the model:** Admin, Member and Contributor. So report readers never get those roles. Tested in the service with an account that has no workspace role (`evidence/03_service/README.md`).
 - **Member is not used.** It adds the right to add people and share, which nothing here needs.
 - **The service principal cannot pause the capacity.** It has no Azure role, so a leaked secret could write data but not change billing.
 - **Rotating the secret:**

@@ -398,8 +398,8 @@ def walk() -> dict:
                                                             "totalFill": color(NAVY), "otherFill": color(MUTED)}}],
                         "breakdown": [{"properties": {"maxBreakdowns": lit(3)}}],
                         "legend": [{"properties": {"show": lit(False)}}],
-                        "labels": [{"properties": {"show": lit(True), "labelDisplayUnits": lit(1000), "labelPrecision": lit(0),
-                                                   "fontSize": lit(8), "color": color(SLATE)}}],
+                        "labels": [{"properties": {"show": lit(True), "labelDisplayUnits": lit(1000), "labelPrecision": lit(1),
+                                                   "fontSize": lit(7), "color": color(SLATE)}}],
                         "valueAxis": [{"properties": {"start": {"expr": measure("Axis Start Sales")},
                                                       "end": {"expr": measure("Axis End Sales")}, "showAxisTitle": lit(False), "labelDisplayUnits": lit(1000),
                                                       "gridlineColor": color(BORDER)}}],
@@ -554,7 +554,7 @@ def kpi_strip(items, *, size: int = 20, label_size: int = 10) -> dict:
     }
     if any(len(i) > 4 and i[4] for i in items):
         objects["image"].append({"properties": {"show": lit(True), "imageType": lit("imageUrl"), "position": lit("Right"),
-                                                "fit": lit("Fit"), "fixedSize": lit(True), "size": lit(80), "imageAreaSize": lit(50),
+                                                "fit": lit("Fit"), "fixedSize": lit(True), "size": lit(80), "imageAreaSize": lit(42),
                                                 "padding": lit(0)},
                                  "selector": {"id": "default"}})
     projections = []
@@ -853,7 +853,7 @@ def build_pages() -> list[Page]:
         headers={"category_a": "Category", "category_b": "Bought with", "Affinity Lift": "Times chance",
                  "baskets_together": "Baskets"},
         bars=[measure("Affinity Lift", "Basket Affinity")], widths=(150, 196, 76, 60),
-        subtitle="4.6 means the pair shares a basket 4.6 times as often as chance would give"))
+        subtitle="All stores. 4.6 means the pair shares a basket 4.6 times as often as chance would give"))
     pages.append(p)
 
     # 5. Store Performance ----------------------------------------------------------

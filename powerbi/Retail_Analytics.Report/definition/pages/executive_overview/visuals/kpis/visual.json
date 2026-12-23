@@ -1138,7 +1138,7 @@
             "imageAreaSize": {
               "expr": {
                 "Literal": {
-                  "Value": "50D"
+                  "Value": "42D"
                 }
               }
             },
