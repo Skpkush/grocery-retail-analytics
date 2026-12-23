@@ -42,7 +42,7 @@ The data is 84.51° / dunnhumby's *The Complete Journey*: 1,469,307 transaction 
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     A["8 source files<br/>(completejourney, CC0)"] -->|"python -m retail.ingest<br/>download + checksum"| B["data/landing/*.parquet"]
     B --> C["One dbt project<br/>staging → intermediate → marts"]
     T["201 data tests<br/>7 unit tests"] -.->|"dbt build"| C
