@@ -533,7 +533,7 @@
                 "Entity": "Sales"
               }
             },
-            "Property": "Bridge Sales Change"
+            "Property": "Sales Change Share %"
           }
         },
         "type": "Advanced",
@@ -549,45 +549,21 @@
           "Where": [
             {
               "Condition": {
-                "Or": {
+                "Comparison": {
+                  "ComparisonKind": 2,
                   "Left": {
-                    "Comparison": {
-                      "ComparisonKind": 2,
-                      "Left": {
-                        "Measure": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Source": "s"
-                            }
-                          },
-                          "Property": "Bridge Sales Change"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "s"
                         }
                       },
-                      "Right": {
-                        "Literal": {
-                          "Value": "2000L"
-                        }
-                      }
+                      "Property": "Sales Change Share %"
                     }
                   },
                   "Right": {
-                    "Comparison": {
-                      "ComparisonKind": 4,
-                      "Left": {
-                        "Measure": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Source": "s"
-                            }
-                          },
-                          "Property": "Bridge Sales Change"
-                        }
-                      },
-                      "Right": {
-                        "Literal": {
-                          "Value": "-2000L"
-                        }
-                      }
+                    "Literal": {
+                      "Value": "0.0018D"
                     }
                   }
                 }

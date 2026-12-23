@@ -88,7 +88,7 @@ Canvas 1280 x 720. The menu is 176 px wide and the gap between cards is 14 px.
 - **Cards:** net sales, trips, spend per trip, households, discount rate, each with its change and mini trend.
 - **Weekly trend:** five buttons change the metric (the `Metric` field parameter). The amber 4-week average is the
   `Time Comparison` calculation group, so one line works for every metric. Full weeks only.
-- **What moved sales?** Departments that changed by $2,000 or more. **Who buys?** Sales share by RFM segment.
+- **What moved sales?** Departments whose change is at least 0.18% of the quarter's sales ($2,000 for all stores), so the chart also works for one store. **Who buys?** Sales share by RFM segment.
 
 ![Executive Overview](images/powerbi_1_executive_overview.png)
 
@@ -97,7 +97,7 @@ Canvas 1280 x 720. The menu is 176 px wide and the gap between cards is 14 px.
 *Why did sales change?*
 
 - **Cards:** the change, split into trips and spend per trip.
-- **Departments** that changed by $1,500 or more, and a **waterfall** of the year with the three departments that moved
+- **Departments** whose change is at least 0.13% of the quarter's sales, and a **waterfall** of the year with the three departments that moved
   each quarter most. The waterfall's axis doesn't start at zero, and says so; two measures set it from the data.
 - **Table:** every department with the same split. **Segments:** households at quarter end.
 
@@ -109,7 +109,7 @@ Canvas 1280 x 720. The menu is 176 px wide and the gap between cards is 14 px.
 
 - **Share of households beside share of sales** shows how much each segment is worth.
 - **Segment table:** sales and trips per household, spend per trip, discount rate.
-- **Income and household type:** only the 801 surveyed households, and the subtitle says so.
+- **Income and household type:** only the 801 surveyed households, and the subtitle says it covers surveyed households only.
 
 ![Customer Analytics](images/powerbi_3_customer_analytics.png)
 

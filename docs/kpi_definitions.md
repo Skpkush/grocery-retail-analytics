@@ -273,6 +273,7 @@ DIVIDE ( CALCULATE ( [Net Sales], Sales[retail_disc] > 0 ), [Net Sales] )
 | Redemptions | `COUNTROWS ( 'Coupon Redemptions' )` |
 | Repeat Household Rate % | `VAR HH = ADDCOLUMNS ( VALUES ( Sales[household_id] ), "@trips", CALCULATE ( DISTINCTCOUNT ( Sales[basket_id] ) ) ) RETURN DIVIDE ( COUNTROWS ( FILTER ( HH, [@trips] >= 2 ) ), COUNTROWS ( HH ) )` |
 | Rolling 4-Week Sales | `VAR Wk = MAX ( 'Date'[retail_week] ) VAR Weeks = CALCULATETABLE ( VALUES ( 'Date'[retail_week] ), REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] > Wk - 4, 'Date'[retail_week] <= Wk, 'Date'[days_in_week] = 7 ) RETURN IF ( COUNTROWS ( Weeks ) = 4, AVERAGEX ( Weeks, VAR w = 'Date'[retail_week] RETURN CALCULATE ( [Net Sales], REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] = w ) ) )` |
+| Sales Change Share % | `DIVIDE ( ABS ( [Bridge Sales Change] ), CALCULATE ( [Net Sales], REMOVEFILTERS ( Product ) ) )` |
 | Sales in Stores with 30+ Households % | `DIVIDE ( CALCULATE ( [Net Sales], FILTER ( VALUES ( Sales[store_id] ), [Households] >= 30 ) ), [Net Sales] )` |
 | Scored Redemptions | `CALCULATE ( COUNTROWS ( 'Coupon Redemptions' ), 'Coupon Redemptions'[is_scored] = TRUE () )` |
 | Segment Household Share % | `DIVIDE ( [Households], CALCULATE ( [Households], REMOVEFILTERS ( Household ) ) )` |
@@ -291,4 +292,4 @@ DIVIDE ( CALCULATE ( [Net Sales], Sales[retail_disc] > 0 ), [Net Sales] )
 | Top 10% Household Share | `VAR HH = FILTER ( ADDCOLUMNS ( VALUES ( Sales[household_id] ), "@s", [Net Sales] ), NOT ISBLANK ( [@s] ) ) VAR N = INT ( 0.1 * COUNTROWS ( HH ) ) VAR TopHH = TOPN ( N, HH, [@s], DESC ) RETURN DIVIDE ( SUMX ( TopHH, [@s] ), SUMX ( HH, [@s] ) )` |
 | WoW Growth % | `VAR Wk = MAX ( 'Date'[retail_week] ) VAR FullWeeks = CALCULATE ( COUNTROWS ( 'Date' ), REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] IN { Wk - 1, Wk } ) VAR Prior = CALCULATE ( [Net Sales], REMOVEFILTERS ( 'Date' ), 'Date'[retail_week] = Wk - 1 ) RETURN IF ( HASONEVALUE ( 'Date'[retail_week] ) && FullWeeks = 14, DIVIDE ( [Net Sales] - Prior, Prior ) )` |
 
-The model has **85 measures** in total.
+The model has **86 measures** in total.

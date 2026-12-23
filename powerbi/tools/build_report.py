@@ -276,15 +276,14 @@ def measure_at_least(name: str, measure_name: str, value: int) -> dict:
                            "Right": {"Literal": {"Value": f"{value}L"}}}}}]}}
 
 
-def measure_size(name: str, measure_name: str, value: int) -> dict:
-    """Visual-level filter: keep only rows where the measure is at least `value` either way."""
-    field = {"Measure": {"Expression": {"SourceRef": {"Source": "s"}}, "Property": measure_name}}
+def share_at_least(name: str, measure_name: str, share: float) -> dict:
+    """Visual-level filter: keep only rows where a share of the viewer's own sales is at least `share`.
 
-    def compare(kind, amount):
-        return {"Comparison": {"ComparisonKind": kind, "Left": field, "Right": {"Literal": {"Value": f"{amount}L"}}}}
-    return {"name": name, "field": measure(measure_name), "type": "Advanced",
-            "filter": {"Version": 2, "From": [{"Name": "s", "Entity": "Sales", "Type": 0}],
-                       "Where": [{"Condition": {"Or": {"Left": compare(2, value), "Right": compare(4, -value)}}}]}}
+    A fixed dollar limit suits all stores together but empties the chart for a store manager,
+    who sees one store through row-level security."""
+    made = measure_at_least(name, measure_name, 0)
+    made["filter"]["Where"][0]["Condition"]["Comparison"]["Right"] = {"Literal": {"Value": f"{share}D"}}
+    return made
 
 
 def quarter_slicer() -> dict:
@@ -524,6 +523,9 @@ def headline(field: dict, *, size: int = 12) -> dict:
             "drillFilterOtherVisuals": True}
 
 
+AUTO_UNITS = 0  # Power BI picks thousands or millions from the value: $1.10M for all stores, $34.34K for one
+
+
 def kpi_strip(items, *, size: int = 20, label_size: int = 10) -> dict:
     """KPI tiles in one visual (one query): value, change with colour, and a mini trend.
 
@@ -561,7 +563,7 @@ def kpi_strip(items, *, size: int = 20, label_size: int = 10) -> dict:
         field = name if isinstance(name, dict) else measure(name)
         projections.append({**projection(field), "displayName": label})
         meta = {"metadata": ref(field)}
-        shown = {"labelDisplayUnits": lit(units or 1)}
+        shown = {"labelDisplayUnits": lit(1 if units is None else units)}
         if decimals is not None:
             shown["labelPrecision"] = lit(decimals)
         if colour and not change:  # the value itself is a change: colour it
@@ -703,7 +705,7 @@ def build_pages() -> list[Page]:
     p = Page("executive_overview", "1. Executive Overview")
     add_header(p, "How is the business doing?", "Headline Overview", quarter=True)
     p.add("kpis", LEFT, 86, WIDTH, 122, kpi_strip([
-        ("Net Sales", "Net sales", "Net Sales QoQ %", "Color Sales QoQ", "Spark Net Sales", 1_000_000, 2),
+        ("Net Sales", "Net sales", "Net Sales QoQ %", "Color Sales QoQ", "Spark Net Sales", AUTO_UNITS, 2),
         ("Baskets", "Trips", "Baskets QoQ %", "Color Baskets QoQ", "Spark Baskets", None, None),
         ("Avg Basket Value", "Spend per trip", "Avg Basket QoQ %", "Color Basket Value QoQ", "Spark Avg Basket Value", None, None),
         ("Households", "Households", "Households QoQ %", "Color Households QoQ", "Spark Households", None, None),
@@ -719,7 +721,7 @@ def build_pages() -> list[Page]:
         tooltips=[measure("Net Sales"), measure("Bridge Trips Effect"), measure("Bridge Basket Value Effect")],
         sort_by=measure("Bridge Sales Change"), thousands=True, bar_color=color_from(measure("Color Bridge Change")),
         alt="Bar chart of the change in net sales by department; rises in teal, falls in amber."),
-        filters=[measure_size("BigMoves", "Bridge Sales Change", 2000)])
+        filters=[share_at_least("BigMoves", "Sales Change Share %", 0.0018)])
     p.add("segments", side, 478, RIGHT - side, 226, chart(
         "clusteredBarChart", column("Household", "rfm_segment"), [measure("Segment Sales Share %")],
         "Who buys?", subtitle="Share of the quarter's sales by RFM segment",
@@ -746,7 +748,7 @@ def build_pages() -> list[Page]:
         sort_by=measure("Bridge Sales Change"), thousands=True, bar_color=color_from(measure("Color Bridge Change")),
         tooltip_page="tooltip_department",
         alt="Bar chart of the change in net sales by department, largest rise first; falls in amber."),
-        filters=[measure_size("BigMoves", "Bridge Sales Change", 1500)])
+        filters=[share_at_least("BigMoves", "Sales Change Share %", 0.0013)])
     p.add("walk", LEFT + 414, 186, WIDTH - 414, 268, walk())
     p.add("by_quarter", LEFT, 468, 320, 236, chart(
         "clusteredColumnChart", column("Date", "quarter_name"),
@@ -805,13 +807,13 @@ def build_pages() -> list[Page]:
         subtitle="Recency, frequency and spend quintiles at 1 January 2018", row_padding=2))
     p.add("income", LEFT, 492, 460, 212, chart(
         "clusteredColumnChart", column("Household", "income_band"), [measure("Sales per Household")],
-        "Do higher-income households spend more?", subtitle="Sales per household, 801 surveyed households",
+        "Do higher-income households spend more?", subtitle="Sales per household, surveyed households only",
         tooltips=[measure("Households"), measure("Private Label Share %")],
         sort_by=measure("Sales per Household"), alt="Column chart of annual sales per household by income band."),
         filters=[surveyed()])
     p.add("composition", LEFT + 474, 492, WIDTH - 474, 212, chart(
         "clusteredBarChart", column("Household", "household_comp"), [measure("Sales per Household")],
-        "Do households with children spend more?", subtitle="Sales per household, 801 surveyed households",
+        "Do households with children spend more?", subtitle="Sales per household, surveyed households only",
         tooltips=[measure("Households"), measure("Avg Basket Value")],
         sort_by=measure("Sales per Household"), alt="Bar chart of annual sales per household by household composition."),
         filters=[surveyed()])
@@ -826,15 +828,15 @@ def build_pages() -> list[Page]:
         tooltips=[measure("Category Sales Share %"), measure("Product Penetration %"),
                   measure("Private Label Share %"), measure("Discount Rate %")],
         sort_by=measure("Net Sales"), thousands=True, tooltip_page="tooltip_department"),
-        filters=[measure_size("Larger", "Net Sales", 20000)])
+        filters=[share_at_least("Larger", "Category Sales Share %", 0.005)])
     p.add("reach", LEFT + 414, 88, WIDTH - 414, 300, scatter(
         column("Product", "product_category"), measure("Product Penetration %"), measure("Net Sales"),
         measure("Private Label Share %"), "Which categories reach the most households?",
-        subtitle="Each dot is a category; larger dots have a higher own-brand share. Categories over $5K.",
+        subtitle="Each dot is a category; larger dots have a higher own-brand share. Categories with at least 0.12% of sales.",
         tooltips=[measure("Category Sales Share %"), measure("Discount Rate %")],
         x_title="Share of households buying", y_title="Net sales",
         alt="Scatter chart of categories: share of households buying across, net sales up, dot size own-brand share."),
-        filters=[measure_size("Larger", "Net Sales", 5000)])
+        filters=[share_at_least("Larger", "Category Sales Share %", 0.0012)])
     p.add("categories", LEFT, 402, 520, 302, table(
         [column("Product", "product_category"), measure("Net Sales"), measure("Category Sales Share %"),
          measure("Product Penetration %"), measure("Private Label Share %")],
@@ -858,7 +860,7 @@ def build_pages() -> list[Page]:
     p = Page("store_performance", "5. Store Performance")
     add_header(p, "Which stores do these households use?", "Headline Stores", quarter=True)
     p.add("kpis", LEFT, 88, WIDTH, 84, kpi_strip([
-        ("Net Sales", "Net sales", None, None, None, 1_000_000, 2), ("Stores with Sales", "Stores with sales"),
+        ("Net Sales", "Net sales", None, None, None, AUTO_UNITS, 2), ("Stores with Sales", "Stores with sales"),
         ("Stores with 30+ Households", "With 30+ households"),
         ("Sales in Stores with 30+ Households %", "Their share of sales"), ("Avg Basket Value", "Spend per trip")]))
     enough = measure_at_least("EnoughHouseholds", "Households", 30)

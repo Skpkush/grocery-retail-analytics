@@ -278,7 +278,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sales per household, 801 surveyed households'"
+                  "Value": "'Sales per household, surveyed households only'"
                 }
               }
             },

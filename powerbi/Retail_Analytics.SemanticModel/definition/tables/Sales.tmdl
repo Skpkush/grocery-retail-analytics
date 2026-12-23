@@ -292,6 +292,14 @@ table Sales
 		displayFolder: Revenue bridge
 		lineageTag: 84d9bf31-8120-450d-bd2b-e603751dadfa
 
+	/// Size of the sales change, up or down, against all the sales the reader may see in the
+	/// quarter. Keeps small moves off the department charts, for all stores or for one.
+	measure 'Sales Change Share %' = DIVIDE ( ABS ( [Bridge Sales Change] ), CALCULATE ( [Net Sales], REMOVEFILTERS ( Product ) ) )
+		formatString: 0.00%
+		isHidden
+		displayFolder: Revenue bridge
+		lineageTag: 5b0f3c52-3c1e-4a57-9f0e-6d1b7a2c4e90
+
 	/// Bar colour for the revenue bridge: teal for a rise, amber for a fall.
 	measure 'Color Bridge Change' = IF ( [Bridge Sales Change] >= 0, "#0F766E", "#D97706" )
 		displayFolder: Formatting

@@ -292,7 +292,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Each dot is a category; larger dots have a higher own-brand share. Categories over $5K.'"
+                  "Value": "'Each dot is a category; larger dots have a higher own-brand share. Categories with at least 0.12% of sales.'"
                 }
               }
             },
@@ -473,7 +473,7 @@
                 "Entity": "Sales"
               }
             },
-            "Property": "Net Sales"
+            "Property": "Category Sales Share %"
           }
         },
         "type": "Advanced",
@@ -489,45 +489,21 @@
           "Where": [
             {
               "Condition": {
-                "Or": {
+                "Comparison": {
+                  "ComparisonKind": 2,
                   "Left": {
-                    "Comparison": {
-                      "ComparisonKind": 2,
-                      "Left": {
-                        "Measure": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Source": "s"
-                            }
-                          },
-                          "Property": "Net Sales"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "s"
                         }
                       },
-                      "Right": {
-                        "Literal": {
-                          "Value": "5000L"
-                        }
-                      }
+                      "Property": "Category Sales Share %"
                     }
                   },
                   "Right": {
-                    "Comparison": {
-                      "ComparisonKind": 4,
-                      "Left": {
-                        "Measure": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Source": "s"
-                            }
-                          },
-                          "Property": "Net Sales"
-                        }
-                      },
-                      "Right": {
-                        "Literal": {
-                          "Value": "-5000L"
-                        }
-                      }
+                    "Literal": {
+                      "Value": "0.0012D"
                     }
                   }
                 }

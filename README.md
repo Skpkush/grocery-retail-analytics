@@ -44,7 +44,7 @@ flowchart LR
     B --> C["dbt staging<br/>8 views"]
     C --> D["dbt intermediate<br/>4 ephemeral models"]
     D --> E["dbt marts<br/>star schema + analytics marts"]
-    E --> F["Power BI report<br/>85 DAX measures"]
+    E --> F["Power BI report<br/>86 DAX measures"]
     E --> G["Streamlit app"]
     E --> H["src/retail/stats.py<br/>DiD regression, CIs"]
     T["201 data tests<br/>7 unit tests"] -.->|"dbt build"| E
@@ -162,7 +162,7 @@ The report reads the dbt marts (exported to Parquet by `src/retail/export_powerb
 | **Customer Analytics:** each segment's share of households beside its share of sales. | **Promotion Effectiveness:** promoted weeks with 95% intervals, and each campaign's launch effect beside the placebo it fails. |
 
 The model is a star schema (Sales fact with Product, Household, Store and Date dimensions)
-with 85 DAX measures, including a revenue bridge (trips and basket value effects by department)
+with 86 DAX measures, including a revenue bridge (trips and basket value effects by department)
 and RFM migration; a Time Comparison calculation group (quarter, month, to-date, week and
 rolling 4-week items) and a Metric field parameter; the report layout is generated from code
 ([`powerbi/tools/build_report.py`](powerbi/tools/build_report.py)). The same model runs in

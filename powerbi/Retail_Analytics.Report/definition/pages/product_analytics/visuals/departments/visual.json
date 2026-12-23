@@ -542,7 +542,7 @@
                 "Entity": "Sales"
               }
             },
-            "Property": "Net Sales"
+            "Property": "Category Sales Share %"
           }
         },
         "type": "Advanced",
@@ -558,45 +558,21 @@
           "Where": [
             {
               "Condition": {
-                "Or": {
+                "Comparison": {
+                  "ComparisonKind": 2,
                   "Left": {
-                    "Comparison": {
-                      "ComparisonKind": 2,
-                      "Left": {
-                        "Measure": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Source": "s"
-                            }
-                          },
-                          "Property": "Net Sales"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "s"
                         }
                       },
-                      "Right": {
-                        "Literal": {
-                          "Value": "20000L"
-                        }
-                      }
+                      "Property": "Category Sales Share %"
                     }
                   },
                   "Right": {
-                    "Comparison": {
-                      "ComparisonKind": 4,
-                      "Left": {
-                        "Measure": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Source": "s"
-                            }
-                          },
-                          "Property": "Net Sales"
-                        }
-                      },
-                      "Right": {
-                        "Literal": {
-                          "Value": "-20000L"
-                        }
-                      }
+                    "Literal": {
+                      "Value": "0.005D"
                     }
                   }
                 }
