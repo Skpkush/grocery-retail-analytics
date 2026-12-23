@@ -429,10 +429,10 @@
   "recon_ok": {
     "name": "recon_ok",
     "value": [
-      161,
-      161
+      170,
+      170
     ],
-    "text": "161 of 161",
+    "text": "170 of 170",
     "source": "src/retail/reconcile.py",
     "checked_by": "tests/test_reconciliation.py"
   },

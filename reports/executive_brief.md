@@ -72,7 +72,7 @@ is not identified._
 1,464,471 transaction lines reached the sales table, and 4,836 lines with
 unknown products were quarantined, not deleted. 23 of 23 control totals match.
 `dbt build` runs 201 data tests and 7 unit tests, and
-161 of 161 values from the Power BI model match SQL.
+170 of 170 values from the Power BI model match SQL.
 
 ## Where each number comes from
 
@@ -133,4 +133,4 @@ unknown products were quarantined, not deleted. 23 of 23 control totals match.
 | `control_ok` | 23 of 23 | `scripts/control_totals.py` | scripts/control_totals.py |
 | `dbt_data_tests` | 201 | `target/manifest.json: test nodes` | dbt build |
 | `dbt_unit_tests` | 7 | `target/manifest.json: unit tests` | dbt build |
-| `recon_ok` | 161 of 161 | `src/retail/reconcile.py` | tests/test_reconciliation.py |
+| `recon_ok` | 170 of 170 | `src/retail/reconcile.py` | tests/test_reconciliation.py |

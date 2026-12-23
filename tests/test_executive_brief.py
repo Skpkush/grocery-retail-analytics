@@ -43,6 +43,16 @@ def test_result_facts_match_the_results_files():
         assert committed[f.name].text == f.text, f.name
 
 
+@requires_promotions
+def test_the_power_bi_count_is_current_everywhere():
+    """The brief once said 161 of 161 after the report had grown to 170 values."""
+    current = re.search(r"\*\*(\d+) of (\d+) values match\*\*",
+                        (ROOT / "reports" / "reconciliation.md").read_text(encoding="utf-8"))
+    ok, total = current.groups()
+    assert brief.load()["recon_ok"].text == f"{ok} of {total}"
+    assert f"{ok} of {total} values" in README.read_text(encoding="utf-8")
+
+
 @requires_warehouse
 def test_sql_facts_rerun_to_the_committed_values():
     from retail import sql_guard
