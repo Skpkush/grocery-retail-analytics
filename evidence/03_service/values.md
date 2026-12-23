@@ -2,7 +2,7 @@
 
 **170 of 170 values match** (relative tolerance 1e-06), and 14 of 14 page headlines read the same as in Power BI Desktop.
 
-Asked from the Direct Lake model in the Fabric service on 2026-12-22 17:17 UTC, by `scripts/service_check.py`. SQL values are recomputed from the DuckDB build.
+Asked from the Direct Lake model in the Fabric service on 2026-12-23 03:46 UTC, by `scripts/service_check.py`. SQL values are recomputed from the DuckDB build.
 
 | Check | Fabric service | SQL (DuckDB) | Match |
 | --- | ---: | ---: | :---: |
