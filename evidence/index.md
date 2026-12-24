@@ -53,6 +53,7 @@ fixture instead of the full data), **pending** or **blocked**.
 | Task | What | Status | Evidence |
 |---|---|---|---|
 | Reproduce | Rebuild from a clean checkout, following the README | passed on the sample: 254 of 257 dbt nodes passed, with 0 errors and 1 expected warning. The clean copy found a test that failed only after `pip install -e .`, and a wrong warning count in the README; both fixed | `04_reproduce/README.md`, `04_reproduce/clean_checkout.log` |
+| Streamlit app | Redesign and deployment: every page, the quarter picker, the live app, the Docker image | passed: **8 of 8 pages open**, on the laptop and live; the change on the quarter before equals SQL for every quarter; 170 of 170 Power BI values match on the live app. The Docker image was checked before the redesign, without the promotions file | `04_app/README.md`, `../tests/test_app.py`, `../tests/test_warehouse.py` |
 
 ## Failure test matrix
 
@@ -77,3 +78,4 @@ fixture instead of the full data), **pending** or **blocked**.
 | 20 Dec 2026 | Release 2 and 3 work starts before R1-11, PR #1 merge and the v2.1 tag; R1-11, R2-09 and R3-07 (the checkpoints done without AI) move to the end | Owner's decision: build the complete project first, then study and pass the checkpoints | `release/2-fabric` branches from `release/1-da`, not `main`. v2.1 is not tagged until R1-11 passes, so "v2.1" is not claimed anywhere yet |
 | 22 Dec 2026 | The Power BI report is redesigned before R3-05, so the timings are taken on the new pages | Owner's decision. The plan doesn't allow new features by itself, so it is recorded here | No verified number, dbt model or claim changed. 20 measures added (65 → 85): 2 numeric, 2 interval ends, 8 headlines, 5 mini trends, 3 formatting |
 | 23 Dec 2026 | The three release pull requests are merged into `main` before the checkpoints R1-11, R2-09 and R3-07 and the video | Owner's decision: the building work is finished and tested, and applications start on 28 Dec. The checkpoints and the video come later | `main` holds the whole project. No release is tagged: v2.1, v2.2 and v2.3 wait for their checkpoints. The live Streamlit app follows `main`; its first start and all 8 pages were tested on this version first |
+| 24 Dec 2026 | The Streamlit app is redesigned | Owner's decision. The plan doesn't allow new features by itself, so it is recorded here | The quarter picker is new. No dbt model, control total or claim changed |
