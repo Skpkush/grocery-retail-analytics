@@ -65,7 +65,7 @@ onwards and inserts the batch; the model filter and the delete read the same
 window start (`incremental_window_start`), computed before anything is deleted.
 The plan's "the manifest clears that date" is met by the window: it is the
 record of which dates a run is responsible for, whether or not they still have
-rows. A correction older than the window is F04 (Release 2).
+rows. A correction older than the window is F04 (Release 2, `../02_backfill/README.md`).
 
 ### Acceptance on the full data
 

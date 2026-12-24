@@ -1,0 +1,18 @@
+38 live tables fingerprinted
+  $ python -m retail.release --target fabric
+  release 20261222T134111Z-735bd08: promoted in 254 s (250 passed, 0 skipped) 
+  ok   the plain release command did a full refresh
+  ok   every live table was replaced
+  ok   same row counts as before 
+  tables whose checksum changed: ['fct_baskets', 'fct_campaign_event_weeks', 'fct_campaign_spend_panel', 'mart_promotion_pairs', 'mart_revenue_bridge']
+  ok   released fct_sales equals the source (0, 0)
+plain release check finished
+
+$ python scripts/fabric_parity.py --tables fct_baskets fct_campaign_event_weeks fct_campaign_spend_panel mart_promotion_pairs mart_revenue_bridge
+## Tables: 5 of 5 identical
+| Table | Columns | Rows in DuckDB | Rows in Fabric | Only in DuckDB | Only in Fabric | Status |
+| fct_baskets | 10 | 141,180 | 141,180 | 68,366 | 68,366 | identical with DOUBLE columns rounded to 6 dp (the exact differences are last-digit summation order) |
+| fct_campaign_event_weeks | 9 | 447,645 | 447,645 | 71,480 | 71,480 | identical with DOUBLE columns rounded to 6 dp (the exact differences are last-digit summation order) |
+| fct_campaign_spend_panel | 9 | 63,498 | 63,498 | 22,614 | 22,614 | identical with DOUBLE columns rounded to 6 dp (the exact differences are last-digit summation order) |
+| mart_promotion_pairs | 16 | 366,900 | 366,900 | 826 | 826 | identical with DOUBLE columns rounded to 6 dp (the exact differences are last-digit summation order) |
+| mart_revenue_bridge | 15 | 122 | 122 | 102 | 102 | identical with DOUBLE columns rounded to 6 dp (the exact differences are last-digit summation order) |

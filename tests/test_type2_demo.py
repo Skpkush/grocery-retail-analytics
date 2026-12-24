@@ -79,6 +79,8 @@ def test_demo_is_kept_out_of_findings():
         path = ROOT / rel
         files = [path] if path.is_file() else [p for p in path.rglob("*") if p.is_file()] if path.exists() else []
         for f in files:
+            if any(part.endswith(".egg-info") for part in f.parts):  # file list written by `pip install -e .`
+                continue
             if f.suffix.lower() in {".png", ".jpg", ".svg", ".parquet", ".duckdb", ".pbix", ".pyc"}:
                 continue
             try:

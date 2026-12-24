@@ -1,0 +1,11 @@
+# CI sample: tests/test_backfill.py::test_f04_an_old_correction_needs_the_backfill_and_the_backfill_equals_a_clean_rebuild
+.                                                                        [100%]
+1 passed, 1 deselected in 262.86s (0:04:22)
+
+# Full data: RETAIL_FULL_DATA_TESTS=1 pytest -s tests/test_backfill.py -k full_data
+tests/test_backfill.py::test_f04_on_the_full_data F04 normal run, fct_sales: EXCEPT ALL against a clean rebuild, both ways = (1, 1)
+F04 normal run, fct_promotions: EXCEPT ALL against a clean rebuild, both ways = (177874, 177874)
+F04 backfill, fct_sales: EXCEPT ALL against a clean rebuild, both ways = (0, 0)
+F04 backfill, fct_promotions: EXCEPT ALL against a clean rebuild, both ways = (0, 0)
+PASSED
+================= 1 passed, 1 deselected in 404.96s (0:06:44) =================

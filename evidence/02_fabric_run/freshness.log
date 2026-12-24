@@ -1,0 +1,28 @@
+07:55:17  Running with dbt=1.12.8
+07:55:17  Registered adapter: fabric=1.12.0
+07:55:18  Unable to do partial parsing because config vars, config profile, or config target have changed
+07:55:18  Unable to do partial parsing because profile has changed
+07:55:18  Unable to do partial parsing because a project dependency has been added
+07:55:29  Found 47 models, 13 analyses, 199 data tests, 3 seeds, 8 sources, 2 exposures, 16 metrics, 1177 macros, 6 semantic models, 7 unit tests
+07:55:29  
+07:55:29  Concurrency: 4 threads (target='fabric')
+07:55:29  
+07:55:31  1 of 8 START freshness of completejourney.campaign_descriptions ................ [RUN]
+07:55:31  2 of 8 START freshness of completejourney.campaigns ............................ [RUN]
+07:55:31  3 of 8 START freshness of completejourney.coupon_redemptions ................... [RUN]
+07:55:31  4 of 8 START freshness of completejourney.coupons .............................. [RUN]
+07:55:33  4 of 8 PASS freshness of completejourney.coupons ............................... [PASS in 1.26s]
+07:55:33  1 of 8 PASS freshness of completejourney.campaign_descriptions ................. [PASS in 1.26s]
+07:55:33  2 of 8 PASS freshness of completejourney.campaigns ............................. [PASS in 1.26s]
+07:55:33  5 of 8 START freshness of completejourney.demographics ......................... [RUN]
+07:55:33  6 of 8 START freshness of completejourney.products ............................. [RUN]
+07:55:33  7 of 8 START freshness of completejourney.promotions ........................... [RUN]
+07:55:33  3 of 8 PASS freshness of completejourney.coupon_redemptions .................... [PASS in 1.36s]
+07:55:33  8 of 8 START freshness of completejourney.transactions ......................... [RUN]
+07:55:33  5 of 8 PASS freshness of completejourney.demographics .......................... [PASS in 0.48s]
+07:55:33  6 of 8 PASS freshness of completejourney.products .............................. [PASS in 0.48s]
+07:55:33  7 of 8 PASS freshness of completejourney.promotions ............................ [PASS in 0.48s]
+07:55:33  8 of 8 PASS freshness of completejourney.transactions .......................... [PASS in 0.51s]
+07:55:34  
+07:55:34  Finished running 8 sources in 0 hours 0 minutes and 4.99 seconds (4.99s).
+07:55:34  Done.

@@ -2,11 +2,16 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
   "pageOrder": [
     "executive_overview",
+    "revenue_drivers",
     "customer_analytics",
     "product_analytics",
+    "store_performance",
     "promotion_effectiveness",
     "recommendations",
-    "department_detail"
+    "department_detail",
+    "segment_movement",
+    "campaign_type_detail",
+    "tooltip_department"
   ],
   "activePageName": "executive_overview"
 }

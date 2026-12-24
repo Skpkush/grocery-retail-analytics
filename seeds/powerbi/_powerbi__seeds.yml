@@ -1,0 +1,57 @@
+version: 2
+
+# Analysis results from the Python statistics (reports/stats_results.json and
+# reports/sensitivity.json), written by `python -m retail.export_powerbi --seeds`.
+# Seeds put them in the warehouse, so the Direct Lake model reads them like any table
+# (R3-01). tests/test_powerbi_tables.py fails if a seed drifts from the JSON.
+
+seeds:
+  - name: analysis_promotion_lift
+    description: >
+      Observed sales association with each promotion type (percent above the same
+      product and store without it), with 95% intervals that resample products.
+    config:
+      column_types:
+        promotion: "{{ var('contract_types')[target.type].text }}"
+        lift_pct: "{{ var('contract_types')[target.type].double }}"
+        ci_low_pct: "{{ var('contract_types')[target.type].double }}"
+        ci_high_pct: "{{ var('contract_types')[target.type].double }}"
+        product_store_pairs: "{{ var('contract_types')[target.type].bigint }}"
+    columns:
+      - name: promotion
+        data_tests: [unique, not_null]
+  - name: analysis_campaign_tests
+    description: >
+      Campaign launch effects (difference in differences) and pre-launch placebo tests,
+      per campaign type: effect per household-week with 95% interval and p-value.
+    config:
+      column_types:
+        campaign_type: "{{ var('contract_types')[target.type].text }}"
+        test: "{{ var('contract_types')[target.type].text }}"
+        effect_per_household_week: "{{ var('contract_types')[target.type].double }}"
+        ci_low: "{{ var('contract_types')[target.type].double }}"
+        ci_high: "{{ var('contract_types')[target.type].double }}"
+        p_value: "{{ var('contract_types')[target.type].double }}"
+        significant: "{{ var('contract_types')[target.type].boolean }}"
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [campaign_type, test]
+  - name: rls_store_access
+    description: >
+      Synthetic user-to-store mapping for row-level security (R3-03). The users are made up,
+      on the reserved .example domain: no real person or mailbox. One store manager (store 367)
+      and one district manager (stores 292, 356, 406). A user not listed here sees no store.
+    config:
+      column_types:
+        user_principal_name: "{{ var('contract_types')[target.type].text }}"
+        store_id: "{{ var('contract_types')[target.type].text }}"
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_principal_name, store_id]
+    columns:
+      - name: user_principal_name
+        data_tests: [not_null]
+      - name: store_id
+        data_tests: [not_null]

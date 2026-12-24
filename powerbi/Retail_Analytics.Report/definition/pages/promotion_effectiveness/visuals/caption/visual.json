@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "caption",
   "position": {
-    "x": 20,
-    "y": 682,
-    "z": 10000,
-    "width": 1240,
-    "height": 24,
-    "tabOrder": 10000
+    "x": 194,
+    "y": 668,
+    "z": 11000,
+    "width": 1070,
+    "height": 44,
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,9 +19,21 @@
               {
                 "textRuns": [
                   {
-                    "value": "A significant placebo (amber) means targeted households were already trending differently before launch, so the launch effect is not a causal estimate.",
+                    "value": "A significant placebo (amber) means targeted households were already trending differently before launch, so the launch effect is not a causal estimate. Right-click a row > Drill through.",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "8.5pt",
+                      "color": "#475569",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Promotion results are observed associations, not causal effects. Promotion and campaign estimates are national: they are the same whichever stores a user may see.",
+                    "textStyle": {
+                      "fontSize": "8.5pt",
                       "color": "#475569",
                       "fontFamily": "Segoe UI"
                     }
@@ -40,7 +52,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Caption explaining the placebo test'"
+                  "Value": "'What the placebo test shows, and what these estimates can''t show'"
                 }
               }
             }
@@ -69,6 +81,24 @@
                   "Value": "false"
                 }
               }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "100D"
+                }
+              }
             }
           }
         }
@@ -88,7 +118,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E2E8F0'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -111,6 +141,66 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "preset": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Outer'"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0B1F2E'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "88D"
+                }
+              }
+            },
+            "shadowSpread": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "shadowBlur": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "angle": {
+              "expr": {
+                "Literal": {
+                  "Value": "90D"
+                }
+              }
+            },
+            "shadowDistance": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
                 }
               }
             }

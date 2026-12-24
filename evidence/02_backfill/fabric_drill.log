@@ -1,0 +1,18 @@
+
+[15:07:38] correction
+  delivered the corrected transactions file: loaded, 1,469,307 rows, visible to SQL after 30 s
+  $ python -m retail.release --target fabric --stage-only
+  release 20261222T093816Z-3469f6b: staged in 196 s (250 passed, 0 skipped) 
+  ok   the gap: every test passed, but fct_sales still has the old row (1, 1)
+  $ python -m retail.release --target fabric --stage-only --full-refresh
+  release 20261222T094144Z-3469f6b: staged in 148 s (250 passed, 0 skipped) 
+  ok   after the backfill fct_sales equals the source (0, 0)
+  ok   every live table untouched 
+
+[15:14:25] restore
+  delivered the original transactions file: loaded, 1,469,307 rows, visible to SQL after 35 s
+  $ python -m retail.release --target fabric --full-refresh
+  release 20261222T094500Z-3469f6b: promoted in 217 s (250 passed, 0 skipped) 
+  ok   fct_sales equals the original source (0, 0)
+
+backfill rehearsal finished

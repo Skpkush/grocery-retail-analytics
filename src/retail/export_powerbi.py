@@ -1,43 +1,49 @@
-"""Export the star schema and analysis results to Parquet for the Power BI report.
+"""Feed the Power BI model: the pbi_* tables, and the analysis results they include.
 
-Power BI reads Parquet natively (Parquet.Document), so the report uses exactly
-the rows the warehouse holds. Statistical results (promotion lift, campaign
-tests) are exported from reports/stats_results.json so the report shows the
-same numbers, with their confidence intervals, as the Python analysis.
+The semantic model reads one warehouse table per model table, the dbt models
+in models/marts/powerbi/ (R3-01). Two copies of the model read them:
 
-    python -m retail.export_powerbi
+  - Direct Lake on the Fabric Warehouse (Retail_Analytics_DirectLake.SemanticModel),
+    which reads the tables in place;
+  - Import, the local fallback (Retail_Analytics.SemanticModel), which reads the
+    same tables exported here to powerbi/data/*.parquet.
+
+Statistical results (promotion lift, campaign tests) come from the Python
+analysis, not SQL. They reach the warehouse as dbt seeds written from
+reports/stats_results.json and reports/sensitivity.json, so both engines and
+both models show the same numbers, with their confidence intervals.
+
+    python -m retail.export_powerbi            # export the pbi_* tables to Parquet
+    python -m retail.export_powerbi --seeds    # rewrite the analysis seeds, then run dbt
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 
 import pandas as pd
 
-from retail.config import POWERBI_DATA_DIR, REPORTS_DIR
+from retail.config import POWERBI_DATA_DIR, PROJECT_ROOT, REPORTS_DIR
 from retail.transform import connect
 
-# table -> SELECT. Measures in the model are defined on these columns.
+# Parquet file (read by the Import model's partitions) -> warehouse table (read by Direct Lake).
 EXPORTS = {
-    "fct_sales": "SELECT business_date, household_id, store_id, basket_id, product_id, units, "
-                 "sales_value, retail_disc, coupon_disc, coupon_match_disc, gross_sales "
-                 "FROM fct_sales WHERE is_merch",
-    "dim_product": "SELECT product_id, department, product_category, product_type, brand "
-                   "FROM dim_product",
-    "dim_household": "SELECT h.household_id, h.has_demographics, h.age, h.age_order, h.income_band, "
-                     "h.household_comp, h.household_size, h.campaigns_received, "
-                     "COALESCE(s.rfm_segment, 'No merchandise purchases') AS rfm_segment, "
-                     "COALESCE(s.deal_segment, 'No merchandise purchases') AS deal_segment, "
-                     "s.recency_days, s.r_score, s.f_score, s.m_score "
-                     "FROM dim_household h LEFT JOIN mart_rfm_segments s USING (household_id)",
-    "dim_date": "SELECT date_key, retail_week, week_start, month_number, month_name, "
-                "quarter_number, quarter_name, day_of_week, day_name, holiday_name FROM dim_date",
-    "fct_coupon_redemptions": "SELECT redemption_id, household_id, coupon_upc, campaign_id, campaign_type, "
-                              "redemption_date, is_scored, is_habitual FROM mart_coupon_redemptions",
-    "fct_campaign_targets": "SELECT campaign_id, campaign_type, household_id FROM fct_campaign_targets",
-    "basket_affinity": "SELECT category_a, category_b, baskets_together, support_pct, "
-                       "confidence_a_to_b_pct, lift FROM mart_basket_affinity",
+    "fct_sales": "pbi_sales",
+    "dim_product": "pbi_product",
+    "dim_household": "pbi_household",
+    "dim_date": "pbi_date",
+    "dim_campaign": "pbi_campaign",
+    "fct_coupon_redemptions": "pbi_coupon_redemptions",
+    "fct_campaign_targets": "pbi_campaign_targets",
+    "basket_affinity": "pbi_basket_affinity",
+    "promotion_lift": "pbi_promotion_lift",
+    "campaign_tests": "pbi_campaign_tests",
+    "rfm_migration": "pbi_rfm_migration",
+    "store": "pbi_store",
+    "store_access": "pbi_store_access",
 }
+SEEDS_DIR = PROJECT_ROOT / "seeds" / "powerbi"
 
 
 def _stats_tables() -> dict[str, pd.DataFrame]:
@@ -67,32 +73,41 @@ def _stats_tables() -> dict[str, pd.DataFrame]:
          "significant": r[t]["p_value"] < 0.05}
         for ctype, r in stats.get("campaign_did", {}).items() for t in ("did", "placebo")
     ])
-    coupons = pd.DataFrame([
-        {"campaign_type": k, "redemptions_scored": v["redemptions"], "habitual_pct": v["habitual_pct"],
-         "ci_low_pct": v["ci95_pct"][0], "ci_high_pct": v["ci95_pct"][1]}
-        for k, v in stats.get("coupon_habitual", {}).items()
-    ])
-    return {"promotion_lift": lift, "campaign_tests": tests, "coupon_habitual": coupons}
+    return {"promotion_lift": lift, "campaign_tests": tests}
+
+
+def write_seeds() -> list[str]:
+    """Write the analysis results as dbt seeds (seeds/powerbi/analysis_*.csv), floats exact."""
+    SEEDS_DIR.mkdir(parents=True, exist_ok=True)
+    written = []
+    for name, frame in _stats_tables().items():
+        path = SEEDS_DIR / f"analysis_{name}.csv"
+        frame.to_csv(path, index=False, lineterminator="\n")  # shortest exact float text
+        written.append(path.name)
+    return written
 
 
 def export() -> list[str]:
+    """Copy each pbi_* table to powerbi/data/<file>.parquet for the Import model."""
     POWERBI_DATA_DIR.mkdir(parents=True, exist_ok=True)
     con = connect(read_only=True)
     written = []
     try:
-        for name, sql in EXPORTS.items():
+        for name, table in EXPORTS.items():
             path = (POWERBI_DATA_DIR / f"{name}.parquet").as_posix()
-            con.execute(f"COPY ({sql}) TO '{path}' (FORMAT PARQUET, COMPRESSION ZSTD)")
+            con.execute(f"COPY (SELECT * FROM main.{table}) TO '{path}' (FORMAT PARQUET, COMPRESSION ZSTD)")
             written.append(name)
     finally:
         con.close()
-    for name, frame in _stats_tables().items():
-        frame.to_parquet(POWERBI_DATA_DIR / f"{name}.parquet", index=False)
-        written.append(name)
     return written
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--seeds", action="store_true", help="rewrite seeds/powerbi from reports/*.json")
+    if parser.parse_args().seeds:
+        print("Seeds:", ", ".join(write_seeds()), "->", SEEDS_DIR, "(run dbt build next)")
+        return
     print("Exported:", ", ".join(export()), "->", POWERBI_DATA_DIR)
 
 

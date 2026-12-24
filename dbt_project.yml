@@ -59,16 +59,24 @@ vars:
   type2_demo: false
   type2_demo_delivery: 3
 
+# Fabric releases only; empty everywhere else (macros/release.sql).
+on-run-start: "{{ drop_staged_views() }}"
+
 models:
   grocery_retail:
+    # Descriptions become table and column comments on DuckDB. dbt-fabric 1.12 has no
+    # comment macro (the first Fabric run failed on it, R2-07), so not on Fabric.
     +persist_docs:
-      relation: true
-      columns: true
+      relation: "{{ target.type != 'fabric' }}"
+      columns: "{{ target.type != 'fabric' }}"
     staging:
       +materialized: view
       +tags: ["staging"]
     intermediate:
-      +materialized: ephemeral
+      # Ephemeral models are inlined as CTEs. Fabric rejects a CTE inside a CTE in the
+      # statements dbt builds with ("Nested CTE cannot be used in this query", first
+      # Fabric run, R2-07), so there they are views in the build schema, never published.
+      +materialized: "{{ 'view' if target.type == 'fabric' else 'ephemeral' }}"
       +tags: ["intermediate"]
     marts:
       +materialized: table
@@ -76,6 +84,9 @@ models:
         +tags: ["marts", "core"]
       analytics:
         +tags: ["marts", "analytics"]
+      # One table per Power BI model table (R3-01): Direct Lake reads them in place.
+      powerbi:
+        +tags: ["marts", "powerbi"]
     # DEMO, not real history (R2-03). Built only with --vars '{type2_demo: true}'.
     demo:
       +enabled: "{{ var('type2_demo', false) }}"
@@ -84,6 +95,8 @@ models:
 
 seeds:
   grocery_retail:
+    powerbi:
+      +tags: ["powerbi"]
     type2_demo:
       +enabled: "{{ var('type2_demo', false) }}"
       +tags: ["type2_demo"]

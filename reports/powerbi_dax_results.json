@@ -1,14 +1,14 @@
 {
-  "_about": "DAX measure values returned by the live Power BI model (Retail_Analytics.pbip, Power BI Desktop 2.153) on 2026-10-28 after a full refresh. Compared with SQL by `python -m retail.reconcile`.",
+  "_about": "DAX measure values returned by the live Import model in Power BI Desktop (ADOMD, 2026-12-22), from powerbi/queries/reconciliation.dax. Compared with SQL by `python -m retail.reconcile`.",
   "total": {
-    "Net Sales": 4198539.710000003,
+    "Net Sales": 4198539.71,
     "Baskets": 141180,
     "Households": 2467,
-    "Avg Basket Value": 29.738912806346526,
-    "Discount Rate %": 0.1573237477549925,
+    "Avg Basket Value": 29.73891280634651,
+    "Discount Rate %": 0.15732374775499203,
     "Private Label Share %": 0.21558455618370193,
-    "Promo Sales Share %": 0.4683304329161619,
-    "Top 10% Household Share": 0.3417654968422339,
+    "Promo Sales Share %": 0.46833043291616183,
+    "Top 10% Household Share": 0.34176549684223384,
     "Repeat Household Rate %": 0.9874341305229023,
     "Baskets per Household": 57.22740170247264,
     "Scored Redemptions": 2046,
@@ -16,23 +16,23 @@
     "Habitual Redemption %": 0.5063538611925709
   },
   "q4": {
-    "Net Sales": 1100662.2999999977,
-    "Net Sales QoQ %": 0.0621363726560197,
-    "Avg Basket QoQ %": 0.07403848793050427
+    "Net Sales": 1100662.299999852,
+    "Net Sales QoQ %": 0.06213637265587833,
+    "Avg Basket QoQ %": 0.07403848793036139
   },
   "rfm_segment": {
-    "1. Champions": {"Households": 513, "Segment Sales Share %": 0.4568674735721274},
-    "2. Loyal": {"Households": 648, "Segment Sales Share %": 0.287168097309713},
-    "3. At risk": {"Households": 318, "Segment Sales Share %": 0.1342061976115098},
-    "4. New / occasional": {"Households": 165, "Segment Sales Share %": 0.02790056498001059},
-    "5. Lapsed": {"Households": 670, "Segment Sales Share %": 0.07187539736286667},
-    "6. Needs attention": {"Households": 153, "Segment Sales Share %": 0.021982269163772664}
+    "1. Champions": {"Households": 513, "Segment Sales Share %": 0.45686747357209795},
+    "2. Loyal": {"Households": 648, "Segment Sales Share %": 0.2871680973096833},
+    "3. At risk": {"Households": 318, "Segment Sales Share %": 0.1342061976114989},
+    "4. New / occasional": {"Households": 165, "Segment Sales Share %": 0.027900564980008362},
+    "5. Lapsed": {"Households": 670, "Segment Sales Share %": 0.0718753973628604},
+    "6. Needs attention": {"Households": 153, "Segment Sales Share %": 0.021982269163770864}
   },
   "deal_segment": {
-    "1. Full-price (<25% on deal)": {"Households": 106, "Segment Sales Share %": 0.01773824594837553},
-    "2. Balanced (25-40%)": {"Households": 562, "Segment Sales Share %": 0.24488884017245757},
-    "3. Deal-leaning (40-55%)": {"Households": 1200, "Segment Sales Share %": 0.5165506651835765},
-    "4. Deal-dependent (55%+)": {"Households": 599, "Segment Sales Share %": 0.2208222486955904}
+    "1. Full-price (<25% on deal)": {"Households": 106, "Segment Sales Share %": 0.017738245948375378},
+    "2. Balanced (25-40%)": {"Households": 562, "Segment Sales Share %": 0.24488884017245313},
+    "3. Deal-leaning (40-55%)": {"Households": 1200, "Segment Sales Share %": 0.5165506651835842},
+    "4. Deal-dependent (55%+)": {"Households": 599, "Segment Sales Share %": 0.22082224869558698}
   },
   "habitual_by_type": {
     "Type A": 0.5454005934718101,
@@ -40,18 +40,76 @@
     "Type C": 0.26229508196721313
   },
   "department": {
-    "GROCERY": {"Net Sales": 2316393.890000231, "Product Penetration %": 0.9955447549615228,
-                "Private Label Share %": 0.2709205859629993, "Discount Rate %": 0.16493342669779754},
-    "DRUG GM": {"Net Sales": 596827.4499999011, "Product Penetration %": 0.9736735520453625,
-                "Private Label Share %": 0.09670756598077015, "Discount Rate %": 0.09009256388262447},
-    "PRODUCE": {"Net Sales": 322858.82000001386, "Product Penetration %": 0.9518023491292021,
-                "Private Label Share %": 0.13369840724809168, "Discount Rate %": 0.11526217243089455},
-    "MEAT": {"Net Sales": 308575.3299999981, "Product Penetration %": 0.8809234507897934,
-             "Private Label Share %": 0.048705902704535994, "Discount Rate %": 0.25001351955063106}
+    "GROCERY": {"Net Sales": 2316393.8900003093, "Product Penetration %": 0.9955447549615228, "Private Label Share %": 0.27092058596299146, "Discount Rate %": 0.16493342669779704},
+    "DRUG GM": {"Net Sales": 596827.4499998935, "Product Penetration %": 0.9736735520453625, "Private Label Share %": 0.09670756598077146, "Discount Rate %": 0.09009256388262714},
+    "PRODUCE": {"Net Sales": 322858.82000001584, "Product Penetration %": 0.9518023491292021, "Private Label Share %": 0.13369840724809087, "Discount Rate %": 0.1152621724308946},
+    "MEAT": {"Net Sales": 308575.32999999716, "Product Penetration %": 0.8809234507897934, "Private Label Share %": 0.04870590270453615, "Discount Rate %": 0.25001351955063095}
   },
   "promotion_lift": {
     "Display + mailer": 2.248,
-    "Display only": 1.292,
+    "Display only": 1.2919999999999998,
     "Mailer only": 1.311
+  },
+  "bridge": {
+    "Q2 2017/total": {"Basket Value Effect": -20251.98555550826, "Trips Effect": 39720.105555393515},
+    "Q4 2017/DRUG GM": {"Basket Value Effect": 25877.511133801923, "Trips Effect": -1705.3211338089675},
+    "Q4 2017/GROCERY": {"Basket Value Effect": 46543.93659756855, "Trips Effect": -6578.786597558563},
+    "Q4 2017/MEAT": {"Basket Value Effect": 4854.595787493622, "Trips Effect": -870.8557874936711},
+    "Q4 2017/own brand": {"Basket Value Effect": 11989.975461273974, "Sales Change": 9428.120000000054, "Trips Effect": -2561.8554612739404},
+    "Q4 2017/PRODUCE": {"Basket Value Effect": -4383.331483123485, "Trips Effect": -906.8585168753584},
+    "Q4 2017/total": {"Basket Value Effect": 76298.90585921404, "Sales Change": 64390.18999999901, "Trips Effect": -11908.715859360706}
+  },
+  "migration": {
+    "December 2017/1. Champions": {"Stayed %": 0.6847826086956522},
+    "December 2017/3. At risk": {"from 1. Champions": 48, "from 2. Loyal": 128, "from 3. At risk": 60, "from 5. Lapsed": 8, "from 6. Needs attention": 6, "Moved In %": 0.7683397683397684},
+    "December 2017/3. At risk/from 4. New ": {" occasional": 9},
+    "December 2017/all": {"Migrating Households": 2467},
+    "September 2017/3. At risk": {"Migrating Households": 271}
+  },
+  "partial_week": {
+    "Rolling 4-Week Sales": {"week 5": 78641.11750000037, "week 53": 86121.99500000062},
+    "weeks with Rolling 4-Week Sales": 49,
+    "weeks with WoW Growth %": 51,
+    "WoW Growth %": {"week 3": -0.11237247637564644, "week 53": -0.27403074189160226}
+  },
+  "time_comparison": {
+    "December/Net Sales": {"MoM Change %": 0.09487919363407768, "Prior Month": 355433.6699999996},
+    "November/Net Sales": {"Quarter to Date": 711505.3699999986},
+    "Q3 2017/Net Sales": {"Year to Date": 3097877.4100000034},
+    "Q4 2017/Avg Basket Value": {"QoQ Change %": 0.07403848793036139},
+    "Q4 2017/Net Sales": {"Prior Quarter": 1036272.1099999987, "QoQ Change %": 0.06213637265587833},
+    "week 52/Net Sales": {"WoW Change %": 0.30210272253234044},
+    "week 53/Net Sales": {"Rolling 4-Week Average": 86121.99500000062}
+  },
+  "campaign": {
+    "Type A": {"Launch Effect": -0.18, "Placebo Check is Fails": 1, "Placebo Effect": -2.75},
+    "Type B": {"Launch Effect": -0.62, "Placebo Check is Fails": 1, "Placebo Effect": -2.78},
+    "Type C": {"Launch Effect": 3.12, "Placebo Check is Fails": 1, "Placebo Effect": -5.26}
+  },
+  "department_change": {
+    "Q4 2017": {"AUTOMOTIVE": 57.070000000000014, "CHEF SHOPPE": -275.7099999999999, "COSMETICS": 913.4100000000053, "DELI": -1292.2099999997736, "DRUG GM": 24172.18999999296, "ELECT &PLUMBING": -1, "FLORAL": 1584.949999999988, "FROZEN GROCERY": 92.6, "GARDEN CENTER": 192.18000000000018, "GM MERCH EXP": -4.139999999999997, "GROCERY": 39965.150000010035, "MEAT": 3983.739999999947, "MEAT-PCKGD": -4137.569999999927, "MISCELLANEOUS": 129.1599999999994, "NUTRITION": -76.39999999997053, "PASTRY": 2270.8200000000106, "PHOTO & VIDEO": 7.68, "PRODUCE": -5290.189999998838, "PROD-WHS SALES": -1.56, "RESTAURANT": -27.439999999999827, "SALAD BAR": 247.63000000000375, "SEAFOOD": -438.2399999999943, "SEAFOOD-PCKGD": 1530.2999999999774, "SPIRITS": 572.3199999999974, "TRAVEL & LEISURE": 190.5000000000001},
+    "Q4 2017/CNTRL": {"STORE SUP": 24.95}
+  },
+  "prior_segment_share": {
+    "December 2017/3. At risk": {"from 1. Champions": 0.18532818532818532, "from 2. Loyal": 0.4942084942084942, "from 3. At risk": 0.23166023166023167, "from 5. Lapsed": 0.03088803088803089, "from 6. Needs attention": 0.023166023166023165},
+    "December 2017/3. At risk/from 4. New ": {" occasional": 0.03474903474903475}
+  },
+  "store": {
+    "2017/all": {"Sales in Stores with 30+ Households %": 0.9729755134315474, "Stores with 30+ Households": 107, "Stores with Sales": 433},
+    "Q4 2017/292": {"Avg Basket Value": 32.81143103448285, "Households": 89, "Net Sales": 19030.630000000056, "Net Sales QoQ %": -0.07099002433505855, "Store Sales Share %": 0.017290162477630617},
+    "Q4 2017/367": {"Avg Basket Value": 39.11585421412326, "Households": 116, "Net Sales": 34343.72000000022, "Net Sales QoQ %": 0.07407164163793774, "Store Sales Share %": 0.031202776728161616},
+    "Q4 2017/406": {"Avg Basket Value": 44.8090697674423, "Households": 47, "Net Sales": 25048.270000000248, "Net Sales QoQ %": 0.0562089557525372, "Store Sales Share %": 0.022757452490199417},
+    "Q4 2017/all": {"Sales in Stores with 30+ Households %": 0.9148474604791458, "Stores with 30+ Households": 96, "Stores with Sales": 248}
+  },
+  "redesign": {
+    "1. Champions": {"Segment Household Share %": 0.20794487231455208},
+    "2. Loyal": {"Segment Household Share %": 0.2626672071341711},
+    "3. At risk": {"Segment Household Share %": 0.12890149979732468},
+    "4. New / occasional": {"Segment Household Share %": 0.06688285366842318},
+    "5. Lapsed": {"Segment Household Share %": 0.2715849209566275},
+    "6. Needs attention": {"Segment Household Share %": 0.0620186461289015},
+    "Q2 2017": {"Households QoQ %": 0.010577346848832084},
+    "Q3 2017": {"Households QoQ %": 0.009594417793283908},
+    "Q4 2017": {"Households QoQ %": 0.0021598272138228943}
   }
 }

@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "limitations",
   "position": {
-    "x": 657.51014530697728,
-    "y": 518.76947244403709,
-    "z": 13000,
-    "height": 185.79185757298075,
-    "width": 602.01387616180125,
-    "tabOrder": 13000
+    "x": 742,
+    "y": 506,
+    "z": 15000,
+    "width": 522,
+    "height": 210,
+    "tabOrder": 15000
   },
   "visual": {
     "visualType": "textbox",
@@ -21,8 +21,8 @@
                   {
                     "value": "Limitations",
                     "textStyle": {
-                      "fontSize": "12pt",
-                      "color": "#0F766E",
+                      "fontSize": "11.5pt",
+                      "color": "#0F172A",
                       "fontFamily": "Segoe UI",
                       "fontWeight": "bold"
                     }
@@ -80,7 +80,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Confidence bar: teal = high, amber = moderate, grey = cannot conclude.",
+                    "value": "Side bar: teal = high confidence, amber = moderate, grey = cannot conclude.",
                     "textStyle": {
                       "fontSize": "9pt",
                       "color": "#475569",
@@ -179,7 +179,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E2E8F0'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -201,7 +201,67 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "preset": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Outer'"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0B1F2E'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "88D"
+                }
+              }
+            },
+            "shadowSpread": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "shadowBlur": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "angle": {
+              "expr": {
+                "Literal": {
+                  "Value": "90D"
+                }
+              }
+            },
+            "shadowDistance": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
                 }
               }
             }

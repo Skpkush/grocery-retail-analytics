@@ -23,7 +23,7 @@ Running it there is R2-07, and rehearsing a failure there is R2-08.
 - Any error, failed test or skipped node blocks the release.
 - A clean build is promoted with `dbt run-operation promote_release`. Inside one transaction, it replaces the 22 live tables with their staged copies and writes the release to `<schema>.release_log`.
   - On DuckDB this is dbt's own transaction, and DuckDB DDL is transactional.
-  - On Fabric it is a single T-SQL batch: `set xact_abort on; begin transaction; ... commit`.
+  - On Fabric it is a single T-SQL batch: `begin try`, `begin transaction`, ..., `commit`, and a `catch` that rolls back and raises the error again. (Until R2-07 the batch used `set xact_abort on`, as `fabric_release_promotion.sql` here still shows. Fabric rejected it; the current text is `../02_fabric_run/fabric_release_promotion.sql`.)
 
 ## F09 on the CI sample: `tests/test_release.py::test_f09_release_gating_end_to_end`
 

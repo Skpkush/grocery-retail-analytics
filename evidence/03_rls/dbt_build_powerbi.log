@@ -1,0 +1,49 @@
+13:10:31  Running with dbt=1.12.8
+13:10:32  Registered adapter: duckdb=1.11.1
+13:10:33  Found 47 models, 13 analyses, 199 data tests, 3 seeds, 8 sources, 2 exposures, 16 metrics, 1029 macros, 6 semantic models, 7 unit tests
+13:10:33  
+13:10:33  Concurrency: 4 threads (target='dev')
+13:10:33  
+13:10:33  1 of 19 START sql table model main.pbi_rfm_migration ........................... [RUN]
+13:10:33  2 of 19 START sql table model main.pbi_store ................................... [RUN]
+13:10:33  3 of 19 START seed file main.rls_store_access .................................. [RUN]
+13:10:34  3 of 19 OK loaded seed file main.rls_store_access .............................. [INSERT 4 in 0.23s]
+13:10:34  4 of 19 START test dbt_utils_unique_combination_of_columns_rls_store_access_user_principal_name__store_id  [RUN]
+13:10:34  5 of 19 START test not_null_rls_store_access_store_id .......................... [RUN]
+13:10:34  2 of 19 OK created sql table model main.pbi_store .............................. [OK in 0.34s]
+13:10:34  4 of 19 PASS dbt_utils_unique_combination_of_columns_rls_store_access_user_principal_name__store_id  [PASS in 0.10s]
+13:10:34  5 of 19 PASS not_null_rls_store_access_store_id ................................ [PASS in 0.10s]
+13:10:34  1 of 19 OK created sql table model main.pbi_rfm_migration ...................... [OK in 0.35s]
+13:10:34  6 of 19 START test not_null_rls_store_access_user_principal_name ............... [RUN]
+13:10:34  7 of 19 START test not_null_pbi_store_store_id ................................. [RUN]
+13:10:34  8 of 19 START test not_null_pbi_store_store_name ............................... [RUN]
+13:10:34  9 of 19 START test relationships_pbi_sales_store_id__store_id__ref_pbi_store_ .. [RUN]
+13:10:34  6 of 19 PASS not_null_rls_store_access_user_principal_name ..................... [PASS in 0.06s]
+13:10:34  10 of 19 START test unique_pbi_store_store_id .................................. [RUN]
+13:10:34  7 of 19 PASS not_null_pbi_store_store_id ....................................... [PASS in 0.07s]
+13:10:34  8 of 19 PASS not_null_pbi_store_store_name ..................................... [PASS in 0.06s]
+13:10:34  11 of 19 START test unique_pbi_store_store_name ................................ [RUN]
+13:10:34  12 of 19 START test assert_pbi_rfm_migration_counts_match_mart ................. [RUN]
+13:10:34  9 of 19 PASS relationships_pbi_sales_store_id__store_id__ref_pbi_store_ ........ [PASS in 0.08s]
+13:10:34  13 of 19 START test dbt_utils_unique_combination_of_columns_pbi_rfm_migration_snapshot_date__household_id  [RUN]
+13:10:34  10 of 19 PASS unique_pbi_store_store_id ........................................ [PASS in 0.07s]
+13:10:34  14 of 19 START test not_null_pbi_rfm_migration_household_id .................... [RUN]
+13:10:34  11 of 19 PASS unique_pbi_store_store_name ...................................... [PASS in 0.06s]
+13:10:34  15 of 19 START test not_null_pbi_rfm_migration_snapshot_date ................... [RUN]
+13:10:34  12 of 19 PASS assert_pbi_rfm_migration_counts_match_mart ....................... [PASS in 0.07s]
+13:10:34  13 of 19 PASS dbt_utils_unique_combination_of_columns_pbi_rfm_migration_snapshot_date__household_id  [PASS in 0.06s]
+13:10:34  16 of 19 START test relationships_pbi_rfm_migration_household_id__household_id__ref_pbi_household_  [RUN]
+13:10:34  17 of 19 START test relationships_pbi_rfm_migration_snapshot_date__date_key__ref_pbi_date_  [RUN]
+13:10:34  14 of 19 PASS not_null_pbi_rfm_migration_household_id .......................... [PASS in 0.07s]
+13:10:34  15 of 19 PASS not_null_pbi_rfm_migration_snapshot_date ......................... [PASS in 0.06s]
+13:10:34  18 of 19 NO-OP exposure power_bi_retail_report ................................. [NO-OP in 0.00s]
+13:10:34  19 of 19 START test relationships_pbi_store_access_store_id__store_id__ref_pbi_store_  [RUN]
+13:10:34  16 of 19 PASS relationships_pbi_rfm_migration_household_id__household_id__ref_pbi_household_  [PASS in 0.06s]
+13:10:34  17 of 19 PASS relationships_pbi_rfm_migration_snapshot_date__date_key__ref_pbi_date_  [PASS in 0.05s]
+13:10:34  19 of 19 PASS relationships_pbi_store_access_store_id__store_id__ref_pbi_store_  [PASS in 0.02s]
+13:10:34  
+13:10:34  Finished running 1 exposure, 1 seed, 2 table models, 15 data tests in 0 hours 0 minutes and 0.80 seconds (0.80s).
+13:10:34  
+13:10:34  Completed successfully
+13:10:34  
+13:10:34  Done. PASS=18 WARN=0 ERROR=0 SKIP=0 NO-OP=1 REUSED=0 TOTAL=19

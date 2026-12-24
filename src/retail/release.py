@@ -17,8 +17,16 @@ A retry is the same command. The staged build is idempotent (incremental models
 replace their window, R1-03) and promotion replaces whole tables, so a retry
 never duplicates rows.
 
+An incremental release rereads only the latest days of sales and the latest
+promotion week, so it misses a correction older than that, and nothing warns about
+it (failure scenario F04). A full refresh reads every row again behind the same gate
+and promotion. It is the default on Fabric, where it takes about as long; DuckDB releases
+are incremental unless --full-refresh is given.
+
     python -m retail.release                    # default target (DuckDB dev)
-    python -m retail.release --target fabric    # Fabric Warehouse
+    python -m retail.release --target fabric    # Fabric Warehouse, full refresh
+    python -m retail.release --full-refresh     # DuckDB: the source corrected old data
+    python -m retail.release --target fabric --incremental   # Fabric: latest days only
     python -m retail.release --stage-only       # build and test; promote nothing
     python -m retail.release --rehearse-fault-after 5   # R2-08: promotion fails after 5 tables
 
@@ -46,6 +54,7 @@ logger = logging.getLogger("retail")
 class Release:
     release_id: str
     target: str | None
+    full_refresh: bool = False
     status: str = "started"  # staged | promoted | blocked | failed
     failed_nodes: list[str] = field(default_factory=list)
     skipped: int = 0
@@ -91,12 +100,19 @@ def _results(release: Release, extra: list[str]) -> None:
 
 
 def run(target: str | None = None, stage_only: bool = False, extra: list[str] | None = None,
-        fault_after: int | None = None) -> Release:
+        fault_after: int | None = None, full_refresh: bool | None = None) -> Release:
     extra = extra or []
-    release = Release(f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{_git_sha()}", target)
-    logger.info("release %s: staged build and tests", release.release_id)
+    if full_refresh is None:  # not chosen: Fabric rebuilds history, so no old correction is missed (F04)
+        full_refresh = target == "fabric"
+    release = Release(f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{_git_sha()}", target, full_refresh)
+    logger.info("release %s: staged build and tests%s", release.release_id,
+                " (full refresh)" if full_refresh else " (incremental)")
 
-    build = _dbt(["build", "--vars", json.dumps({"release_stage": True})], target, extra)
+    # Unit tests are DuckDB SQL fixtures (R2-01): they run on DuckDB and in CI, not on Fabric.
+    skip = ["--exclude-resource-type", "unit_test"] if target == "fabric" else []
+    # Only the build takes --full-refresh: dbt run-operation (promotion, log) has no such option.
+    backfill = ["--full-refresh"] if full_refresh else []
+    build = _dbt(["build", *skip, *backfill, "--vars", json.dumps({"release_stage": True})], target, extra)
     _results(release, extra)
     if build.returncode != 0 or release.failed_nodes or release.skipped:
         release.status = "blocked"
@@ -149,11 +165,16 @@ def main() -> None:
     argv = argv[:argv.index("--")] if "--" in argv else argv
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--target", help="dbt target (default: the profile's default)")
+    history = parser.add_mutually_exclusive_group()
+    history.add_argument("--full-refresh", action="store_true", default=None, dest="full_refresh",
+                         help="rebuild every row, so old corrections are picked up (F04); default on Fabric")
+    history.add_argument("--incremental", action="store_false", default=None, dest="full_refresh",
+                         help="reload only the latest days and promotion week; default on DuckDB")
     parser.add_argument("--stage-only", action="store_true", help="build and test in staging; promote nothing")
     parser.add_argument("--rehearse-fault-after", type=int, metavar="N",
                         help="recovery rehearsal: make the promotion fail after N tables (rolled back)")
     args = parser.parse_args(argv)
-    release = run(args.target, args.stage_only, extra, args.rehearse_fault_after)
+    release = run(args.target, args.stage_only, extra, args.rehearse_fault_after, args.full_refresh)
     out = _target_path(extra) / "release.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(asdict(release), indent=2), encoding="utf-8")

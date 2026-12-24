@@ -11,6 +11,11 @@
 -- for households that bought nothing.
 
 {% set pre_days = var('did_pre_weeks') * 7 %}
+{#- The days are cast to DOUBLE before dividing. In T-SQL int / 7.0 is a NUMERIC cut to
+    6 decimals (4.714285), which moved weekly_spend by up to 0.0007 on Fabric (R2-07). -#}
+{% set weeks -%}
+    (cast({{ days_between('w.window_start', 'w.window_end') }} + 1 as {{ double_type() }}) / 7.0)
+{%- endset %}
 
 with campaigns as (
     select
@@ -79,10 +84,9 @@ select
     w.period,
     w.window_start,
     w.window_end,
-    -- DOUBLE on both engines (T-SQL makes int / 7.0 a NUMERIC): model contract.
-    cast(({{ days_between('w.window_start', 'w.window_end') }} + 1) / 7.0 as {{ double_type() }}) as weeks,
-    cast(coalesce(s.sales, 0) / (({{ days_between('w.window_start', 'w.window_end') }} + 1) / 7.0)
-         as {{ double_type() }})                                                  as weekly_spend
+    -- DOUBLE on both engines: model contract.
+    cast({{ weeks }} as {{ double_type() }})                            as weeks,
+    cast(coalesce(s.sales, 0) / {{ weeks }} as {{ double_type() }})     as weekly_spend
 from windows as w
 inner join panel_households as p
     on p.campaign_id = w.campaign_id

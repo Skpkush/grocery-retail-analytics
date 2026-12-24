@@ -1,0 +1,49 @@
+Recomputed from the raw files: 366,900 pairs x 14 values, 190 report values
+Every published promotion output matches.
+
+One output altered at a time, in a copy:
+
+  One pair's display + mailer sales, plus $1 (mart_promotion_pairs)
+    comparisons before F11: passed, not noticed
+    this comparison:        FAILED as it must
+      mart_promotion_pairs.display_mailer_sales: 1 pairs differ, first ('1003188', '330'): published 1.0, recomputed 0.0
+
+  One pair's baseline, one week fewer (mart_promotion_pairs)
+    comparisons before F11: passed, not noticed
+    this comparison:        FAILED as it must
+      mart_promotion_pairs.baseline_post0_weeks: 1 pairs differ, first ('1000908', '396'): published 48, recomputed 49
+
+  One pair deleted (mart_promotion_pairs)
+    comparisons before F11: failed
+    this comparison:        FAILED as it must
+      mart_promotion_pairs: 1 pairs missing, first ('1000908', '396')
+
+  One of the listings: mailer flag turned off (fct_promotions)
+    comparisons before F11: passed, not noticed
+    this comparison:        FAILED as it must
+      fct_promotions: differs from the raw listings (20,927,744 rows published, 20,927,744 recomputed)
+
+  Power BI table: one interval bound, plus 0.1 (analysis_promotion_lift)
+    comparisons before F11: passed, not noticed
+    this comparison:        FAILED as it must
+      analysis_promotion_lift/Display only/ci_low_pct: published 122.0, recomputed 121.9
+
+  Power BI table: one percentage, plus 0.1 (pbi_promotion_lift)
+    comparisons before F11: passed, not noticed
+    this comparison:        FAILED as it must
+      pbi_promotion_lift/Mailer only/lift_pct: published 131.2, recomputed 131.1
+
+  Published percentage, plus 0.1 (stats_results.json)
+    comparisons before F11: failed
+    this comparison:        FAILED as it must
+      stats_results.json/Display + mailer/lift_pct: published 224.9, recomputed 224.8
+
+  Sensitivity result, plus 0.1 (sensitivity.json)
+    comparisons before F11: passed, not noticed
+    this comparison:        FAILED as it must
+      sensitivity.json/common_pairs/display_mailer/4/difference_pct: published 215.5, recomputed 215.4
+
+  Value captured from Power BI, plus 0.1 (powerbi_dax_results.json)
+    comparisons before F11: failed
+    this comparison:        FAILED as it must
+      powerbi_dax_results.json/Display only: published 129.3, recomputed 129.2

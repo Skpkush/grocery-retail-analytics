@@ -1,0 +1,19 @@
+# bad value in one line | dbt build | failing tests (first 4) | lines quarantined as NOPE
+product_id = 'NOPE' | PASSED | [] | quarantined 1
+product_id = NULL | BLOCKED | ['assert_required_transaction_fields_present', 'not_null_stg_completejourney__transactions_product_id'] | quarantined not built
+product_id = '' | BLOCKED | ['assert_required_transaction_fields_present'] | quarantined not built
+household_id = NULL | BLOCKED | ['assert_required_transaction_fields_present', 'not_null_stg_completejourney__transactions_household_id'] | quarantined not built
+household_id = '' | BLOCKED | ['assert_required_transaction_fields_present'] | quarantined not built
+store_id = NULL | BLOCKED | ['assert_required_transaction_fields_present'] | quarantined not built
+store_id = '' | BLOCKED | ['assert_required_transaction_fields_present'] | quarantined not built
+basket_id = NULL | BLOCKED | ['assert_required_transaction_fields_present', 'not_null_stg_completejourney__transactions_basket_id'] | quarantined not built
+basket_id = '' | BLOCKED | ['assert_required_transaction_fields_present'] | quarantined not built
+transaction_timestamp = NULL | BLOCKED | ['assert_required_transaction_fields_present', 'not_null_stg_completejourney__transactions_business_date'] | quarantined not built
+sales_value = NULL | BLOCKED | ['assert_required_transaction_fields_present'] | quarantined not built
+sales_value = -1 | BLOCKED | ['assert_no_negative_transaction_amounts'] | quarantined not built
+quantity = NULL | BLOCKED | ['assert_required_transaction_fields_present'] | quarantined not built
+quantity = -1 | BLOCKED | ['assert_no_negative_transaction_amounts'] | quarantined not built
+retail_disc = NULL | BLOCKED | ['assert_required_transaction_fields_present'] | quarantined not built
+week = NULL | BLOCKED | ['assert_required_transaction_fields_present'] | quarantined not built
+coupon_match_disc = -0.5 | BLOCKED | ['assert_no_negative_transaction_amounts'] | quarantined not built
+orphan sales_value = -1 | BLOCKED | ['assert_no_negative_transaction_amounts'] | quarantined not built

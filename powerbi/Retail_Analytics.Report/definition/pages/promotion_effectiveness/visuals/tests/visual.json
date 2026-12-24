@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "tests",
   "position": {
-    "x": 20,
-    "y": 440,
-    "z": 9000,
-    "height": 236,
-    "width": 825,
-    "tabOrder": 9000
+    "x": 194,
+    "y": 450,
+    "z": 8000,
+    "width": 496,
+    "height": 214,
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "tableEx",
@@ -28,7 +28,7 @@
               },
               "queryRef": "Campaign Tests.campaign_type",
               "nativeQueryRef": "campaign_type",
-              "displayName": "Campaign type"
+              "displayName": "Type"
             },
             {
               "field": {
@@ -58,7 +58,7 @@
               },
               "queryRef": "Campaign Tests.effect_per_household_week",
               "nativeQueryRef": "effect_per_household_week",
-              "displayName": "Effect ($/household/week)"
+              "displayName": "Effect"
             },
             {
               "field": {
@@ -73,7 +73,7 @@
               },
               "queryRef": "Campaign Tests.ci_low",
               "nativeQueryRef": "ci_low",
-              "displayName": "95% CI low"
+              "displayName": "CI low"
             },
             {
               "field": {
@@ -88,7 +88,7 @@
               },
               "queryRef": "Campaign Tests.ci_high",
               "nativeQueryRef": "ci_high",
-              "displayName": "95% CI high"
+              "displayName": "CI high"
             },
             {
               "field": {
@@ -138,7 +138,8 @@
             },
             "direction": "Ascending"
           }
-        ]
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {
@@ -187,28 +188,10 @@
       "grid": [
         {
           "properties": {
-            "gridVertical": {
+            "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "gridHorizontal": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "gridHorizontalColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#E2E8F0'"
-                    }
-                  }
+                  "Value": "0D"
                 }
               }
             }
@@ -298,7 +281,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Campaign impact test (difference-in-differences, $ per household per week)'"
+                  "Value": "'Campaign impact test (difference-in-differences, $ per household per week, national estimate)'"
                 }
               }
             }
@@ -318,7 +301,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Campaign impact test (difference-in-differences, $ per household per week)'"
+                  "Value": "'Campaign impact test (difference-in-differences, $ per household per week, national estimate)'"
                 }
               }
             },
@@ -410,7 +393,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E2E8F0'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -419,7 +402,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "10D"
                 }
               }
             }
@@ -432,7 +415,67 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "preset": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Outer'"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0B1F2E'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "88D"
+                }
+              }
+            },
+            "shadowSpread": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "shadowBlur": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "angle": {
+              "expr": {
+                "Literal": {
+                  "Value": "90D"
+                }
+              }
+            },
+            "shadowDistance": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
                 }
               }
             }
@@ -441,107 +484,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "31152c74dd9156c3a085",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Campaign Tests"
-              }
-            },
-            "Property": "campaign_type"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "eac498000ad407bab83b",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Campaign Tests"
-              }
-            },
-            "Property": "test"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "a9aa05d7328360d0eea7",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Campaign Tests"
-              }
-            },
-            "Property": "effect_per_household_week"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "f17cc6f51c99331001ca",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Campaign Tests"
-              }
-            },
-            "Property": "ci_low"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "1bda508ee19250004a20",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Campaign Tests"
-              }
-            },
-            "Property": "ci_high"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "b34fe00ccab0ec889d20",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Campaign Tests"
-              }
-            },
-            "Property": "p_value"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "6e5055b9c0da77723306",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Campaign Tests"
-              }
-            },
-            "Property": "significant"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
   }
 }

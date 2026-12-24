@@ -1,0 +1,113 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.0.0/schema.json",
+  "name": "revenue_drivers",
+  "displayName": "2. Revenue Drivers",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#EEF2F6'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#EEF2F6'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "quarter",
+      "target": "by_quarter",
+      "type": "NoFilter"
+    },
+    {
+      "source": "quarter",
+      "target": "walk",
+      "type": "NoFilter"
+    },
+    {
+      "source": "departments",
+      "target": "kpis",
+      "type": "NoFilter"
+    },
+    {
+      "source": "departments",
+      "target": "headline",
+      "type": "NoFilter"
+    },
+    {
+      "source": "bridge",
+      "target": "kpis",
+      "type": "NoFilter"
+    },
+    {
+      "source": "bridge",
+      "target": "headline",
+      "type": "NoFilter"
+    },
+    {
+      "source": "walk",
+      "target": "kpis",
+      "type": "NoFilter"
+    },
+    {
+      "source": "walk",
+      "target": "headline",
+      "type": "NoFilter"
+    },
+    {
+      "source": "departments",
+      "target": "walk",
+      "type": "NoFilter"
+    },
+    {
+      "source": "bridge",
+      "target": "walk",
+      "type": "NoFilter"
+    },
+    {
+      "source": "by_quarter",
+      "target": "walk",
+      "type": "NoFilter"
+    },
+    {
+      "source": "segments",
+      "target": "walk",
+      "type": "NoFilter"
+    }
+  ]
+}

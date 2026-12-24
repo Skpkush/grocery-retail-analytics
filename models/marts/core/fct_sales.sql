@@ -20,7 +20,8 @@
 --   * A day withdrawn from a replacement delivery is cleared, because the
 --     window, not the new rows, decides which days are deleted (F05).
 --   * An empty target reloads every day (F01).
--- Corrections older than the window need `dbt build --full-refresh` (F04, R2).
+-- An incremental run cannot see corrections older than the window (F04). They need a
+-- full refresh: the default for releases on Fabric, --full-refresh on DuckDB.
 
 with lines as (
     select * from {{ ref('int_transactions__enriched') }}

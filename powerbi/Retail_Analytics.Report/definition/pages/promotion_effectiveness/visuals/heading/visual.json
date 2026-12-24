@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "heading",
   "position": {
-    "x": 20,
-    "y": 5,
-    "z": 0,
-    "width": 520,
-    "height": 70,
-    "tabOrder": 0
+    "x": 194,
+    "y": 12,
+    "z": 3000,
+    "width": 1070,
+    "height": 36,
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,24 +19,12 @@
               {
                 "textRuns": [
                   {
-                    "value": "Promotion Effectiveness",
+                    "value": "Do promotions and campaigns work?",
                     "textStyle": {
                       "fontSize": "20pt",
                       "color": "#0F172A",
                       "fontFamily": "Segoe UI",
                       "fontWeight": "bold"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "Discounts, coupons and in-store promotions. Promotion results are observed associations, not causal effects; campaign tests show whether an effect can be identified.",
-                    "textStyle": {
-                      "fontSize": "10pt",
-                      "color": "#475569",
-                      "fontFamily": "Segoe UI"
                     }
                   }
                 ]
@@ -53,7 +41,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Page title: Promotion Effectiveness. Discounts, coupons and in-store promotions. Promotion results are observed associations, not causal effects; campaign tests show whether an effect can be identified.'"
+                  "Value": "'Page title: Do promotions and campaigns work?.'"
                 }
               }
             }
@@ -82,6 +70,24 @@
                   "Value": "false"
                 }
               }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "100D"
+                }
+              }
             }
           }
         }
@@ -101,7 +107,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E2E8F0'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -124,6 +130,66 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "preset": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Outer'"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0B1F2E'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "88D"
+                }
+              }
+            },
+            "shadowSpread": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "shadowBlur": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "angle": {
+              "expr": {
+                "Literal": {
+                  "Value": "90D"
+                }
+              }
+            },
+            "shadowDistance": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
                 }
               }
             }

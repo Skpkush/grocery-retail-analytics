@@ -1,0 +1,57 @@
+/// Field parameter (R3-02): lets a reader choose which measure a visual shows. Combine with
+/// Time Comparison for, say, QoQ Change % of whichever metric is chosen.
+table Metric
+	lineageTag: 3c78eff1-9f40-45f2-96d7-3a12e7314171
+
+	column Metric
+		lineageTag: 5f45f026-b93e-4f4b-b53d-05266668ce51
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Metric Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Metric Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Fields'
+		isHidden
+		lineageTag: 12c11689-e52f-4c36-9b6c-126c1cebcd0a
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Metric Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Order'
+		isHidden
+		formatString: 0
+		lineageTag: 6335dd7c-eb24-48d4-9105-0092d86511d3
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Metric = calculated
+		mode: import
+		source =
+				{
+				    ("Net Sales", NAMEOF ( 'Sales'[Net Sales] ), 0),
+				    ("Trips", NAMEOF ( 'Sales'[Baskets] ), 1),
+				    ("Households", NAMEOF ( 'Sales'[Households] ), 2),
+				    ("Spend per Trip", NAMEOF ( 'Sales'[Avg Basket Value] ), 3),
+				    ("Sales per Household", NAMEOF ( 'Sales'[Sales per Household] ), 4),
+				    ("Trips per Household", NAMEOF ( 'Sales'[Baskets per Household] ), 5),
+				    ("Discount Rate %", NAMEOF ( 'Sales'[Discount Rate %] ), 6),
+				    ("Private Label Share %", NAMEOF ( 'Sales'[Private Label Share %] ), 7),
+				    ("Promo Sales Share %", NAMEOF ( 'Sales'[Promo Sales Share %] ), 8)
+				}
+
+	annotation PBI_Id = 56f26e358f7046bba0a609dc2c4014a2
+

@@ -2,7 +2,7 @@
 
 _Generated from `data/quality_report.json`, which `retail.quality` builds from the dbt test results after every `dbt build`._
 
-**24 of 24 checks pass.** Each check is one or more dbt tests (column tests in the model YAML files, SQL tests in `tests/dbt/`). `error` checks fail `dbt build`; `warn` checks record a known source limitation and its size, and warn only above a ceiling.
+**25 of 25 checks pass.** Each check is one or more dbt tests (column tests in the model YAML files, SQL tests in `tests/dbt/`). `error` checks fail `dbt build`; `warn` checks record a known source limitation and its size, and warn only above a ceiling.
 
 | Check | Severity | Rows affected | Result | How it is handled | dbt tests |
 | --- | --- | ---: | --- | --- | --- |
@@ -12,9 +12,10 @@ _Generated from `data/quality_report.json`, which `retail.quality` builds from t
 | Every shopping household has one segment row | error | 0 | pass | RFM and deal segments cover each merchandise household exactly once. | `assert_every_merch_household_has_one_segment` |
 | Income band mapped for every surveyed household | error | 0 | pass | Every source income/age label maps to a sort order. | `not_null_stg_completejourney__households_age_order`<br>`not_null_stg_completejourney__households_income_order` |
 | Landing rows reconcile to fact + quarantine | error | 0 | pass | Fails `dbt build` if any source line is lost. | `assert_transaction_rows_reconcile` |
-| No negative sales or discounts | error | 0 | pass | The source stores discounts as positive amounts. | `dbt_utils_accepted_range_fct_sales_sales_value__0`<br>`dbt_utils_accepted_range_fct_sales_retail_disc__0`<br>`dbt_utils_accepted_range_fct_sales_coupon_disc__0`<br>`dbt_utils_accepted_range_fct_sales_coupon_match_disc__0` |
+| No negative sales or discounts | error | 0 | pass | The source stores discounts as positive amounts. | `assert_no_negative_transaction_amounts`<br>`dbt_utils_accepted_range_fct_sales_sales_value__0`<br>`dbt_utils_accepted_range_fct_sales_retail_disc__0`<br>`dbt_utils_accepted_range_fct_sales_coupon_disc__0`<br>`dbt_utils_accepted_range_fct_sales_coupon_match_disc__0` |
 | Redeemed coupons exist in the coupon master | error | 0 | pass | Every redemption maps to a coupon. | `assert_redeemed_coupons_exist` |
 | Redemptions come from targeted households | error | 0 | pass | A household can only redeem a coupon from a campaign it received. | `assert_redemptions_from_targeted_households` |
+| Required transaction fields are present | error | 0 | pass | A line with a missing or blank field cannot be placed or valued. | `assert_required_transaction_fields_present` |
 | Sales dates fall inside the calendar | error | 0 | pass | Every business_date exists in dim_date (2017). | `relationships_fct_sales_business_date__date_key__ref_dim_date_` |
 | Sales reference a known household | error | 0 | pass | Every fact row joins to the household dimension. | `relationships_fct_sales_household_id__household_id__ref_dim_household_` |
 | Sales reference a known product | error | 0 | pass | Every fact row joins to the product dimension. | `relationships_fct_sales_product_id__product_id__ref_dim_product_` |

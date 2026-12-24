@@ -1,0 +1,7 @@
+campaign_type,test,effect_per_household_week,ci_low,ci_high,p_value,significant
+Type A,Launch effect,-0.18,-1.12,0.77,0.7159189782605337,False
+Type A,Placebo (pre-launch),-2.75,-3.63,-1.87,9.623178399538393e-10,True
+Type B,Launch effect,-0.62,-2.69,1.45,0.5563267958533107,False
+Type B,Placebo (pre-launch),-2.78,-4.25,-1.3,0.0002212083530830292,True
+Type C,Launch effect,3.12,0.26,5.97,0.03239832001439971,True
+Type C,Placebo (pre-launch),-5.26,-7.98,-2.54,0.00015084548590403327,True

@@ -1,6 +1,7 @@
 model Retail_Analytics
 	culture: en-US
 	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
 	sourceQueryCulture: en-US
 	dataAccessOptions
 		legacyRedirects
@@ -8,19 +9,28 @@ model Retail_Analytics
 
 annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
 
-annotation PBI_QueryOrder = ["Sales","Product","Household","Date","Coupon Redemptions","Campaign Targets","DataFolder","Basket Affinity","Promotion Lift","Campaign Tests"]
+annotation PBI_QueryOrder = ["Sales","Product","Household","Date","Campaign","Coupon Redemptions","Campaign Targets","DataFolder","Basket Affinity","Promotion Lift","Campaign Tests","RFM Migration","Metric","Store","Store Access"]
 
-annotation __PBI_TimeIntelligenceEnabled = 1
+annotation __PBI_TimeIntelligenceEnabled = 0
 
 ref table Sales
 ref table Product
 ref table Household
 ref table Date
+ref table Campaign
 ref table 'Coupon Redemptions'
 ref table 'Campaign Targets'
 ref table 'Basket Affinity'
 ref table 'Promotion Lift'
 ref table 'Campaign Tests'
+ref table 'RFM Migration'
+ref table 'Time Comparison'
+ref table Metric
+ref table Store
+ref table 'Store Access'
+
+ref role 'Store Scope'
+ref role National
 
 ref cultureInfo en-US
 

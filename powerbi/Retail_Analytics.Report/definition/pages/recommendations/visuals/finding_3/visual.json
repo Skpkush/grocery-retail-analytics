@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "finding_3",
   "position": {
-    "x": 658,
-    "y": 282,
-    "z": 9000,
-    "width": 602,
-    "height": 226,
-    "tabOrder": 9000
+    "x": 742,
+    "y": 273,
+    "z": 11000,
+    "width": 522,
+    "height": 228,
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "textbox",
@@ -21,8 +21,8 @@
                   {
                     "value": "4. Promoted weeks are associated with higher sales, most with a display and a mailer together",
                     "textStyle": {
-                      "fontSize": "12pt",
-                      "color": "#0F766E",
+                      "fontSize": "11.5pt",
+                      "color": "#0F172A",
                       "fontFamily": "Segoe UI",
                       "fontWeight": "bold"
                     }
@@ -47,7 +47,7 @@
                     "value": "Action: ",
                     "textStyle": {
                       "fontSize": "8.5pt",
-                      "color": "#0F172A",
+                      "color": "#0F766E",
                       "fontFamily": "Segoe UI",
                       "fontWeight": "bold"
                     }
@@ -98,8 +98,9 @@
                     "value": "Moderate",
                     "textStyle": {
                       "fontSize": "8.5pt",
-                      "color": "#475569",
-                      "fontFamily": "Segoe UI"
+                      "color": "#D97706",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
                     }
                   }
                 ]
@@ -182,7 +183,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E2E8F0'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -204,7 +205,67 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "preset": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Outer'"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0B1F2E'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "88D"
+                }
+              }
+            },
+            "shadowSpread": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "shadowBlur": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "angle": {
+              "expr": {
+                "Literal": {
+                  "Value": "90D"
+                }
+              }
+            },
+            "shadowDistance": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
                 }
               }
             }

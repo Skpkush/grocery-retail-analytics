@@ -65,18 +65,33 @@ first_trips as (
     group by household_id
 ),
 
+-- Joins, not scalar subqueries: dbt wraps a test in a CTE, and Fabric cannot see one
+-- of its CTEs from a subquery there (R2-07).
+entrants_expected as (
+    select p.snapshot_date, p.previous_snapshot_date, count(f.household_id) as households
+    from pairs as p
+    left join first_trips as f
+        on f.first_trip_date > p.previous_snapshot_date
+        and f.first_trip_date <= p.snapshot_date
+    group by p.snapshot_date, p.previous_snapshot_date
+),
+
+entrants_actual as (
+    select snapshot_date, sum(households) as households
+    from {{ ref('mart_rfm_migration') }}
+    where from_segment = '0. First trip this month'
+    group by snapshot_date
+),
+
 entrants_check as (
     select
         'entrants' as check_name,
-        p.snapshot_date,
+        e.snapshot_date,
         '0. First trip this month' as rfm_segment,
-        (select count(*) from first_trips as f
-         where f.first_trip_date > p.previous_snapshot_date
-           and f.first_trip_date <= p.snapshot_date)                         as expected,
-        coalesce((select sum(households) from {{ ref('mart_rfm_migration') }} as m
-                  where m.snapshot_date = p.snapshot_date
-                    and m.from_segment = '0. First trip this month'), 0)     as actual
-    from pairs as p
+        e.households                as expected,
+        coalesce(a.households, 0)   as actual
+    from entrants_expected as e
+    left join entrants_actual as a on a.snapshot_date = e.snapshot_date
 )
 
 select * from leaving_check where expected <> actual

@@ -45,6 +45,28 @@
 {% endmacro %}
 
 
+{% macro drop_staged_views() %}
+    {#- Fabric, staged build only (on-run-start in dbt_project.yml): drop the build
+        views the last release left in <schema>_staging, one at a time, before any
+        thread starts. dbt-fabric replaces an existing view by renaming it, and several
+        renames at once deadlock on Fabric's catalog (first Fabric run, R2-07). Only
+        this project's own views are dropped, and nothing published reads them.
+        adapter.drop_relation, not plain SQL: it also updates dbt's relation cache. -#}
+    {% if execute and target.type == 'fabric' and var('release_stage', false) %}
+        {% for node in graph.nodes.values() %}
+            {% if node.resource_type == 'model' and node.config.enabled
+                  and node.config.materialized == 'view' %}
+                {% set view = adapter.get_relation(database=target.database, schema=target.schema ~ '_staging',
+                                                   identifier=node.alias or node.name) %}
+                {% if view is not none and view.type == 'view' %}
+                    {% do adapter.drop_relation(view) %}  {#- commits by itself: no transaction is open -#}
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+{% endmacro %}
+
+
 {% macro ensure_release_log() %}
     {% call statement('ensure_release_schema', auto_begin=False) %}
         {{ adapter.dispatch('create_schema_if_missing', 'grocery_retail')(target.schema) }}
@@ -140,7 +162,8 @@
 
 
 {# ---- Fabric Warehouse: one T-SQL batch, its own transaction (DDL is allowed
-     inside an explicit transaction); XACT_ABORT rolls everything back on any error ---- #}
+     inside an explicit transaction). Fabric has no SET XACT_ABORT (found by the first
+     Fabric run, R2-07), so CATCH rolls everything back and raises the error again ---- #}
 
 {% macro fabric__create_schema_if_missing(schema) %}
     if not exists (select 1 from sys.schemas where name = '{{ schema }}')
@@ -155,7 +178,7 @@
 {% endmacro %}
 
 {% macro fabric__release_promotion_sql(release_id, tables, staged, live, fault_after) %}
-    set xact_abort on;
+    begin try
     begin transaction;
     {% for name in tables %}
     drop table if exists {{ live }}.{{ name }};
@@ -166,4 +189,9 @@
     {% endfor %}
     {{ release_log_insert(release_id, 'promoted', tables | length, staged ~ ' -> ' ~ live) }};
     commit transaction;
+    end try
+    begin catch
+    if @@trancount > 0 rollback transaction;
+    throw;
+    end catch
 {% endmacro %}

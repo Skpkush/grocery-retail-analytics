@@ -12,8 +12,9 @@ live in GitHub secrets and variables, or in the shell of the person running the
 project. `scripts/check_no_credentials.py --history` checks the tracked files and
 every commit, in CI on every push and pull request.
 
-Status: the project is *designed and compiled for Fabric*. It has not run there yet.
-The first green run is R2-07, and the recovery rehearsal is R2-08.
+Status: the first full run on Fabric passed on 22 Dec 2026 (R2-07, `evidence/02_fabric_run/README.md`),
+signed in as the project owner. The recovery rehearsal passed the same day (R2-08, `evidence/02_recovery/README.md`).
+Not run yet: the service principal and the scheduled load.
 
 ## What gets created
 
@@ -30,6 +31,14 @@ The Lakehouse and Warehouse must be in **the same workspace**: the Warehouse rea
 Lakehouse tables with three-part names (`models/staging/_sources.yml`).
 
 ## Steps
+
+### 0. A work account, if you only have a personal email
+Fabric needs a work or school account, so a Gmail or Outlook.com address cannot sign up directly. This route is described in answers on Microsoft's own forum ([Q&A 1](https://learn.microsoft.com/en-us/answers/questions/5911904/how-to-get-access-to-ms-fabric-if-i-dont-have-a-co), [Q&A 2](https://learn.microsoft.com/en-us/answers/questions/5955914/unable-to-sign-up-for-microsoft-fabric-free-trial)). It worked for this project on 22 Dec 2026, and gave an F4 trial:
+1. Create an Azure account with the personal email. This creates your own Microsoft Entra directory. Azure may ask for a phone number and a payment card.
+2. In the Azure portal, under Microsoft Entra ID → Users, create a user such as `fabric@<directory>.onmicrosoft.com`.
+3. Sign in to `app.fabric.microsoft.com` as that user, in a private browser window, and start the trial (step 1).
+
+Microsoft does not guarantee a trial for every directory, and says new ones may be limited to F4 ([Fabric trial](https://learn.microsoft.com/en-us/fabric/fundamentals/fabric-trial)). Use the same `onmicrosoft.com` user for `az login`.
 
 ### 1. Capacity
 - Use a **Fabric trial** for R2-07 and R2-08. It lasts 60 days and is an F4 or F64 capacity ([Fabric trial](https://learn.microsoft.com/en-us/fabric/fundamentals/fabric-trial)).
@@ -76,10 +85,20 @@ Get-Content .env | Where-Object { $_ -match '^[A-Z_]+=.+' } | ForEach-Object { $
 
 ### 5. Local tools, for running dbt against Fabric
 - `pip install -r requirements.txt -r requirements-fabric.txt`. This installs dbt-fabric and the Delta writer.
-- **ODBC Driver 18 for SQL Server.** dbt-fabric connects through it.
-- **Azure CLI** with `az login`, for `FABRIC_AUTH=cli` and for loading without a secret.
+- No separate ODBC driver: dbt-fabric 1.12 uses `mssql-python`, which brings its own.
+- **Azure CLI**, for `FABRIC_AUTH=cli` and for loading without a secret. Install it, open a new terminal, then sign in as the Fabric user. The option is for a user with no Azure subscription.
+
+```powershell
+winget install --exact --id Microsoft.AzureCLI
+```
+```powershell
+az login --allow-no-subscriptions
+```
 
 ### 6. First run (R2-07, run by the project owner)
+
+For this run, sign in as yourself (`FABRIC_AUTH=cli`). The service principal in step 3 is only needed for the scheduled load.
+Load `.env` first (step 4), with the project's virtual environment active.
 
 ```powershell
 $env:PYTHONPATH = "src"; python -m retail.ingest
@@ -94,8 +113,56 @@ dbt deps; dbt source freshness --target fabric
 $env:PYTHONPATH = "src"; python -m retail.release --target fabric
 ```
 
-Then compare the Warehouse with the DuckDB baseline for R2-07 parity. The recovery
-rehearsal (R2-08) follows `docs/recovery.md`, with `--rehearse-fault-after`.
+This rebuilds all history (a full refresh), so corrections to old data are always picked up.
+`--incremental` rereads only the latest days (`docs/recovery.md`, F04).
+
+Then compare every published table, and the 23 control totals, with the DuckDB build.
+This only reads from Fabric:
+
+```powershell
+$env:PYTHONPATH = "src"; python scripts/fabric_parity.py --out evidence/02_fabric_run/parity.md
+```
+
+If dbt reports an invalid object name for a Lakehouse table straight after the load, the
+SQL analytics endpoint may not have caught up with the new Delta files. Open the endpoint
+in Fabric, refresh it, and run the command again.
+
+The recovery rehearsal (R2-08) is `python scripts/recovery_rehearsal.py`. It takes about 16 minutes and publishes a
+deliberately wrong product for part of that time. Its last step puts the original data back.
+
+### 7. Publish the report (R3-06)
+
+With `.env` loaded and `az login` done, as in step 6:
+
+```powershell
+python scripts/publish_report.py
+```
+```powershell
+python scripts/service_check.py
+```
+
+- The first command builds the Direct Lake model with your settings (`powerbi/build/`, git-ignored),
+  creates or updates the model and the report in the workspace, and refreshes the model.
+- The second asks the published model for the 170 reconciled values and compares them with SQL. Run it
+  after every publish: **Direct Lake can give a different answer from the Import model.** It adds an empty
+  row to every table on the "one" side of a relationship, even when every key matches, so
+  `COUNTROWS ( ALL ( Household ) )` returned 2,470 instead of 2,469. Measures use `ALLNOBLANKROW` for this.
+
+**Give a reader access.** Do the first step once, by hand; later publishes keep it, the shares and the role members.
+
+1. Model settings > Gateway and cloud connections: use a cloud connection to the Warehouse with a fixed sign-in and
+   single sign-on **off**. Otherwise every reader needs their own access to the Warehouse, where the store role doesn't apply.
+2. Report > Manage permissions > Direct access: add the reader. Clear "Allow recipients to share" and "build content".
+   Don't use the Share button's default link: it can let everyone in the organisation view and share.
+3. Model > Security: add the reader to **Store Scope** (their stores) or **National** (every store).
+4. Store Scope only: add one row per store to the Warehouse table `pbi_store_access`, then refresh the model. With no row they
+   see nothing. The table is built from `seeds/powerbi/rls_store_access.csv`, which holds made-up names: a release replaces
+   rows added by hand, and real names must not go into Git.
+
+**Take access away.** Remove the share and the role membership. If you only change the store mapping, refresh the model and
+check that it has the new rows: a refresh can report "Completed" and still use the old ones for a short time.
+
+**Test it.** `scripts/service_access.py` compares what a test user sees with SQL; its first lines say how to run it.
 
 ## Access matrix
 
@@ -105,12 +172,12 @@ Least privilege: each identity has only the access its job needs, on this one wo
 |---|---|---|---|---|---|
 | Project owner | Owner of the repository | **Admin**: the only role that can delete the workspace or add admins | All | Owner or Contributor: pause, resume, resize, budget | Own Entra account with MFA; never stored |
 | `retail-fabric-loader` service principal | GitHub Actions and the release runner | **Contributor**: create and write items, but cannot add people or share | Writes Lakehouse tables and builds the Warehouse schemas `retail` and `retail_staging` | **None** | Client secret: GitHub secret `FABRIC_CLIENT_SECRET`, 6-month expiry, rotated |
-| Report readers | People who read the Power BI report | **Viewer**, or a Power BI app audience with no workspace role | Read the report and semantic model | None | Own Entra account |
+| Report readers | People who read the Power BI report | **None**: the report is shared with them directly | Read the report and its semantic model, no resharing; one row-level security role | None | Own Entra account |
 | Reviewers | Anyone looking at the portfolio | None | None: they see the repository, evidence and screenshots | None | None |
 
 **Notes**
-- **Viewers get read-only data access.** They can query Lakehouse tables only through the SQL analytics endpoint, and change nothing.
-- **Row-level security (R3-03, F10) only filters Viewers.** Admin, Member and Contributor roles can edit the model, so RLS does not restrict them. So report readers must be Viewers or app users, never Contributors, and the RLS test needs a Viewer identity.
+- **The workspace Viewer role is not used for report readers.** It gives read-only access to more than the report: a Viewer can query Lakehouse tables only through the SQL analytics endpoint, and change nothing.
+- **Row-level security (R3-03, F10) doesn't restrict people who can edit the model:** Admin, Member and Contributor. So report readers never get those roles. Tested in the service with an account that has no workspace role (`evidence/03_service/README.md`).
 - **Member is not used.** It adds the right to add people and share, which nothing here needs.
 - **The service principal cannot pause the capacity.** It has no Azure role, so a leaked secret could write data but not change billing.
 - **Rotating the secret:**
@@ -145,4 +212,5 @@ Least privilege: each identity has only the access its job needs, on this one wo
 | `scripts/check_no_credentials.py --history` (CI) | No credential format and no literal secret value in any tracked file. No credential format in any line ever committed on any branch. No secret file (`.env`, `*.pem`, `*.pfx`...) tracked. |
 | `tests/test_no_credentials.py` | The scanner finds planted secrets of each kind (including one committed and then removed), and passes references such as `{{ env_var(...) }}` and `${{ secrets.X }}`. `profiles.yml` takes every Fabric value from the environment. `.env.example` lists every setting with no secret value. |
 | `tests/test_fabric_load.py` | The scheduled load takes credentials only from `secrets.*` and locations only from `vars.*`, and can only read the repository. |
+| `scripts/fabric_parity.py` (`tests/test_fabric_parity.py`) | After a run: every published table and control total on Fabric equals the DuckDB build. The tests use a stand-in connection, not Fabric. |
 | `scripts/fabric_compile_offline.py` | Models, tests, snapshots and the release batch compile for Fabric with no connection. |

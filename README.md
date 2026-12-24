@@ -4,13 +4,16 @@
 ![CI](https://github.com/Skpkush/grocery-retail-analytics/actions/workflows/ci.yml/badge.svg)
 ![Data pipeline](https://github.com/Skpkush/grocery-retail-analytics/actions/workflows/data-pipeline.yml/badge.svg)
 ![dbt](https://img.shields.io/badge/dbt-core%201.10%2B-FF694B?logo=dbt&logoColor=white)
-![DuckDB](https://img.shields.io/badge/DuckDB-warehouse-FFF000?logo=duckdb&logoColor=black)
-![Power BI](https://img.shields.io/badge/Power%20BI-DAX-F2C811?logo=powerbi&logoColor=black)
+![Microsoft Fabric](https://img.shields.io/badge/Microsoft%20Fabric-Warehouse-117865)
+![Power BI](https://img.shields.io/badge/Power%20BI-Direct%20Lake-F2C811?logo=powerbi&logoColor=black)
+![DuckDB](https://img.shields.io/badge/DuckDB-local%20reference-FFF000?logo=duckdb&logoColor=black)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 
 **A dbt project that models 1.46 million real grocery transactions into a tested star
 schema, then uses it to measure whether a retailer's loyalty discounts, coupons and
-campaigns change shopping behaviour.**
+campaigns change shopping behaviour.** The same code builds on DuckDB and on Microsoft
+Fabric, and a Power BI report reads the Fabric Warehouse, limited to the stores each viewer
+may see.
 
 ![Power BI Executive Overview](docs/images/powerbi_1_executive_overview.png)
 
@@ -30,8 +33,8 @@ The data is 84.51° / dunnhumby's *The Complete Journey*: 1,469,307 transaction 
 | You are | Read first | Then |
 |---|---|---|
 | A data analyst or hiring manager | [`reports/executive_brief.md`](reports/executive_brief.md): one page, every number listed with the query or test behind it | [`reports/findings.md`](reports/findings.md), [`reports/sensitivity.md`](reports/sensitivity.md), [`docs/experiment_design.md`](docs/experiment_design.md), [`docs/methodology.md`](docs/methodology.md), the queries in [`analyses/`](analyses) |
-| A Power BI developer | [`powerbi/Retail_Analytics.pbip`](powerbi) and [`docs/powerbi_design_guide.md`](docs/powerbi_design_guide.md) | [`docs/kpi_definitions.md`](docs/kpi_definitions.md) (SQL and DAX side by side), [`reports/reconciliation.md`](reports/reconciliation.md). The report pages' promotion and recommendation text predates the Release 1 rework; [`reports/findings.md`](reports/findings.md) has the current wording. |
-| An analytics engineer | [`models/`](models) and [`dbt_project.yml`](dbt_project.yml) | [`macros/replace_window.sql`](macros/replace_window.sql) (incremental strategy), [`tests/dbt/`](tests/dbt), [`tests/test_incremental.py`](tests/test_incremental.py), [`tests/test_replay.py`](tests/test_replay.py), [`docs/data_quality.md`](docs/data_quality.md), [`evidence/index.md`](evidence/index.md) |
+| A Power BI developer | [`powerbi/Retail_Analytics.pbip`](powerbi) and [`docs/report_guide.md`](docs/report_guide.md) | [Published report and access tests](evidence/03_service/README.md), [`docs/kpi_definitions.md`](docs/kpi_definitions.md) (SQL and DAX side by side), [`reports/reconciliation.md`](reports/reconciliation.md), [`docs/powerbi_design_guide.md`](docs/powerbi_design_guide.md) |
+| An analytics engineer | [`models/`](models) and [`dbt_project.yml`](dbt_project.yml) | [First Fabric run and parity](evidence/02_fabric_run/README.md), [recovery rehearsal](evidence/02_recovery/README.md), [`macros/replace_window.sql`](macros/replace_window.sql) (incremental strategy), [`tests/dbt/`](tests/dbt), [`tests/test_incremental.py`](tests/test_incremental.py), [`tests/test_replay.py`](tests/test_replay.py), [`docs/data_quality.md`](docs/data_quality.md), [`evidence/index.md`](evidence/index.md) |
 | Preparing to discuss it | [`docs/interview_qa.md`](docs/interview_qa.md) | |
 
 ---
@@ -39,19 +42,23 @@ The data is 84.51° / dunnhumby's *The Complete Journey*: 1,469,307 transaction 
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     A["8 source files<br/>(completejourney, CC0)"] -->|"python -m retail.ingest<br/>download + checksum"| B["data/landing/*.parquet"]
-    B --> C["dbt staging<br/>8 views"]
-    C --> D["dbt intermediate<br/>4 ephemeral models"]
-    D --> E["dbt marts<br/>star schema + analytics marts"]
-    E --> F["Power BI report<br/>45 DAX measures"]
+    B --> C["One dbt project<br/>staging → intermediate → marts"]
+    T["201 data tests<br/>7 unit tests"] -.->|"dbt build"| C
+    C --> E["DuckDB<br/>local reference"]
+    B -->|"python -m retail.fabric_load<br/>delivery manifest"| L["Fabric Lakehouse<br/>8 Delta tables"]
+    L --> S["Fabric Warehouse<br/>staging schema"]
+    C --> S
+    S -->|"published only if<br/>every test passes"| W["Fabric Warehouse<br/>live schema, 38 tables"]
+    W -->|"Direct Lake"| F["Power BI report<br/>86 DAX measures, store-level access"]
     E --> G["Streamlit app"]
     E --> H["src/retail/stats.py<br/>DiD regression, CIs"]
-    T["152 data tests<br/>7 unit tests"] -.->|"dbt build"| E
+    W -.->|"compared with DuckDB<br/>38 of 38 tables match"| E
 ```
 
-dbt-duckdb reads the landed Parquet files directly, so there is no load step and no
-cloud cost. `dbt build` runs every model, data test and unit test in dependency order;
+On DuckDB, dbt reads the landed Parquet files directly, so anyone can run the project with
+no load step and no cloud cost. On Fabric, it reads the Lakehouse tables. `dbt build` runs every model, data test and unit test in dependency order;
 an error-level test failure stops the build before anything reaches a dashboard.
 
 ### Lineage
@@ -64,15 +71,41 @@ app, declared as dbt exposures (orange). Generated with `dbt docs generate`.*
 | Layer | Models | Materialization | What happens here |
 |---|---|---|---|
 | `staging` | 8 `stg_completejourney__*` | view | One per source table: rename, cast types, trim text, convert UTC to store-local time. No joins. |
-| `intermediate` | 4 `int_*` | ephemeral | Joins and business logic: product flags on each line, promotion de-duplication, RFM scores, prior-purchase look-back. |
+| `intermediate` | 4 `int_*` | ephemeral (views on Fabric) | Joins and business logic: product flags on each line, promotion de-duplication, RFM scores, prior-purchase look-back. |
 | `marts/core` | 5 `dim_*`, 5 `fct_*`, `quarantine_transactions` | table, 2 incremental | The star schema Power BI reads. `fct_sales` and `fct_promotions` are incremental. |
-| `marts/analytics` | `mart_rfm_segments`, `mart_coupon_redemptions`, `mart_basket_affinity`, `fct_campaign_spend_panel`, `mart_campaign_did` | table | Segments and test inputs defined once, so they mean the same thing in SQL, Python and Power BI. |
+| `marts/analytics` | 11 models, including `mart_revenue_bridge`, `mart_rfm_segments`, `mart_rfm_migration`, `mart_coupon_redemptions`, `mart_promotion_pairs`, `mart_campaign_did` | table | Segments and test inputs defined once, so they mean the same thing in SQL, Python and Power BI. |
+| `marts/powerbi` | 13 `pbi_*` | table | One table per Power BI model table, which Direct Lake reads. |
 
 **Incremental strategy.** `fct_sales` (1,464,471 rows) has no line-level key: identical
 lines are legitimate (the same item scanned twice). So instead of merging row by row, each
-run reloads whole trading days (`delete+insert` on `business_date`), from the latest loaded
-date minus a 3-day lookback. Late lines inside that window are picked up without
-duplicates. `fct_promotions` (20,927,744 rows) does the same by retail week.
+run replaces whole trading days, from the latest loaded date minus a 3-day lookback. Late
+lines inside that window are picked up without duplicates. `fct_promotions` (20,927,744
+rows) does the same by retail week. If the source corrects older data,
+a full refresh rebuilds every row behind the same tests: the default for releases on Fabric,
+`python -m retail.release --full-refresh` on DuckDB.
+
+---
+
+## On Microsoft Fabric
+
+Run on the full data in a private Fabric workspace (trial capacity), December 2026.
+
+| Question | Result | Evidence |
+|---|---|---|
+| Does Fabric give the same numbers as DuckDB? | 38 of 38 tables and 23 of 23 control totals match, decimals to six places | [parity](evidence/03_service/access/parity_after_test.md) |
+| Does loading the same files twice add rows? | No: 22,627,890 rows the first time, 0 the second | [first run](evidence/02_fabric_run/README.md) |
+| What happens when a delivery is bad? | A failed test blocks it, and the live tables are untouched | [recovery](evidence/02_recovery/README.md) |
+| What if publishing stops half-way? | It rolls back; the retry took 245 s and added no duplicates | [recovery](evidence/02_recovery/README.md) |
+| How fast can a wrong release be undone? | 17 s with a restore point | [recovery](evidence/02_recovery/README.md) |
+| Does the published report match SQL? | 170 of 170 values | [report check](evidence/03_service/values.md) |
+| Does each viewer see only their stores? | Tested with a second account: denied without access, nothing without a store, one store when mapped to one | [access tests](evidence/03_service/README.md) |
+
+Seven release attempts failed before the first good one, mostly on things only Fabric rejects. The
+comparison with DuckDB then found a rounding error that every test had passed; it is fixed.
+
+**Not run:** the weekly scheduled load and its service principal are written, but not switched on.
+Setup, access and cost controls are in [`docs/fabric_setup.md`](docs/fabric_setup.md), and the
+recovery runbook is [`docs/recovery.md`](docs/recovery.md).
 
 ---
 
@@ -113,11 +146,12 @@ costs or margins, so no savings or ROI are claimed.
 
 ## Data quality and testing
 
-`dbt build` runs **152 data tests and 7 unit tests** and passes with 0 errors and
-0 warnings on both the full data and the CI sample.
+`dbt build` runs **201 data tests and 7 unit tests** and passes with 0 errors on
+both the full data and the CI sample. The sample gives one expected warning: it doesn't contain one of the
+stores in the invented user-to-store mapping. The full data gives none.
 
-- **24 business data quality checks**, migrated from the original Python quality gate and
-  tagged `meta.dq_check`. 17 are blocking (for example: source rows = `fct_sales` +
+- **25 business data quality checks**, 24 of them migrated from the original Python quality gate,
+  each tagged `meta.dq_check`. 18 are blocking (for example: source rows = `fct_sales` +
   quarantine, sales reconcile to the cent, the derived retail week matches the retailer's
   own week on every line). 7 track known source issues with a ceiling, as `severity: warn`
   with `warn_if` (for example, 4,836 lines whose product is missing are quarantined, not
@@ -132,8 +166,8 @@ costs or margins, so no savings or ROI are claimed.
 - **Checked against the previous pipeline.** Before retiring the old hand-run SQL, every
   dbt table was compared row by row with it on the full data: all rows match, and the
   difference-in-differences results are identical.
-- **Power BI checked against SQL.** 58 values from the Power BI model are recomputed in SQL
-  and all 58 match ([`reports/reconciliation.md`](reports/reconciliation.md)).
+- **Power BI checked against SQL.** 170 values from the Power BI model are recomputed in SQL
+  and all 170 match ([`reports/reconciliation.md`](reports/reconciliation.md)).
 
 **CI.** The full dataset is never committed. [`sample_data/`](sample_data) holds 9 whole
 households (5,899 transaction lines) picked across six strata (targeted or not, survey or
@@ -146,26 +180,43 @@ real data.
 
 ## The Power BI report
 
-Five pages, each built around one business question, plus a department drill-through.
-The report reads the dbt marts (exported to Parquet by `src/retail/export_powerbi.py`).
+Seven pages, each titled with a business question and answered in one sentence that DAX writes from
+the filtered numbers, plus three drill-through pages (department, customer segment, campaign type). [`docs/report_guide.md`](docs/report_guide.md) walks
+through three questions from headline to cause: where Q4 growth came from, where at-risk
+households came from, and why the Type C campaign result can't be trusted.
+The published report reads the Fabric Warehouse through Direct Lake. The copy in this repository reads
+the same marts from Parquet files (`src/retail/export_powerbi.py`), so it opens without a Fabric account.
+The pictures below come from the published report.
 
 | | |
 |---|---|
-| ![Customer Analytics](docs/images/powerbi_2_customer_analytics.png) | ![Promotion Effectiveness](docs/images/powerbi_4_promotion_effectiveness.png) |
-| **Customer Analytics:** RFM segments and spend by income and household type. | **Promotion Effectiveness:** discount share, coupon habitual rate and the campaign tests, with failed placebo checks highlighted. |
+| ![Revenue Drivers](docs/images/powerbi_2_revenue_drivers.png) | ![Store Performance](docs/images/powerbi_5_store_performance.png) |
+| **Revenue Drivers:** the sales change split into trips and spend per trip, with a waterfall of the year. | **Store Performance:** stores with 30+ panel households compared on reach, basket value and growth. |
+| ![Customer Analytics](docs/images/powerbi_3_customer_analytics.png) | ![Promotion Effectiveness](docs/images/powerbi_6_promotion_effectiveness.png) |
+| **Customer Analytics:** each segment's share of households beside its share of sales. | **Promotion Effectiveness:** promoted weeks with 95% intervals, and each campaign's launch effect beside the placebo it fails. |
 
-The model is a star schema (Sales fact with Product, Household and Date dimensions) with
-45 DAX measures; the report layout is generated from code
-([`powerbi/tools/build_report.py`](powerbi/tools/build_report.py)).
+The model is a star schema (Sales fact with Product, Household, Store and Date dimensions)
+with 86 DAX measures, including a revenue bridge (trips and basket value effects by department)
+and RFM migration; a Time Comparison calculation group (quarter, month, to-date, week and
+rolling 4-week items) and a Metric field parameter; the report layout is generated from code
+([`powerbi/tools/build_report.py`](powerbi/tools/build_report.py)). The same model runs in
+Direct Lake on the Fabric Warehouse ([`powerbi/tools/make_direct_lake.py`](powerbi/tools/make_direct_lake.py));
+[`reports/filter_matrix.md`](reports/filter_matrix.md) shows what each slicer filters.
+Row-level security by store (role Store Scope, with a synthetic user-to-store mapping)
+limits a store or district manager to their stores' sales and the households that shop
+there; [`reports/rls_f10.md`](reports/rls_f10.md) checks one store, several stores and an
+unmapped user against SQL, drill-through included.
+In Power BI Desktop the median page loads in 323 ms with an empty cache
+([`reports/performance.md`](reports/performance.md)); one KPI card is just over the 500 ms limit for a visual.
 
 ---
 
 ## Tech stack
 
-- **Transformation and testing:** dbt-core, dbt-duckdb, dbt_utils, dbt_expectations
-- **Warehouse:** DuckDB (a local file)
+- **Transformation and testing:** dbt-core, dbt-duckdb, dbt-fabric, dbt_utils, dbt_expectations
+- **Platform:** Microsoft Fabric (Lakehouse, Warehouse, Direct Lake), with DuckDB as the local reference
 - **Analysis:** SQL, Python (pandas, statsmodels for the DiD regression, NumPy bootstrap)
-- **Reporting:** Power BI (DAX), Streamlit, Plotly
+- **Reporting:** Power BI (DAX, Direct Lake, row-level security), Streamlit, Plotly
 - **Quality:** dbt tests and unit tests, pytest, ruff, GitHub Actions
 
 ---
@@ -186,6 +237,7 @@ dbt deps && dbt build                  # 3. build and test every model
 - **App:** `streamlit run app.py`.
 - **Power BI:** open `powerbi/Retail_Analytics.pbip`, point the `DataFolder` parameter at
   `powerbi/data/`, then refresh.
+- **On your own Fabric workspace:** follow [`docs/fabric_setup.md`](docs/fabric_setup.md).
 - With less than about 8 GB of RAM, set `RETAIL_SKIP_TABLES=promotions` before step 2 to
   skip the 20.9M-row promotions file.
 
@@ -199,19 +251,21 @@ models/
   intermediate/     int_* ephemeral models: joins and business logic
   marts/core/       dim_* and fct_* star schema (fct_sales, fct_promotions incremental)
   marts/analytics/  RFM segments, coupon redemptions, basket affinity, DiD panel and summary
+  marts/powerbi/    pbi_* tables, one per Power BI model table (Direct Lake reads them on Fabric)
   exposures.yml     Power BI report and Streamlit app
   marts/_semantic_layer.yml  dbt Semantic Layer: 6 semantic models, 16 metrics (MetricFlow)
-tests/dbt/          14 singular dbt tests
+tests/dbt/          17 singular dbt tests
 tests/dbt/generic/  count_within_limit: a known source limitation, tolerated up to a ceiling
+seeds/powerbi/      statistics the report shows (promotion lift, campaign tests), from src/retail/stats.py
 snapshots/          Type 2 history demo (invented changes, off by default): scripts/type2_demo.py
 analyses/           13 business-question queries (dbt analyses, use ref())
 sample_data/        CI sample (CSV), rebuilt by scripts/make_ci_sample.py
 src/retail/         ingest, Lakehouse loader, dbt and release runners, quality report, statistics, Power BI export, app logic
 tests/              pytest suite (warehouse, reconciliation, SQL guard, copilot)
-powerbi/            Power BI project (PBIP), theme and report builder
+powerbi/            Power BI project (PBIP): Import model, generated Direct Lake model, report builder, filter matrix
 docs/               data model, data quality, KPI definitions, methodology, recovery runbook, Fabric setup and access, experiment brief, interview Q&A, screenshots
-reports/            generated executive brief, findings, sensitivity, insights and reconciliation
-dbt_project.yml  packages.yml  profiles.yml (no secrets: DuckDB is a local file)
+reports/            generated executive brief, findings, sensitivity, insights, reconciliation and report speed
+dbt_project.yml  packages.yml  profiles.yml (no secrets: Fabric settings come from environment variables)
 ```
 
 ---
@@ -223,6 +277,8 @@ dbt_project.yml  packages.yml  profiles.yml (no secrets: DuckDB is a local file)
 - **No cost data,** so nothing here measures margin or profit.
 - **Nothing was randomised.** Promotion results are observed associations; campaign impact
   cannot be identified at all (finding 3).
+- **The published report is private.** It runs on a time-limited Fabric trial, so the evidence is saved
+  as files here. The user-to-store mapping is invented, and one account and one store were tested online.
 - **Demographics cover a minority:** 801 of 2,469 households answered the survey.
 
 ## Data

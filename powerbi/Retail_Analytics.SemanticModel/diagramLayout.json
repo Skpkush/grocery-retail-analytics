@@ -124,6 +124,84 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2128.1146263953915,
+            "y": 281.00564352413676
+          },
+          "nodeIndex": "Campaign",
+          "nodeLineageTag": "3f0c6a52-8d1e-4f0b-9a57-2c4e1b7d9a10",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2412.1146263953915,
+            "y": 305.00564352413676
+          },
+          "nodeIndex": "Metric",
+          "nodeLineageTag": "3c78eff1-9f40-45f2-96d7-3a12e7314171",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2696.1146263953915,
+            "y": 233.00564352413676
+          },
+          "nodeIndex": "RFM Migration",
+          "nodeLineageTag": "193f94b5-8c2c-4e53-be8e-17723012929a",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2980.1146263953915,
+            "y": 281.00564352413676
+          },
+          "nodeIndex": "Store",
+          "nodeLineageTag": "1d99ed69-20c7-4dff-9c14-58ee4bd772a9",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3264.1146263953915,
+            "y": 317.00564352413676
+          },
+          "nodeIndex": "Store Access",
+          "nodeLineageTag": "a470ef85-a489-4058-aee1-8b8056ffb261",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3548.1146263953915,
+            "y": 317.00564352413676
+          },
+          "nodeIndex": "Time Comparison",
+          "nodeLineageTag": "098c4fd5-409e-4908-ab3b-cde4c39862b9",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",

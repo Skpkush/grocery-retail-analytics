@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "affinity",
   "position": {
-    "x": 20,
-    "y": 435,
-    "z": 4000,
-    "height": 265,
-    "width": 760,
-    "tabOrder": 4000
+    "x": 728,
+    "y": 402,
+    "z": 8000,
+    "width": 536,
+    "height": 302,
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "tableEx",
@@ -28,7 +28,7 @@
               },
               "queryRef": "Basket Affinity.category_a",
               "nativeQueryRef": "category_a",
-              "displayName": "Category A"
+              "displayName": "Category"
             },
             {
               "field": {
@@ -43,7 +43,7 @@
               },
               "queryRef": "Basket Affinity.category_b",
               "nativeQueryRef": "category_b",
-              "displayName": "Category B"
+              "displayName": "Bought with"
             },
             {
               "field": {
@@ -57,7 +57,8 @@
                 }
               },
               "queryRef": "Basket Affinity.Affinity Lift",
-              "nativeQueryRef": "Affinity Lift"
+              "nativeQueryRef": "Affinity Lift",
+              "displayName": "Times chance"
             },
             {
               "field": {
@@ -72,22 +73,7 @@
               },
               "queryRef": "Basket Affinity.baskets_together",
               "nativeQueryRef": "baskets_together",
-              "displayName": "Baskets together"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Basket Affinity"
-                    }
-                  },
-                  "Property": "support_pct"
-                }
-              },
-              "queryRef": "Basket Affinity.support_pct",
-              "nativeQueryRef": "support_pct",
-              "displayName": "Support %"
+              "displayName": "Baskets"
             }
           ]
         }
@@ -107,7 +93,8 @@
             },
             "direction": "Descending"
           }
-        ]
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {
@@ -184,64 +171,119 @@
           }
         }
       ],
-      "values": [
+      "columnFormatting": [
         {
           "properties": {
-            "backColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "FillRule": {
-                      "Input": {
-                        "Measure": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Entity": "Basket Affinity"
-                            }
-                          },
-                          "Property": "Affinity Lift"
-                        }
-                      },
-                      "FillRule": {
-                        "linearGradient2": {
-                          "min": {
-                            "color": {
-                              "Literal": {
-                                "Value": "'#FFFFFF'"
-                              }
-                            }
-                          },
-                          "max": {
-                            "color": {
-                              "Literal": {
-                                "Value": "'#99F6E4'"
-                              }
-                            }
-                          },
-                          "nullColoringStrategy": {
-                            "strategy": {
-                              "Literal": {
-                                "Value": "'asZero'"
-                              }
-                            }
-                          }
-                        }
+            "dataBars": {
+              "positiveColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#A7D7D2'"
                       }
                     }
+                  }
+                }
+              },
+              "negativeColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#F6D3A4'"
+                      }
+                    }
+                  }
+                }
+              },
+              "axisColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#CBD5E1'"
+                      }
+                    }
+                  }
+                }
+              },
+              "reverseDirection": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              },
+              "hideText": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
                   }
                 }
               }
             }
           },
           "selector": {
-            "data": [
-              {
-                "dataViewWildcard": {
-                  "matchingOption": 1
+            "metadata": "Basket Affinity.Affinity Lift"
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "150.0D"
                 }
               }
-            ],
+            }
+          },
+          "selector": {
+            "metadata": "Basket Affinity.category_a"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "196.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Basket Affinity.category_b"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "76.0D"
+                }
+              }
+            }
+          },
+          "selector": {
             "metadata": "Basket Affinity.Affinity Lift"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "60.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Basket Affinity.baskets_together"
           }
         }
       ],
@@ -266,7 +308,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Categories bought together (lift > 1 = more often than chance)'"
+                  "Value": "'Bought together more often than chance'"
                 }
               }
             }
@@ -286,7 +328,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Categories bought together (lift > 1 = more often than chance)'"
+                  "Value": "'Bought together more often than chance'"
                 }
               }
             },
@@ -319,6 +361,51 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'All stores. 4.6 means the pair shares a basket 4.6 times as often as chance would give'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#475569'"
+                    }
+                  }
                 }
               }
             },
@@ -378,7 +465,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E2E8F0'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -387,7 +474,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "10D"
                 }
               }
             }
@@ -400,7 +487,67 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "preset": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Outer'"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0B1F2E'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "88D"
+                }
+              }
+            },
+            "shadowSpread": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "shadowBlur": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "angle": {
+              "expr": {
+                "Literal": {
+                  "Value": "90D"
+                }
+              }
+            },
+            "shadowDistance": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
                 }
               }
             }

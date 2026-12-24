@@ -61,8 +61,8 @@ product's pairs across stores are not independent.
 ### How do you know the numbers are right?
 
 23 of 23 control totals are checked on every change, and any change has to be explained
-or rolled back. `dbt build` runs 152 data tests and 7 unit tests,
-and an error stops the build. 58 of 58 values from the Power BI model match the same
+or rolled back. `dbt build` runs 201 data tests and 7 unit tests,
+and an error stops the build. 170 of 170 values from the Power BI model match the same
 figures computed in SQL. Lines with unknown products (4,836) are quarantined,
 not deleted, and a blocking test checks that landed lines equal sales plus quarantine.
 
@@ -85,9 +85,13 @@ give the same table row for row, compared both ways.
 
 ### Does it run on Microsoft Fabric?
 
-Not yet. It runs locally on DuckDB, which is free and fast for this data size. Moving it
-to Fabric is the next release; until a Fabric run passes, I would only say it is planned
-for Fabric.
+Yes. The same dbt project builds on DuckDB, which is free and fast for this data size, and on
+a Fabric Warehouse, where I ran it on a trial capacity with the full data. Every published
+table and control total matches between the two; the only differences are in the last decimals
+of a few averages and sums. It was not clean at first: Fabric rejected several things DuckDB
+accepts, and comparing the two found a rounding error that every test had passed. Power BI
+reads the Warehouse through Direct Lake. The weekly load is written but not switched on, so I
+would not say it runs on a schedule.
 
 ### What would you do next?
 
@@ -136,9 +140,9 @@ from a query or a tested results file, not typed.
 | `common_pairs` | 69,903 | `reports/sensitivity.json: promotions.common.pairs` | tests/test_sensitivity.py |
 | `common_both` | 192.7% | `reports/sensitivity.json: promotions.common_pairs.display_mailer.0` | tests/test_sensitivity.py |
 | `control_ok` | 23 of 23 | `scripts/control_totals.py` | scripts/control_totals.py |
-| `dbt_data_tests` | 152 | `target/manifest.json: test nodes` | dbt build |
+| `dbt_data_tests` | 201 | `target/manifest.json: test nodes` | dbt build |
 | `dbt_unit_tests` | 7 | `target/manifest.json: unit tests` | dbt build |
-| `recon_ok` | 58 of 58 | `src/retail/reconcile.py` | tests/test_reconciliation.py |
+| `recon_ok` | 170 of 170 | `src/retail/reconcile.py` | tests/test_reconciliation.py |
 | `quarantined_lines` | 4,836 | `SQL: SELECT count(*) FROM quarantine_transactions` | scripts/control_totals.py, tests/test_executive_brief.py (re-runs it) |
 | `promotion_duplicates` | 12,785 | `promotion_listings - promotion_keys` | scripts/control_totals.py (both counts) |
 | `incremental_lookback` | 3 | `dbt_project.yml: var incremental_lookback_days` | tests/test_incremental.py, tests/test_replay.py |

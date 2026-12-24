@@ -1,0 +1,59 @@
+/// One row per store with merchandise sales (pbi_store, R3-03). The source has no store
+/// attributes beyond the id. Filters Sales by store_id. Row-level security (role Store Scope)
+/// filters this table to the stores mapped to the signed-in user.
+table Store
+	lineageTag: 1d99ed69-20c7-4dff-9c14-58ee4bd772a9
+
+	measure Stores = COUNTROWS ( Store )
+		formatString: #,0
+		lineageTag: 33a9ca94-d4bb-4d98-96e8-d984ec4c1251
+
+	column store_id
+		dataType: string
+		isKey
+		lineageTag: fdd0225d-65b2-4fd6-8087-cfc3f324816a
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_name
+		dataType: string
+		lineageTag: 82731e5f-6bb3-4e73-b6ff-d0e4c05839a3
+		summarizeBy: none
+		sourceColumn: store_name
+
+		annotation SummarizationSetBy = Automatic
+
+	/// First day with merchandise sales in the store.
+	column first_business_date
+		dataType: dateTime
+		formatString: mmm d, yyyy
+		lineageTag: 1c491cf4-17dc-4de6-9deb-63e65b2650fb
+		summarizeBy: none
+		sourceColumn: first_business_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Last day with merchandise sales in the store.
+	column last_business_date
+		dataType: dateTime
+		formatString: mmm d, yyyy
+		lineageTag: 0b4d1a40-389e-4023-b1ad-8c9be31394fe
+		summarizeBy: none
+		sourceColumn: last_business_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Store = entity
+		mode: directLake
+		source
+			entityName: pbi_store
+			schemaName: retail
+			expressionSource: DatabaseQuery
+
+

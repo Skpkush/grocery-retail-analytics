@@ -461,9 +461,13 @@ give the same table row for row, compared both ways.
 
 ### Does it run on Microsoft Fabric?
 
-Not yet. It runs locally on DuckDB, which is free and fast for this data size. Moving it
-to Fabric is the next release; until a Fabric run passes, I would only say it is planned
-for Fabric.
+Yes. The same dbt project builds on DuckDB, which is free and fast for this data size, and on
+a Fabric Warehouse, where I ran it on a trial capacity with the full data. Every published
+table and control total matches between the two; the only differences are in the last decimals
+of a few averages and sums. It was not clean at first: Fabric rejected several things DuckDB
+accepts, and comparing the two found a rounding error that every test had passed. Power BI
+reads the Warehouse through Direct Lake. The weekly load is written but not switched on, so I
+would not say it runs on a schedule.
 
 ### What would you do next?
 

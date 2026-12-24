@@ -1,0 +1,56 @@
+relationship Sales_Product
+	fromColumn: Sales.product_id
+	toColumn: Product.product_id
+
+relationship Sales_Household
+	fromColumn: Sales.household_id
+	toColumn: Household.household_id
+
+relationship Sales_Date
+	fromColumn: Sales.business_date
+	toColumn: Date.date_key
+
+	annotation DateRole = purchase
+
+relationship Redemptions_Household
+	fromColumn: 'Coupon Redemptions'.household_id
+	toColumn: Household.household_id
+
+relationship Redemptions_Date
+	fromColumn: 'Coupon Redemptions'.redemption_date
+	toColumn: Date.date_key
+
+	annotation DateRole = redemption
+
+relationship Targets_Household
+	fromColumn: 'Campaign Targets'.household_id
+	toColumn: Household.household_id
+
+relationship Targets_Date
+	fromColumn: 'Campaign Targets'.campaign_start_date
+	toColumn: Date.date_key
+
+	annotation DateRole = targeting
+
+relationship Targets_Campaign
+	fromColumn: 'Campaign Targets'.campaign_id
+	toColumn: Campaign.campaign_id
+
+relationship Redemptions_Campaign
+	fromColumn: 'Coupon Redemptions'.campaign_id
+	toColumn: Campaign.campaign_id
+
+relationship Migration_Date
+	fromColumn: 'RFM Migration'.snapshot_date
+	toColumn: Date.date_key
+
+	annotation DateRole = snapshot
+
+relationship Sales_Store
+	fromColumn: Sales.store_id
+	toColumn: Store.store_id
+
+relationship Migration_Household
+	fromColumn: 'RFM Migration'.household_id
+	toColumn: Household.household_id
+

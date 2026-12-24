@@ -36,4 +36,7 @@ grocery_retail:
       tenant_id: "{{ env_var('FABRIC_TENANT_ID', '') }}"
       client_id: "{{ env_var('FABRIC_CLIENT_ID', '') }}"
       client_secret: "{{ env_var('DBT_ENV_SECRET_FABRIC_CLIENT_SECRET', '') }}"
+      # Milliseconds. Replacing a table waits while another thread's create-table holds the
+      # catalog; the largest takes 45 s, and the adapter's default gives up at 30 s (R2-07).
+      lock_timeout: 300000
       threads: 4

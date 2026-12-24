@@ -1,0 +1,18 @@
+/// Dynamic row-level security by store (R3-03). A user sees the stores mapped to them in
+/// Store Access, and through Store only those stores' Sales rows. Household sees only the
+/// households with a purchase in those stores, and through Household their Coupon Redemptions,
+/// Campaign Targets and RFM Migration rows. Store Access shows only the user's own rows. A user
+/// with no mapping sees no store, no sale and no household. Product, Date and Campaign are
+/// shared lists; Promotion Lift, Campaign Tests and Basket Affinity are national estimates with
+/// no store or household rows, the same for every user.
+role 'Store Scope'
+	modelPermission: read
+
+	tablePermission Store = 'Store'[store_id] IN CALCULATETABLE ( VALUES ( 'Store Access'[store_id] ), 'Store Access'[user_principal_name] = USERPRINCIPALNAME () )
+
+	tablePermission 'Store Access' = 'Store Access'[user_principal_name] = USERPRINCIPALNAME ()
+
+	tablePermission Household = 'Household'[household_id] IN CALCULATETABLE ( VALUES ( Sales[household_id] ), TREATAS ( CALCULATETABLE ( VALUES ( 'Store Access'[store_id] ), 'Store Access'[user_principal_name] = USERPRINCIPALNAME () ), Sales[store_id] ) )
+
+	annotation PBI_Id = 037d7328ed9943f0b652afbdef2e66b3
+

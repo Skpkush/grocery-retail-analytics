@@ -1,0 +1,35 @@
+model Retail_Analytics
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Sales
+ref table Product
+ref table Household
+ref table Date
+ref table Campaign
+ref table 'Coupon Redemptions'
+ref table 'Campaign Targets'
+ref table 'Basket Affinity'
+ref table 'Promotion Lift'
+ref table 'Campaign Tests'
+ref table 'RFM Migration'
+ref table 'Time Comparison'
+ref table Metric
+ref table Store
+ref table 'Store Access'
+
+ref role 'Store Scope'
+ref role National
+
+ref cultureInfo en-US
+

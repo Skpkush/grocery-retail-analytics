@@ -1,0 +1,41 @@
+{
+  "test_roles": {
+    "F10 one store": {
+      "Store": "'Store'[store_id] IN CALCULATETABLE ( VALUES ( 'Store Access'[store_id] ), 'Store Access'[user_principal_name] = \"store.367@retail-demo.example\" )",
+      "Store Access": "'Store Access'[user_principal_name] = \"store.367@retail-demo.example\"",
+      "Household": "'Household'[household_id] IN CALCULATETABLE ( VALUES ( Sales[household_id] ), TREATAS ( CALCULATETABLE ( VALUES ( 'Store Access'[store_id] ), 'Store Access'[user_principal_name] = \"store.367@retail-demo.example\" ), Sales[store_id] ) )"
+    },
+    "F10 several stores": {
+      "Store": "'Store'[store_id] IN CALCULATETABLE ( VALUES ( 'Store Access'[store_id] ), 'Store Access'[user_principal_name] = \"district.east@retail-demo.example\" )",
+      "Store Access": "'Store Access'[user_principal_name] = \"district.east@retail-demo.example\"",
+      "Household": "'Household'[household_id] IN CALCULATETABLE ( VALUES ( Sales[household_id] ), TREATAS ( CALCULATETABLE ( VALUES ( 'Store Access'[store_id] ), 'Store Access'[user_principal_name] = \"district.east@retail-demo.example\" ), Sales[store_id] ) )"
+    },
+    "F10 unmapped": {
+      "Store": "'Store'[store_id] IN CALCULATETABLE ( VALUES ( 'Store Access'[store_id] ), 'Store Access'[user_principal_name] = \"new.starter@retail-demo.example\" )",
+      "Store Access": "'Store Access'[user_principal_name] = \"new.starter@retail-demo.example\"",
+      "Household": "'Household'[household_id] IN CALCULATETABLE ( VALUES ( Sales[household_id] ), TREATAS ( CALCULATETABLE ( VALUES ( 'Store Access'[store_id] ), 'Store Access'[user_principal_name] = \"new.starter@retail-demo.example\" ), Sales[store_id] ) )"
+    }
+  },
+  "runs": {
+    "one store": {
+      "role": "F10 one store",
+      "user": "store.367@retail-demo.example"
+    },
+    "several stores": {
+      "role": "F10 several stores",
+      "user": "district.east@retail-demo.example"
+    },
+    "unmapped": {
+      "role": "F10 unmapped",
+      "user": "new.starter@retail-demo.example"
+    },
+    "national": {
+      "role": "National",
+      "user": null
+    },
+    "unmapped (real role, Windows account)": {
+      "role": "Store Scope",
+      "user": null
+    }
+  }
+}

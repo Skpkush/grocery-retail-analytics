@@ -1,0 +1,41 @@
+/// One row per campaign x targeted household. Date role: targeting (campaign_start_date).
+table 'Campaign Targets'
+	lineageTag: 4457a9c4-e767-4b7a-a301-1f19d1c39065
+
+	column campaign_id
+		dataType: string
+		lineageTag: 57a5d895-3c98-4097-b5f4-1ab19b417940
+		sourceColumn: campaign_id
+
+	column campaign_type
+		dataType: string
+		lineageTag: ca14d261-04ac-4d93-9223-be3b6f4b85bb
+		sourceColumn: campaign_type
+
+	column household_id
+		dataType: string
+		isHidden
+		lineageTag: 536b0ef4-b555-4439-a650-98c7160f12b2
+		sourceColumn: household_id
+
+	/// Campaign start, the targeting date role. One campaign starts on 14 Nov 2016,
+	/// before the 2017 calendar: its 147 rows match no date, so any date filter excludes them.
+	column campaign_start_date
+		dataType: dateTime
+		isHidden
+		formatString: mmm d, yyyy
+		lineageTag: 7c4e2b9a-3f6d-4185-a2e0-9b1d5c8f6e27
+		summarizeBy: none
+		sourceColumn: campaign_start_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Campaign Targets' = entity
+		mode: directLake
+		source
+			entityName: pbi_campaign_targets
+			schemaName: retail
+			expressionSource: DatabaseQuery
+
