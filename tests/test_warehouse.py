@@ -37,6 +37,15 @@ def test_metric_layer_matches_sql_library():
             assert row[key] == pytest.approx(lib[key], abs=0.01), key
 
 
+def test_a_change_in_points_is_not_taken_from_rounded_rates():
+    """The app once showed the Q4 discount rate change as -0.8 points and Power BI as -0.9."""
+    kpi = analytics.kpi_summary()
+    assert kpi["discount_rate_pct"]["delta"] == pytest.approx(-0.855, abs=0.001)
+    assert f"{kpi['discount_rate_pct']['delta']:+.1f}" == "-0.9"
+    assert kpi["private_label_share_pct"]["delta"] == pytest.approx(-0.414, abs=0.001)
+    assert (kpi["discount_rate_pct"]["current"], kpi["discount_rate_pct"]["prior"]) == (15.1, 15.9)
+
+
 def test_every_analysis_runs_and_returns_rows():
     for analysis in analytics.list_analyses():
         if analysis.key == "promotion_lift" and "promotions" in skipped_tables():

@@ -18,6 +18,7 @@ import pandas as pd
 
 from retail import sqlfiles
 from retail.config import ANALYSIS_DIR, REPORTS_DIR
+from retail.metrics import MERCH_FILTER, unrounded
 from retail.sql_guard import execute_readonly_query, rows_to_markdown
 
 REPORT_PATH = REPORTS_DIR / "insights.md"
@@ -77,10 +78,19 @@ def kpi_summary() -> dict[str, dict[str, float]]:
     """Q4 vs Q3 2017 KPIs with % change (points for percentage KPIs)."""
     df = run_analysis("kpi_by_quarter").set_index("quarter")
     cur, prior = df.loc["Q4 2017"], df.loc["Q3 2017"]
+    # Points come from the unrounded rates: 15.1% - 15.9% reads -0.8, but the change is -0.855.
+    rates = [column for column in df.columns if column.endswith("_pct")]
+    exact = {row["quarter"]: row for row in execute_readonly_query(
+        "SELECT d.quarter_name AS quarter, " + ", ".join(f"{unrounded(r)} AS {r}" for r in rates)
+        + " FROM fct_sales s JOIN dim_product p USING (product_id) JOIN dim_date d ON d.date_key = s.business_date"
+          f" WHERE {MERCH_FILTER} GROUP BY 1").rows}
     out = {}
     for column in df.columns:
         c, p = float(cur[column]), float(prior[column])
-        delta = c - p if column.endswith("_pct") else (100 * (c - p) / p if p else None)
+        if column in rates:
+            delta = float(exact["Q4 2017"][column]) - float(exact["Q3 2017"][column])
+        else:
+            delta = 100 * (c - p) / p if p else None
         out[column] = {"current": c, "prior": p, "delta": delta}
     return out
 
