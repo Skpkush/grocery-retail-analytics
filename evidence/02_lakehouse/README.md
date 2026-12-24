@@ -4,8 +4,8 @@ Acceptance from the plan: "A repeated delivery adds 0 rows". Evidence path: `src
 
 The acceptance passes on the full data, delivered to a local Lakehouse folder. The
 loader uses the same Delta writer and the same code path it uses for OneLake; only
-the location changes. It has not yet delivered to Fabric: that needs the
-workspace, and is R2-07.
+the location changes. The first delivery to Fabric followed in R2-07
+(22 Dec 2026, `../02_fabric_run/`): 22,627,890 rows, and a repeat wrote 0.
 
 ## What was built
 
@@ -69,4 +69,4 @@ Run by hand without a secret, the loader signs in with the Azure CLI (`az login`
   - On DuckDB, `data/landing/manifest.json` keeps the time the content was last landed. A local warehouse that is not re-landed will warn after 8 days.
 - **Memory.** Landing the 20.9M-row promotions file needs several GB of memory. The data pipeline CI skips it, but the load workflow lands everything. If a runner runs out of memory, `skip_tables: promotions` keeps the last promotions delivery in the Lakehouse.
 - **Old Delta files.** A reload leaves old Delta files for time travel. Fabric's table maintenance cleans them up; the loader does not vacuum.
-- **Not yet run against OneLake.** The OneLake options (`use_fabric_endpoint`, service principal or Azure CLI) are delta-rs's documented settings. The first real delivery is part of R2-07.
+- **OneLake.** Deliveries by hand, signed in with the Azure CLI, work (R2-07). The workflow ran on GitHub as the service principal on 24 Dec 2026 (`../02_weekly_load/`). Without its settings it stops with a notice.

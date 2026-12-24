@@ -45,7 +45,5 @@ Full suite: 262 passed, 3 skipped (`pytest.log`); `ruff check .` is clean.
 
 ## Not done here
 
-The Direct Lake model has not run against a Fabric Warehouse: there is none yet. Deploying
-it (`make_direct_lake.py --build`, then publish) and checking the same 58 values with the
-same query on Fabric is part of R2-07 and R3-06, which the project owner runs. Until then
-it is "designed and validated offline", not "running on Fabric".
+When this was written, the Direct Lake model had only been validated offline. It was published
+to Fabric in R3-06, where 170 of 170 values, these 58 included, match SQL (`../03_service/README.md`).

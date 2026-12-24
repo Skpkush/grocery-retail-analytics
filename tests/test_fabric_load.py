@@ -175,6 +175,20 @@ def test_manifest_has_the_columns_dbt_freshness_reads():
     assert {"table_name", "landed_at", "rows_written", "action"} <= set(names)
 
 
+def test_no_workflow_step_hides_a_failure_behind_a_pipe():
+    """GitHub's default shell has no pipefail, so `load | tee file` passed when the load failed."""
+    import re
+
+    import yaml
+
+    for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+        for job in workflow["jobs"].values():
+            for step in job["steps"]:
+                if re.search(r"(?<!\|)\|(?!\|)", step.get("run", "")):
+                    assert step.get("shell") == "bash" or "pipefail" in step["run"], (path.name, step.get("name"))
+
+
 def test_scheduled_workflow_takes_credentials_from_secrets_only():
     import yaml
 

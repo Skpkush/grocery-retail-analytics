@@ -103,7 +103,9 @@ Run on the full data in a private Fabric workspace (trial capacity), December 20
 Seven release attempts failed before the first good one, mostly on things only Fabric rejects. The
 comparison with DuckDB then found a rounding error that every test had passed; it is fixed.
 
-**Not run:** the weekly scheduled load and its service principal are written, but not switched on.
+**Weekly load:** GitHub delivers the source files every Monday with its own Fabric sign-in
+([evidence](evidence/02_weekly_load/README.md)). It has been run by hand; the first scheduled run is due on
+28 Dec 2026. It refreshes the source tables only: a release is started by a person.
 Setup, access and cost controls are in [`docs/fabric_setup.md`](docs/fabric_setup.md), and the
 recovery runbook is [`docs/recovery.md`](docs/recovery.md).
 

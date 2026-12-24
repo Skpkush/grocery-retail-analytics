@@ -73,6 +73,7 @@ jobs:
         run: PYTHONPATH=src python -m retail.ingest
       - name: Deliver to the Lakehouse
         if: steps.settings.outputs.configured == 'true'
+        shell: bash  # turns on pipefail: without it, `| tee` hides a failed load and the run stays green
         run: |
           PYTHONPATH=src python -m retail.fabric_load | tee delivery.md
           { echo "## Lakehouse delivery"; echo; cat delivery.md; } >> "$GITHUB_STEP_SUMMARY"

@@ -33,6 +33,6 @@ migration), partial-week fix, en-US formats". Acceptance: "New measures reconcil
 
 ## Not done here
 
-- No report page uses the new measures yet: the Revenue Drivers and Store Performance pages,
-  the three user journeys and the tooltips are R3-04.
-- The Direct Lake model has not run on Fabric (R2-07 / R3-06, the project owner's runs).
+- No report page used the new measures at this point. The Revenue Drivers and Store Performance
+  pages, the three user journeys and the tooltips followed in R3-04 (`../03_report/README.md`).
+- The Direct Lake model had not run on Fabric at this point. It has since R3-06 (`../03_service/README.md`).

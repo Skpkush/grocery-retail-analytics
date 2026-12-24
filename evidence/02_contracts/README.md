@@ -101,7 +101,8 @@ years old and would say nothing. Freshness therefore measures **delivery**.
 `loaded_at_query` (`macros/landed_at.sql`) reads when each table was last landed:
 
 - on DuckDB, from `data/landing/manifest.json`;
-- on Fabric, from `<lakehouse>.dbo.delivery_manifest`, which the R2-04 loader will write.
+- on Fabric, from `<lakehouse>.dbo.delivery_manifest`, which the R2-04 loader writes. On Fabric, 8 of 8 tables passed on 22 Dec 2026
+  (`../02_fabric_run/freshness.log`).
 
 It warns after 8 days and errors after 15. `dbt build` does not run it: the data
 pipeline workflow runs `dbt source freshness` after landing.
@@ -135,8 +136,16 @@ The first attempt used a single `dbt build --select @state:modified`. It ran 134
 and 11 errors: eager test selection picks tests that also read models outside the
 set, such as `quarantine_transactions`. That is why there are two steps.
 
-**Not yet seen on GitHub.** The pull-request path runs on the next pull request. Main's
-current manifest comes from Release 1, so that first comparison will select most models.
+**On GitHub** (added 24 Dec 2026), it has run on every pull request since Release 2:
+
+| Pull request | Changed models | Result |
+|---|---|---|
+| #2, Release 2 | 32 | PASS=189, NO-OP=2, TOTAL=191 |
+| #3, Release 3 | 50 | PASS=253, WARN=1 (the sample's expected one), NO-OP=2, TOTAL=256 |
+| #4, an app fix | 0 | "Nothing to do", exit 0 |
+
+The two releases changed so much that nearly everything was rebuilt. A pull request that
+changes only a few models has not come up yet, so that saving is shown by the local test only.
 
 ## Tests
 
