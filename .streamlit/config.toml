@@ -1,8 +1,22 @@
 [theme]
+base = "light"
 primaryColor = "#0F766E"
-backgroundColor = "#F8FAFC"
-secondaryBackgroundColor = "#E8EEF4"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9"
 textColor = "#0F172A"
+borderColor = "#CBD5E1"
+baseRadius = "4px"
+font = "'Sofia Sans':https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400..800&display=swap"
+headingFont = "'Sofia Sans Extra Condensed':https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600..900&display=swap"
+headingFontSizes = ["3.2rem", "2rem", "1.5rem"]
+headingFontWeights = [800, 700, 700]
+
+[theme.sidebar]
+backgroundColor = "#0B1F2E"
+secondaryBackgroundColor = "#17364B"
+textColor = "#F1F5F9"
+primaryColor = "#FFD84D"
+borderColor = "#29465A"
 
 [server]
 headless = true

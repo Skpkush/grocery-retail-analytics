@@ -7,7 +7,7 @@ pyreadr>=0.5,<1
 numpy>=1.26,<3
 scipy>=1.11,<2
 statsmodels>=0.14,<1
-streamlit>=1.51,<2
+streamlit>=1.68,<2
 plotly>=5.20,<7
 # Optional: LLM-written SQL in the copilot when OPENAI_API_KEY is set.
 openai>=1.40,<3

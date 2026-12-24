@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="40" viewBox="0 0 232 40" role="img" aria-label="Grocery Retail Analytics">
+  <rect x="0" y="4" width="32" height="32" rx="2" fill="#FFD84D"/>
+  <rect x="6" y="21" width="5" height="9" fill="#0B1F2E"/><rect x="13.5" y="15" width="5" height="15" fill="#0B1F2E"/><rect x="21" y="10" width="5" height="20" fill="#0B1F2E"/>
+  <g font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" fill="#FFFFFF">
+    <text x="43" y="19" font-size="16" font-weight="700">Grocery Retail</text>
+    <text x="43" y="35" font-size="13" fill="#B8C7D3">Customer panel analytics</text>
+  </g>
+</svg>

@@ -41,5 +41,17 @@ def test_page_opens_without_an_error(render, tmp_path):
         assert not [t for t in titles if t and RAW_NAME.match(t)], render
 
 
+def test_quarter_picker_changes_the_answer(tmp_path):
+    app = open_page("overview", tmp_path)
+    answers = {}
+    for quarter in ("Q4", "Q2", "Q1"):
+        app = app.button_group[0].set_value(quarter).run()
+        assert not app.exception
+        answers[quarter] = " ".join(h.proto.body for h in app.get("html"))
+    assert "Sales rose 6.2% to $1.10M in Q4 2017. Shoppers made 1.1% fewer trips but spent 7.4% more" in answers["Q4"]
+    assert "Sales rose 1.9% to $1.04M in Q2 2017. Shoppers made 3.9% more trips but spent 1.9% less" in answers["Q2"]
+    assert "the first quarter in the data" in answers["Q1"]
+
+
 def test_no_setting_streamlit_has_dropped():
     assert "use_container_width" not in SOURCE  # replaced by width="stretch"
