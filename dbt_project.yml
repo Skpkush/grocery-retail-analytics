@@ -11,6 +11,15 @@ macro-paths: ["macros"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages", "logs"]
 
+# On Fabric, dbt-fabric ships T-SQL versions of the dbt_utils and dbt_expectations
+# tests in dbt's own namespace. Searching "dbt" first picks them up; on DuckDB
+# there is nothing there for these macros, so the packages' own versions run.
+dispatch:
+  - macro_namespace: dbt_utils
+    search_order: ["grocery_retail", "dbt", "dbt_utils"]
+  - macro_namespace: dbt_expectations
+    search_order: ["grocery_retail", "dbt", "dbt_expectations"]
+
 vars:
   # The dataset covers calendar year 2017. Recency for RFM is measured from the
   # first day after the data ends, so the newest shoppers get recency 0-1.
@@ -37,6 +46,18 @@ vars:
   # monetary). A snapshot whose window starts before data_start_date is left
   # unscored, so with 3 the first scored month is March 2017.
   rfm_window_months: 3
+  # Column types for the model contracts on published marts (R2-02), by engine.
+  # A column's YAML reads its type as var('contract_types')[target.type].<name>.
+  # T-SQL types follow macros/cross_database.sql (string_type, double_type...).
+  contract_types:
+    duckdb: {text: varchar, double: double, boolean: boolean, timestamp: timestamp,
+             bigint: bigint, int: integer, date: date}
+    fabric: {text: varchar(8000), double: float, boolean: bit, timestamp: datetime2(6),
+             bigint: bigint, int: int, date: date}
+  # Type 2 history demo (R2-03): invented survey changes, off unless switched on.
+  # scripts/type2_demo.py sets type2_demo: true and replays deliveries 1 to 3.
+  type2_demo: false
+  type2_demo_delivery: 3
 
 models:
   grocery_retail:
@@ -55,6 +76,22 @@ models:
         +tags: ["marts", "core"]
       analytics:
         +tags: ["marts", "analytics"]
+    # DEMO, not real history (R2-03). Built only with --vars '{type2_demo: true}'.
+    demo:
+      +enabled: "{{ var('type2_demo', false) }}"
+      +materialized: view
+      +tags: ["type2_demo"]
+
+seeds:
+  grocery_retail:
+    type2_demo:
+      +enabled: "{{ var('type2_demo', false) }}"
+      +tags: ["type2_demo"]
+
+snapshots:
+  grocery_retail:
+    +enabled: "{{ var('type2_demo', false) }}"
+    +tags: ["type2_demo"]
 
 data_tests:
   grocery_retail:

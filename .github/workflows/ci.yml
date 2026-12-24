@@ -17,9 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the whole history, for the credential check
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
+      - name: No credential in Git (tracked files and every commit)
+        run: python scripts/check_no_credentials.py --history
       - run: pytest -q

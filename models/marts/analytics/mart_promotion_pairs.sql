@@ -20,7 +20,7 @@ with weekly_sales as (
     select s.product_id, s.store_id, d.retail_week as week, sum(s.sales_value) as sales
     from {{ ref('fct_sales') }} as s
     inner join {{ ref('dim_date') }} as d on d.date_key = s.business_date
-    where s.is_merch and d.retail_week between 2 and 52
+    where {{ is_true('s.is_merch') }} and d.retail_week between 2 and 52
     group by s.product_id, s.store_id, d.retail_week
 ),
 
@@ -31,9 +31,9 @@ pairs as (
 ),
 
 grid as (
-    select p.product_id, p.store_id, w.week
+    select p.product_id, p.store_id, w.n as week
     from pairs as p
-    cross join range(2, 53) as w(week)
+    cross join {{ integer_series(2, 53) }} as w
 ),
 
 panel as (
@@ -42,9 +42,9 @@ panel as (
         g.store_id,
         g.week,
         case
-            when pr.on_display and pr.in_mailer then 'display_mailer'
-            when pr.on_display then 'display_only'
-            when pr.in_mailer then 'mailer_only'
+            when {{ is_true('pr.on_display') }} and {{ is_true('pr.in_mailer') }} then 'display_mailer'
+            when {{ is_true('pr.on_display') }} then 'display_only'
+            when {{ is_true('pr.in_mailer') }} then 'mailer_only'
             else 'none'
         end                         as promo_state,
         coalesce(ws.sales, 0)       as sales

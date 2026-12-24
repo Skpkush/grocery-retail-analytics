@@ -46,6 +46,8 @@ jobs:
           key: completejourney-raw-v1
       - name: Extract, land, transform, quality gate, stats, report
         run: PYTHONPATH=src python -m retail.pipeline
+      - name: Source freshness - every table delivered within 8 days (R2-02)
+        run: dbt source freshness
       - run: pytest -q
       - name: Copilot evaluation gate (fail below 90%)
         run: PYTHONPATH=src python -m retail.evaluate --min 0.9

@@ -5,5 +5,8 @@
 
 select r.*
 from {{ ref('fct_coupon_redemptions') }} as r
-anti join {{ ref('fct_campaign_targets') }} as t
-    using (campaign_id, household_id)
+where not exists (
+    select 1 from {{ ref('fct_campaign_targets') }} as t
+    where t.campaign_id = r.campaign_id
+      and t.household_id = r.household_id
+)

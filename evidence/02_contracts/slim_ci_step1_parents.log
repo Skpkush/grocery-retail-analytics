@@ -1,0 +1,53 @@
+14:44:25  Running with dbt=1.12.8
+14:44:25  Registered adapter: duckdb=1.11.1
+14:44:26  Unable to do partial parsing because saved manifest not found. Starting full parse.
+14:44:34  Found 34 models, 13 analyses, 152 data tests, 8 sources, 2 exposures, 16 metrics, 1013 macros, 6 semantic models, 7 unit tests
+14:44:34  
+14:44:34  Concurrency: 4 threads (target='ci')
+14:44:34  
+14:44:35  1 of 20 START sql table model main.dim_date .................................... [RUN]
+14:44:35  2 of 20 START sql view model main.stg_completejourney__campaign_targets ........ [RUN]
+14:44:35  3 of 20 START sql view model main.stg_completejourney__campaigns ............... [RUN]
+14:44:35  4 of 20 START sql view model main.stg_completejourney__coupon_redemptions ...... [RUN]
+14:44:35  2 of 20 OK created sql view model main.stg_completejourney__campaign_targets ... [OK in 0.60s]
+14:44:36  5 of 20 START sql view model main.stg_completejourney__coupons ................. [RUN]
+14:44:36  4 of 20 OK created sql view model main.stg_completejourney__coupon_redemptions . [OK in 0.71s]
+14:44:36  3 of 20 OK created sql view model main.stg_completejourney__campaigns .......... [OK in 0.72s]
+14:44:36  6 of 20 START sql view model main.stg_completejourney__households .............. [RUN]
+14:44:36  7 of 20 START sql view model main.stg_completejourney__products ................ [RUN]
+14:44:36  1 of 20 OK created sql table model main.dim_date ............................... [OK in 0.78s]
+14:44:36  8 of 20 START sql view model main.stg_completejourney__promotions .............. [RUN]
+14:44:36  5 of 20 OK created sql view model main.stg_completejourney__coupons ............ [OK in 0.23s]
+14:44:36  9 of 20 START sql view model main.stg_completejourney__transactions ............ [RUN]
+14:44:36  6 of 20 OK created sql view model main.stg_completejourney__households ......... [OK in 0.28s]
+14:44:36  10 of 20 START sql table model main.dim_campaign ............................... [RUN]
+14:44:36  8 of 20 OK created sql view model main.stg_completejourney__promotions ......... [OK in 0.22s]
+14:44:36  11 of 20 START sql incremental model main.fct_promotions ....................... [RUN]
+14:44:36  7 of 20 OK created sql view model main.stg_completejourney__products ........... [OK in 0.47s]
+14:44:36  12 of 20 START sql table model main.dim_product ................................ [RUN]
+14:44:36  10 of 20 OK created sql table model main.dim_campaign .......................... [OK in 0.28s]
+14:44:36  13 of 20 START sql table model main.fct_campaign_targets ....................... [RUN]
+14:44:37  9 of 20 OK created sql view model main.stg_completejourney__transactions ....... [OK in 0.72s]
+14:44:37  14 of 20 START sql table model main.dim_household .............................. [RUN]
+14:44:37  11 of 20 OK created sql incremental model main.fct_promotions .................. [OK in 0.63s]
+14:44:37  12 of 20 OK created sql table model main.dim_product ........................... [OK in 0.50s]
+14:44:37  15 of 20 START sql incremental model main.fct_sales ............................ [RUN]
+14:44:37  13 of 20 OK created sql table model main.fct_campaign_targets .................. [OK in 0.53s]
+14:44:37  16 of 20 START sql table model main.mart_coupon_redemptions .................... [RUN]
+14:44:37  17 of 20 START sql table model main.mart_rfm_segments .......................... [RUN]
+14:44:37  15 of 20 OK created sql incremental model main.fct_sales ....................... [OK in 0.52s]
+14:44:37  18 of 20 START sql table model main.fct_baskets ................................ [RUN]
+14:44:37  14 of 20 OK created sql table model main.dim_household ......................... [OK in 0.62s]
+14:44:37  19 of 20 START sql table model main.fct_campaign_spend_panel ................... [RUN]
+14:44:37  17 of 20 OK created sql table model main.mart_rfm_segments ..................... [OK in 0.61s]
+14:44:37  16 of 20 OK created sql table model main.mart_coupon_redemptions ............... [OK in 0.69s]
+14:44:38  19 of 20 OK created sql table model main.fct_campaign_spend_panel .............. [OK in 0.29s]
+14:44:38  20 of 20 START sql table model main.mart_campaign_did .......................... [RUN]
+14:44:38  20 of 20 OK created sql table model main.mart_campaign_did ..................... [OK in 0.18s]
+14:44:38  18 of 20 OK created sql table model main.fct_baskets ........................... [OK in 0.57s]
+14:44:38  
+14:44:38  Finished running 2 incremental models, 10 table models, 8 view models in 0 hours 0 minutes and 3.33 seconds (3.33s).
+14:44:38  
+14:44:38  Completed successfully
+14:44:38  
+14:44:38  Done. PASS=20 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=20

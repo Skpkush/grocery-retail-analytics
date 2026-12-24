@@ -13,9 +13,9 @@ products as (
 
 select
     t.*,
-    p.product_id is null              as is_orphan_product,
-    coalesce(p.is_fuel, false)        as is_fuel,
-    coalesce(p.is_non_merch, false)   as is_non_merch
+    {{ to_bool('p.product_id is null') }}                      as is_orphan_product,
+    coalesce(p.is_fuel, {{ bool_literal(false) }})        as is_fuel,
+    coalesce(p.is_non_merch, {{ bool_literal(false) }})   as is_non_merch
 from transactions as t
 left join products as p
     on p.product_id = t.product_id

@@ -11,7 +11,7 @@
 with snapshot_counts as (
     select snapshot_date, rfm_segment, count(*) as households
     from {{ ref('fct_household_rfm_monthly') }}
-    where is_scored
+    where {{ is_true('is_scored') }}
     group by snapshot_date, rfm_segment
 ),
 

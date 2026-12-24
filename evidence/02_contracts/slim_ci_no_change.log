@@ -1,0 +1,6 @@
+14:45:17  Running with dbt=1.12.8
+14:45:18  Registered adapter: duckdb=1.11.1
+14:45:18  Unable to do partial parsing because saved manifest not found. Starting full parse.
+14:45:27  Found 34 models, 13 analyses, 152 data tests, 8 sources, 2 exposures, 16 metrics, 1013 macros, 6 semantic models, 7 unit tests
+14:45:27  [WARNING]: The selection criterion 'state:modified+' does not match any enabled nodes
+14:45:27  [WARNING]: Nothing to do. Try checking your model configs and model specification args

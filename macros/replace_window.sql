@@ -25,7 +25,11 @@
 {% macro incremental_window_start(relation) -%}
     {%- set column = config.require('window_column') -%}
     {%- set lookback_days = config.get('window_lookback_days') -%}
-    (select max({{ column }}){% if lookback_days %} - interval {{ lookback_days }} day{% endif %} from {{ relation }})
+    {%- if lookback_days %}
+    (select {{ add_days('max(' ~ column ~ ')', -lookback_days) }} from {{ relation }})
+    {%- else %}
+    (select max({{ column }}) from {{ relation }})
+    {%- endif %}
 {%- endmacro %}
 
 

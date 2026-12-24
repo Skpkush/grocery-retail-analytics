@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: demo_household_delivery
+    description: >
+      DEMO (R2-03), NOT REAL HISTORY. The household survey as delivered in delivery
+      var('type2_demo_delivery'): the published survey, plus the invented changes
+      in seeds/type2_demo/ up to that delivery. Source of the Type 2 snapshot
+      snap_household_history_demo. Kept out of every finding, report and dashboard.
+    columns:
+      - name: household_id
+        description: Surveyed household. One row each.
+        data_tests: [unique, not_null]
+      - name: updated_at
+        description: Delivery date of this version of the survey record (2017-01-01 for the published survey).
+        data_tests: [not_null]
+      - name: delivered_in
+        description: Delivery that last changed the record (1 = as published).
+      - name: change_note
+        description: What the demo changed, or "as published".
+      - name: history_label
+        description: Constant label marking every row as demo data.

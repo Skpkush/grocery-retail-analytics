@@ -1,0 +1,25 @@
+14:44:44  Running with dbt=1.12.8
+14:44:44  Registered adapter: duckdb=1.11.1
+14:44:44  Unable to do partial parsing because saved manifest not found. Starting full parse.
+14:44:52  Found 34 models, 13 analyses, 152 data tests, 8 sources, 2 exposures, 16 metrics, 1013 macros, 6 semantic models, 7 unit tests
+14:44:52  
+14:44:52  Concurrency: 4 threads (target='ci')
+14:44:52  
+14:44:53  1 of 7 START sql table model main.mart_basket_affinity ......................... [RUN]
+14:44:53  1 of 7 OK created sql table model main.mart_basket_affinity .................... [OK in 0.45s]
+14:44:53  4 of 7 START test dbt_utils_accepted_range_mart_basket_affinity_baskets_together__500  [RUN]
+14:44:53  5 of 7 START test dbt_utils_accepted_range_mart_basket_affinity_lift__False__0 . [RUN]
+14:44:53  2 of 7 NO-OP exposure power_bi_retail_report ................................... [NO-OP in 0.00s]
+14:44:53  3 of 7 NO-OP exposure streamlit_app ............................................ [NO-OP in 0.00s]
+14:44:53  6 of 7 START test dbt_utils_expression_is_true_mart_basket_affinity_category_a_category_b  [RUN]
+14:44:53  7 of 7 START test dbt_utils_unique_combination_of_columns_mart_basket_affinity_category_a__category_b  [RUN]
+14:44:54  4 of 7 PASS dbt_utils_accepted_range_mart_basket_affinity_baskets_together__500  [PASS in 0.19s]
+14:44:54  6 of 7 PASS dbt_utils_expression_is_true_mart_basket_affinity_category_a_category_b  [PASS in 0.15s]
+14:44:54  7 of 7 PASS dbt_utils_unique_combination_of_columns_mart_basket_affinity_category_a__category_b  [PASS in 0.15s]
+14:44:54  5 of 7 PASS dbt_utils_accepted_range_mart_basket_affinity_lift__False__0 ....... [PASS in 0.21s]
+14:44:54  
+14:44:54  Finished running 2 exposures, 1 table model, 4 data tests in 0 hours 0 minutes and 1.14 seconds (1.14s).
+14:44:54  
+14:44:54  Completed successfully
+14:44:54  
+14:44:54  Done. PASS=5 WARN=0 ERROR=0 SKIP=0 NO-OP=2 REUSED=0 TOTAL=7

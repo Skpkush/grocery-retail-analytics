@@ -14,7 +14,7 @@ with totals as (
 ),
 
 difference as (
-    select cast(round(100 * abs(source_sales - fact_sales - quarantine_sales)) as bigint) as cents_difference
+    select cast(round(100 * abs(source_sales - fact_sales - quarantine_sales), 0) as bigint) as cents_difference
     from totals
 )
 

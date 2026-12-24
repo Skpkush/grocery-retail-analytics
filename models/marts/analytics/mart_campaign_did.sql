@@ -36,9 +36,10 @@ cell_means as (
 select
     tr.campaign_type,
     tr.test,
-    tr.campaigns,
-    tr.households                                         as treated_households,
-    co.households                                         as control_households,
+    -- BIGINT on both engines (T-SQL COUNT is INT): model contract.
+    cast(tr.campaigns as bigint)                          as campaigns,
+    cast(tr.households as bigint)                         as treated_households,
+    cast(co.households as bigint)                         as control_households,
     round(tr.before_spend, 2)                             as treated_before_weekly_spend,
     round(tr.after_spend, 2)                              as treated_after_weekly_spend,
     round(co.before_spend, 2)                             as control_before_weekly_spend,

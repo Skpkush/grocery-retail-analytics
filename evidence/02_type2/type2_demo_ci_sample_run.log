@@ -1,0 +1,252 @@
+06:27:55  Running with dbt=1.12.8
+06:27:56  Registered adapter: duckdb=1.11.1
+06:27:57  Unable to do partial parsing because config vars, config profile, or config target have changed
+06:28:07  Found 35 models, 13 analyses, 162 data tests, 1 seed, 1 snapshot, 8 sources, 2 exposures, 16 metrics, 1014 macros, 6 semantic models, 7 unit tests
+06:28:07  Dropped "warehouse_ci"."main"."snap_household_history_demo"
+| n |
+| - |
+| 4 |
+
+06:28:12  Running with dbt=1.12.8
+06:28:12  Registered adapter: duckdb=1.11.1
+06:28:12  Unable to do partial parsing because config vars, config profile, or config target have changed
+06:28:18  Found 35 models, 13 analyses, 162 data tests, 1 seed, 1 snapshot, 8 sources, 2 exposures, 16 metrics, 1014 macros, 6 semantic models, 7 unit tests
+06:28:18  
+06:28:18  Concurrency: 4 threads (target='ci')
+06:28:18  
+06:28:18  1 of 13 START seed file main.type2_demo_household_changes ...................... [RUN]
+06:28:19  1 of 13 OK loaded seed file main.type2_demo_household_changes .................. [INSERT 5 in 0.17s]
+06:28:19  2 of 13 START sql view model main.demo_household_delivery ...................... [RUN]
+06:28:19  2 of 13 OK created sql view model main.demo_household_delivery ................. [OK in 0.24s]
+06:28:19  3 of 13 START test not_null_demo_household_delivery_household_id ............... [RUN]
+06:28:19  4 of 13 START test not_null_demo_household_delivery_updated_at ................. [RUN]
+06:28:19  5 of 13 START test unique_demo_household_delivery_household_id ................. [RUN]
+06:28:19  3 of 13 PASS not_null_demo_household_delivery_household_id ..................... [PASS in 0.16s]
+06:28:19  5 of 13 PASS unique_demo_household_delivery_household_id ....................... [PASS in 0.17s]
+06:28:19  4 of 13 PASS not_null_demo_household_delivery_updated_at ....................... [PASS in 0.17s]
+06:28:19  6 of 13 START snapshot main.snap_household_history_demo ........................ [RUN]
+06:28:19  6 of 13 OK snapshotted main.snap_household_history_demo ........................ [OK in 0.20s]
+06:28:19  7 of 13 START test assert_type2_demo_as_of_join_is_unique ...................... [RUN]
+06:28:19  8 of 13 START test assert_type2_demo_one_current_version ....................... [RUN]
+06:28:19  9 of 13 START test dbt_utils_mutually_exclusive_ranges_snap_household_history_demo_not_allowed__valid_from__household_id__valid_to  [RUN]
+06:28:19  10 of 13 START test dbt_utils_unique_combination_of_columns_snap_household_history_demo_household_id__valid_from  [RUN]
+06:28:19  9 of 13 PASS dbt_utils_mutually_exclusive_ranges_snap_household_history_demo_not_allowed__valid_from__household_id__valid_to  [PASS in 0.12s]
+06:28:19  10 of 13 PASS dbt_utils_unique_combination_of_columns_snap_household_history_demo_household_id__valid_from  [PASS in 0.13s]
+06:28:19  8 of 13 PASS assert_type2_demo_one_current_version ............................. [PASS in 0.13s]
+06:28:19  11 of 13 START test not_null_snap_household_history_demo_household_id .......... [RUN]
+06:28:19  12 of 13 START test not_null_snap_household_history_demo_valid_from ............ [RUN]
+06:28:19  7 of 13 PASS assert_type2_demo_as_of_join_is_unique ............................ [PASS in 0.15s]
+06:28:19  13 of 13 START test not_null_snap_household_history_demo_valid_to .............. [RUN]
+06:28:19  11 of 13 PASS not_null_snap_household_history_demo_household_id ................ [PASS in 0.12s]
+06:28:19  12 of 13 PASS not_null_snap_household_history_demo_valid_from .................. [PASS in 0.12s]
+06:28:19  13 of 13 PASS not_null_snap_household_history_demo_valid_to .................... [PASS in 0.11s]
+06:28:19  
+06:28:19  Finished running 1 seed, 1 snapshot, 10 data tests, 1 view model in 0 hours 0 minutes and 1.26 seconds (1.26s).
+06:28:20  
+06:28:20  Completed successfully
+06:28:20  
+06:28:20  Done. PASS=13 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=13
+| versions | households | current_versions |
+| -------- | ---------- | ---------------- |
+|        4 |          4 |                4 |
+
+06:28:30  Running with dbt=1.12.8
+06:28:30  Registered adapter: duckdb=1.11.1
+06:28:30  Unable to do partial parsing because config vars, config profile, or config target have changed
+06:28:36  Found 35 models, 13 analyses, 162 data tests, 1 seed, 1 snapshot, 8 sources, 2 exposures, 16 metrics, 1014 macros, 6 semantic models, 7 unit tests
+06:28:36  
+06:28:36  Concurrency: 4 threads (target='ci')
+06:28:36  
+06:28:36  1 of 13 START seed file main.type2_demo_household_changes ...................... [RUN]
+06:28:36  1 of 13 OK loaded seed file main.type2_demo_household_changes .................. [INSERT 5 in 0.07s]
+06:28:36  2 of 13 START sql view model main.demo_household_delivery ...................... [RUN]
+06:28:36  2 of 13 OK created sql view model main.demo_household_delivery ................. [OK in 0.14s]
+06:28:36  3 of 13 START test not_null_demo_household_delivery_household_id ............... [RUN]
+06:28:36  4 of 13 START test not_null_demo_household_delivery_updated_at ................. [RUN]
+06:28:36  5 of 13 START test unique_demo_household_delivery_household_id ................. [RUN]
+06:28:36  3 of 13 PASS not_null_demo_household_delivery_household_id ..................... [PASS in 0.12s]
+06:28:36  4 of 13 PASS not_null_demo_household_delivery_updated_at ....................... [PASS in 0.13s]
+06:28:36  5 of 13 PASS unique_demo_household_delivery_household_id ....................... [PASS in 0.13s]
+06:28:36  6 of 13 START snapshot main.snap_household_history_demo ........................ [RUN]
+06:28:37  6 of 13 OK snapshotted main.snap_household_history_demo ........................ [OK in 0.27s]
+06:28:37  7 of 13 START test assert_type2_demo_as_of_join_is_unique ...................... [RUN]
+06:28:37  8 of 13 START test assert_type2_demo_one_current_version ....................... [RUN]
+06:28:37  9 of 13 START test dbt_utils_mutually_exclusive_ranges_snap_household_history_demo_not_allowed__valid_from__household_id__valid_to  [RUN]
+06:28:37  10 of 13 START test dbt_utils_unique_combination_of_columns_snap_household_history_demo_household_id__valid_from  [RUN]
+06:28:37  8 of 13 PASS assert_type2_demo_one_current_version ............................. [PASS in 0.16s]
+06:28:37  10 of 13 PASS dbt_utils_unique_combination_of_columns_snap_household_history_demo_household_id__valid_from  [PASS in 0.16s]
+06:28:37  7 of 13 PASS assert_type2_demo_as_of_join_is_unique ............................ [PASS in 0.17s]
+06:28:37  9 of 13 PASS dbt_utils_mutually_exclusive_ranges_snap_household_history_demo_not_allowed__valid_from__household_id__valid_to  [PASS in 0.17s]
+06:28:37  11 of 13 START test not_null_snap_household_history_demo_household_id .......... [RUN]
+06:28:37  12 of 13 START test not_null_snap_household_history_demo_valid_from ............ [RUN]
+06:28:37  13 of 13 START test not_null_snap_household_history_demo_valid_to .............. [RUN]
+06:28:37  12 of 13 PASS not_null_snap_household_history_demo_valid_from .................. [PASS in 0.12s]
+06:28:37  11 of 13 PASS not_null_snap_household_history_demo_household_id ................ [PASS in 0.12s]
+06:28:37  13 of 13 PASS not_null_snap_household_history_demo_valid_to .................... [PASS in 0.12s]
+06:28:37  
+06:28:37  Finished running 1 seed, 1 snapshot, 10 data tests, 1 view model in 0 hours 0 minutes and 1.10 seconds (1.10s).
+06:28:37  
+06:28:37  Completed successfully
+06:28:37  
+06:28:37  Done. PASS=13 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=13
+| versions | households | current_versions |
+| -------- | ---------- | ---------------- |
+|        7 |          5 |                5 |
+
+06:28:47  Running with dbt=1.12.8
+06:28:47  Registered adapter: duckdb=1.11.1
+06:28:47  Unable to do partial parsing because config vars, config profile, or config target have changed
+06:28:53  Found 35 models, 13 analyses, 162 data tests, 1 seed, 1 snapshot, 8 sources, 2 exposures, 16 metrics, 1014 macros, 6 semantic models, 7 unit tests
+06:28:53  
+06:28:53  Concurrency: 4 threads (target='ci')
+06:28:53  
+06:28:53  1 of 13 START seed file main.type2_demo_household_changes ...................... [RUN]
+06:28:53  1 of 13 OK loaded seed file main.type2_demo_household_changes .................. [INSERT 5 in 0.06s]
+06:28:53  2 of 13 START sql view model main.demo_household_delivery ...................... [RUN]
+06:28:53  2 of 13 OK created sql view model main.demo_household_delivery ................. [OK in 0.13s]
+06:28:53  3 of 13 START test not_null_demo_household_delivery_household_id ............... [RUN]
+06:28:53  4 of 13 START test not_null_demo_household_delivery_updated_at ................. [RUN]
+06:28:53  5 of 13 START test unique_demo_household_delivery_household_id ................. [RUN]
+06:28:53  3 of 13 PASS not_null_demo_household_delivery_household_id ..................... [PASS in 0.11s]
+06:28:54  4 of 13 PASS not_null_demo_household_delivery_updated_at ....................... [PASS in 0.12s]
+06:28:54  5 of 13 PASS unique_demo_household_delivery_household_id ....................... [PASS in 0.12s]
+06:28:54  6 of 13 START snapshot main.snap_household_history_demo ........................ [RUN]
+06:28:54  6 of 13 OK snapshotted main.snap_household_history_demo ........................ [OK in 0.16s]
+06:28:54  7 of 13 START test assert_type2_demo_as_of_join_is_unique ...................... [RUN]
+06:28:54  8 of 13 START test assert_type2_demo_one_current_version ....................... [RUN]
+06:28:54  9 of 13 START test dbt_utils_mutually_exclusive_ranges_snap_household_history_demo_not_allowed__valid_from__household_id__valid_to  [RUN]
+06:28:54  10 of 13 START test dbt_utils_unique_combination_of_columns_snap_household_history_demo_household_id__valid_from  [RUN]
+06:28:54  8 of 13 PASS assert_type2_demo_one_current_version ............................. [PASS in 0.12s]
+06:28:54  10 of 13 PASS dbt_utils_unique_combination_of_columns_snap_household_history_demo_household_id__valid_from  [PASS in 0.12s]
+06:28:54  9 of 13 PASS dbt_utils_mutually_exclusive_ranges_snap_household_history_demo_not_allowed__valid_from__household_id__valid_to  [PASS in 0.13s]
+06:28:54  7 of 13 PASS assert_type2_demo_as_of_join_is_unique ............................ [PASS in 0.14s]
+06:28:54  11 of 13 START test not_null_snap_household_history_demo_household_id .......... [RUN]
+06:28:54  12 of 13 START test not_null_snap_household_history_demo_valid_from ............ [RUN]
+06:28:54  13 of 13 START test not_null_snap_household_history_demo_valid_to .............. [RUN]
+06:28:54  11 of 13 PASS not_null_snap_household_history_demo_household_id ................ [PASS in 0.10s]
+06:28:54  12 of 13 PASS not_null_snap_household_history_demo_valid_from .................. [PASS in 0.11s]
+06:28:54  13 of 13 PASS not_null_snap_household_history_demo_valid_to .................... [PASS in 0.10s]
+06:28:54  
+06:28:54  Finished running 1 seed, 1 snapshot, 10 data tests, 1 view model in 0 hours 0 minutes and 0.90 seconds (0.90s).
+06:28:54  
+06:28:54  Completed successfully
+06:28:54  
+06:28:54  Done. PASS=13 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=13
+| versions | households | current_versions |
+| -------- | ---------- | ---------------- |
+|        9 |          5 |                5 |
+
+06:29:04  Running with dbt=1.12.8
+06:29:04  Registered adapter: duckdb=1.11.1
+06:29:04  Unable to do partial parsing because config vars, config profile, or config target have changed
+06:29:10  Found 35 models, 13 analyses, 162 data tests, 1 seed, 1 snapshot, 8 sources, 2 exposures, 16 metrics, 1014 macros, 6 semantic models, 7 unit tests
+06:29:10  
+06:29:10  Concurrency: 4 threads (target='ci')
+06:29:10  
+06:29:10  1 of 13 START seed file main.type2_demo_household_changes ...................... [RUN]
+06:29:10  1 of 13 OK loaded seed file main.type2_demo_household_changes .................. [INSERT 5 in 0.07s]
+06:29:10  2 of 13 START sql view model main.demo_household_delivery ...................... [RUN]
+06:29:10  2 of 13 OK created sql view model main.demo_household_delivery ................. [OK in 0.12s]
+06:29:10  3 of 13 START test not_null_demo_household_delivery_household_id ............... [RUN]
+06:29:10  4 of 13 START test not_null_demo_household_delivery_updated_at ................. [RUN]
+06:29:10  5 of 13 START test unique_demo_household_delivery_household_id ................. [RUN]
+06:29:10  3 of 13 PASS not_null_demo_household_delivery_household_id ..................... [PASS in 0.12s]
+06:29:10  4 of 13 PASS not_null_demo_household_delivery_updated_at ....................... [PASS in 0.13s]
+06:29:10  5 of 13 PASS unique_demo_household_delivery_household_id ....................... [PASS in 0.13s]
+06:29:10  6 of 13 START snapshot main.snap_household_history_demo ........................ [RUN]
+06:29:11  6 of 13 OK snapshotted main.snap_household_history_demo ........................ [OK in 0.17s]
+06:29:11  7 of 13 START test assert_type2_demo_as_of_join_is_unique ...................... [RUN]
+06:29:11  8 of 13 START test assert_type2_demo_one_current_version ....................... [RUN]
+06:29:11  9 of 13 START test dbt_utils_mutually_exclusive_ranges_snap_household_history_demo_not_allowed__valid_from__household_id__valid_to  [RUN]
+06:29:11  10 of 13 START test dbt_utils_unique_combination_of_columns_snap_household_history_demo_household_id__valid_from  [RUN]
+06:29:11  8 of 13 PASS assert_type2_demo_one_current_version ............................. [PASS in 0.14s]
+06:29:11  10 of 13 PASS dbt_utils_unique_combination_of_columns_snap_household_history_demo_household_id__valid_from  [PASS in 0.14s]
+06:29:11  9 of 13 PASS dbt_utils_mutually_exclusive_ranges_snap_household_history_demo_not_allowed__valid_from__household_id__valid_to  [PASS in 0.15s]
+06:29:11  7 of 13 PASS assert_type2_demo_as_of_join_is_unique ............................ [PASS in 0.16s]
+06:29:11  11 of 13 START test not_null_snap_household_history_demo_household_id .......... [RUN]
+06:29:11  12 of 13 START test not_null_snap_household_history_demo_valid_from ............ [RUN]
+06:29:11  13 of 13 START test not_null_snap_household_history_demo_valid_to .............. [RUN]
+06:29:11  12 of 13 PASS not_null_snap_household_history_demo_valid_from .................. [PASS in 0.12s]
+06:29:11  13 of 13 PASS not_null_snap_household_history_demo_valid_to .................... [PASS in 0.11s]
+06:29:11  11 of 13 PASS not_null_snap_household_history_demo_household_id ................ [PASS in 0.12s]
+06:29:11  
+06:29:11  Finished running 1 seed, 1 snapshot, 10 data tests, 1 view model in 0 hours 0 minutes and 0.97 seconds (0.97s).
+06:29:11  
+06:29:11  Completed successfully
+06:29:11  
+06:29:11  Done. PASS=13 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=13
+| versions | households | current_versions |
+| -------- | ---------- | ---------------- |
+|        9 |          5 |                5 |
+
+| household_id |          valid_from |            valid_to | income | income_band | home_ownership | ... |
+| ------------ | ------------------- | ------------------- | ------ | ----------- | -------------- | --- |
+| 109          | 2017-01-01 00:00:00 | 2017-05-01 00:00:00 | 15-24K | Under 35K   | Homeowner      | ... |
+| 109          | 2017-05-01 00:00:00 | 2017-09-01 00:00:00 | 25-34K | Under 35K   | Homeowner      | ... |
+| 109          | 2017-09-01 00:00:00 | 9999-12-31 00:00:00 | 35-49K | 35-74K      | Homeowner      | ... |
+| 1235         | 2017-05-01 00:00:00 | 9999-12-31 00:00:00 | 50-74K | 35-74K      | Renter         | ... |
+| 1397         | 2017-01-01 00:00:00 | 2017-05-01 00:00:00 | 35-49K | 35-74K      | Renter         | ... |
+| 1397         | 2017-05-01 00:00:00 | 9999-12-31 00:00:00 | 35-49K | 35-74K      | Renter         | ... |
+| 492          | 2017-01-01 00:00:00 | 2017-09-01 00:00:00 | 50-74K | 35-74K      | Homeowner      | ... |
+| 492          | 2017-09-01 00:00:00 | 9999-12-31 00:00:00 | 50-74K | 35-74K      | Renter         | ... |
+
+| household_id | income_band | valid_from |   valid_to | lines |  sales |
+| ------------ | ----------- | ---------- | ---------- | ----- | ------ |
+| 109          | Under 35K   | 2017-01-01 | 2017-05-01 |   306 | 629.46 |
+| 109          | Under 35K   | 2017-05-01 | 2017-09-01 |   343 | 931.04 |
+| 109          | 35-74K      | 2017-09-01 | 9999-12-31 |   236 | 564.72 |
+| 1235         | 35-74K      | 2017-05-01 | 9999-12-31 |    60 | 240.50 |
+
+| lines |
+| ----- |
+|    52 |
+
+# Type 2 history demo (R2-03): DEMO, NOT REAL HISTORY
+
+The 2017 survey was published once. Deliveries 2 and 3 apply invented changes from
+`seeds/type2_demo/type2_demo_household_changes.csv` to real households in the CI sample.
+Nothing in reports/, the app or Power BI reads this.
+
+Target: `ci`. Result: **passed**.
+
+## Versions after each delivery
+
+| Delivery | Households | Versions | Expected | Current versions | dbt nodes (all pass) | OK |
+|---|---:|---:|---:|---:|---:|---|
+| 1 | 4 | 4 | 4 | 4 | 13 | yes |
+| 2 | 5 | 7 | 7 | 5 | 13 | yes |
+| 3 | 5 | 9 | 9 | 5 | 13 | yes |
+| 3 again | 5 | 9 | 9 | 5 | 13 | yes |
+
+Each build runs the demo's tests: ranges neither overlap nor leave gaps per household
+(`dbt_utils.mutually_exclusive_ranges`, gaps not allowed), (household, valid_from) is unique,
+every household has one current version, and the as-of join matches every trip to at most one
+version (exactly one once the household is surveyed). Replaying delivery 3 adds no version.
+
+## History of the households the demo changes
+
+| Household | valid_from | valid_to | Income | Band | Home | Marital | Size | Change |
+|---|---|---|---|---|---|---|---|---|
+| 109 | 2017-01-01 | 2017-05-01 | 15-24K | Under 35K | Homeowner | Married | 2 | as published |
+| 109 | 2017-05-01 | 2017-09-01 | 25-34K | Under 35K | Homeowner | Married | 2 | DEMO: income 15-24K to 25-34K (band unchanged) |
+| 109 | 2017-09-01 | 9999-12-31 | 35-49K | 35-74K | Homeowner | Married | 2 | DEMO: income 25-34K to 35-49K (band Under 35K to 35-74K) |
+| 1235 | 2017-05-01 | 9999-12-31 | 50-74K | 35-74K | Renter | Unmarried | 1 | DEMO: first surveyed in delivery 2 |
+| 1397 | 2017-01-01 | 2017-05-01 | 35-49K | 35-74K | Renter | Unmarried | 1 | as published |
+| 1397 | 2017-05-01 | 9999-12-31 | 35-49K | 35-74K | Renter | Married | 2 | DEMO: married; household of 1 to 2 |
+| 492 | 2017-01-01 | 2017-09-01 | 50-74K | 35-74K | Homeowner | Unknown | 2 | as published |
+| 492 | 2017-09-01 | 9999-12-31 | 50-74K | 35-74K | Renter | Unknown | 2 | DEMO: homeowner to renter |
+
+## As-of join: each trip takes the version valid on its date
+
+Merchandise lines and sales of households 109 and 1235 by the version in force on the
+trip date (valid_from <= business_date < valid_to).
+
+| Household | Band | valid_from | valid_to | Lines | Sales |
+|---|---|---|---|---:|---:|
+| 109 | Under 35K | 2017-01-01 | 2017-05-01 | 306 | 629.46 |
+| 109 | Under 35K | 2017-05-01 | 2017-09-01 | 343 | 931.04 |
+| 109 | 35-74K | 2017-09-01 | 9999-12-31 | 236 | 564.72 |
+| 1235 | 35-74K | 2017-05-01 | 9999-12-31 | 60 | 240.50 |
+
+Household 1235 has 52 merchandise lines before its first version (2017-05-01): they match no version, as a household not yet surveyed should.
+

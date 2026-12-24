@@ -158,7 +158,7 @@ def get_schema_description() -> str:
     try:
         cols = cursor.execute(
             "SELECT table_name, column_name, data_type FROM information_schema.columns "
-            "WHERE table_name LIKE 'dim_%' OR table_name LIKE 'fct_%' "
+            "WHERE table_schema = 'main' AND (table_name LIKE 'dim_%' OR table_name LIKE 'fct_%') "
             "ORDER BY table_name, ordinal_position").fetchall()
     finally:
         cursor.close()

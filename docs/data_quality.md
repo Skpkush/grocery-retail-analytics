@@ -23,13 +23,13 @@ _Generated from `data/quality_report.json`, which `retail.quality` builds from t
 | Unique household_id | error | 0 | pass | Household dimension has one row per household. | `unique_dim_household_household_id` |
 | Unique product_id | error | 0 | pass | Product dimension has one row per product. | `unique_dim_product_product_id` |
 | Unique promotion key | error | 0 | pass | One promotion row per product x store x week after merging. | `dbt_utils_unique_combination_of_columns_fct_promotions_product_id__store_id__week` |
-| Duplicate promotion listings (merged) | warn | 12,785 | pass | Merged to one row per key; promoted if any listing says so. | `assert_duplicate_promotion_listings_within_limit` |
+| Duplicate promotion listings (merged) | warn | 12,785 | pass | Merged to one row per key; promoted if any listing says so. | `duplicate_promotion_listings_within_limit` |
 | Exact duplicate transaction lines | warn | 0 | pass | Kept: the same item scanned twice is a legitimate sale. | `assert_no_exact_duplicate_lines` |
-| Households without demographics | warn | 1,668 | pass | Kept; demographic views filter to surveyed households. | `assert_households_without_demographics_within_limit` |
-| Orphan transaction lines (quarantined) | warn | 4,836 | pass | Moved to quarantine_transactions with a reason; kept for audit. | `assert_orphan_lines_within_limit` |
-| Products without a category | warn | 540 | pass | Labelled UNCATEGORIZED in category views. | `assert_uncategorized_products_within_limit` |
-| Zero-quantity merchandise lines | warn | 4,062 | pass | Kept in sales totals; units reported as recorded. | `assert_zero_quantity_lines_within_limit` |
-| Zero-value merchandise lines | warn | 6,248 | pass | Kept: fully discounted or free items. | `assert_zero_value_lines_within_limit` |
+| Households without demographics | warn | 1,668 | pass | Kept; demographic views filter to surveyed households. | `households_without_demographics_within_limit` |
+| Orphan transaction lines (quarantined) | warn | 4,836 | pass | Moved to quarantine_transactions with a reason; kept for audit. | `orphan_lines_within_limit` |
+| Products without a category | warn | 540 | pass | Labelled UNCATEGORIZED in category views. | `uncategorized_products_within_limit` |
+| Zero-quantity merchandise lines | warn | 4,062 | pass | Kept in sales totals; units reported as recorded. | `zero_quantity_lines_within_limit` |
+| Zero-value merchandise lines | warn | 6,248 | pass | Kept: fully discounted or free items. | `zero_value_lines_within_limit` |
 
 ## Rules applied in the dbt models
 

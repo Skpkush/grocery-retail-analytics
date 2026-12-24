@@ -6,9 +6,9 @@ with source as (
 )
 
 select
-    cast(product_id as varchar)        as product_id,
-    cast(store_id as varchar)          as store_id,
-    cast(week as integer)              as week,
-    cast(display_location as varchar)  as display_location,
-    cast(mailer_location as varchar)   as mailer_location
+    cast(product_id as {{ string_type() }})       as product_id,
+    cast(store_id as {{ string_type() }})         as store_id,
+    cast(week as int)                  as week,
+    cast(display_location as {{ string_type() }}) as display_location,
+    cast(mailer_location as {{ string_type() }})  as mailer_location
 from source

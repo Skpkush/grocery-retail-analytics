@@ -7,22 +7,33 @@ with basket_categories as (
     from {{ ref('fct_sales') }} as s
     inner join {{ ref('dim_product') }} as p
         on p.product_id = s.product_id
-    where s.is_merch
+    where {{ is_true('s.is_merch') }}
       and p.product_category <> 'UNCATEGORIZED'
 ),
 
-top_categories as (
+category_baskets as (
     select product_category, count(*) as baskets
     from basket_categories
     group by product_category
-    order by baskets desc, product_category
-    limit 40
+),
+
+top_categories as (
+    -- The 40 categories in the most baskets; the name breaks ties.
+    select product_category, baskets
+    from (
+        select
+            product_category,
+            baskets,
+            row_number() over (order by baskets desc, product_category) as category_rank
+        from category_baskets
+    ) as ranked
+    where category_rank <= 40
 ),
 
 filtered as (
     select bc.*
     from basket_categories as bc
-    inner join top_categories using (product_category)
+    inner join top_categories as tc on tc.product_category = bc.product_category
 ),
 
 total as (
@@ -38,16 +49,20 @@ pairs as (
     inner join filtered as b
         on a.basket_id = b.basket_id
        and a.product_category < b.product_category
-    group by all
+    group by a.product_category, b.product_category
 )
 
 select
     pairs.category_a,
     pairs.category_b,
-    pairs.together                                                        as baskets_together,
-    round(100.0 * pairs.together / total.n, 2)                            as support_pct,
-    round(100.0 * pairs.together / ta.baskets, 1)                         as confidence_a_to_b_pct,
-    round(pairs.together * total.n / cast(ta.baskets * tb.baskets as double), 2) as lift
+    -- Explicit types for the model contract: T-SQL makes COUNT(*) an INT and
+    -- 100.0 * a / b a NUMERIC, where DuckDB gives BIGINT and DOUBLE.
+    cast(pairs.together as bigint)                                        as baskets_together,
+    cast(round(100.0 * pairs.together / total.n, 2) as {{ double_type() }}) as support_pct,
+    cast(round(100.0 * pairs.together / ta.baskets, 1) as {{ double_type() }}) as confidence_a_to_b_pct,
+    -- Doubles before multiplying: on T-SQL, COUNT(*) is a 32-bit INT and these products overflow it.
+    round(pairs.together * cast(total.n as {{ double_type() }})
+          / (cast(ta.baskets as {{ double_type() }}) * tb.baskets), 2)  as lift
 from pairs
 cross join total
 inner join top_categories as ta on ta.product_category = pairs.category_a

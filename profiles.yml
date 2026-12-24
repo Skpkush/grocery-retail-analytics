@@ -1,6 +1,8 @@
-# dbt connection profile. Safe to commit: DuckDB is a local file, so there are
-# no passwords or tokens. dbt reads profiles.yml from the folder it runs in.
-# To keep a private copy instead, move it to ~/.dbt/profiles.yml.
+# dbt connection profile. Safe to commit: it holds no passwords or tokens.
+# DuckDB is a local file; the Fabric target reads every connection detail from
+# environment variables (docs/fabric_setup.md, R2-06), and the only secret, a service
+# principal's client secret, comes from DBT_ENV_SECRET_FABRIC_CLIENT_SECRET,
+# which dbt masks in its logs. dbt reads profiles.yml from the folder it runs in.
 grocery_retail:
   target: dev
   outputs:
@@ -17,4 +19,21 @@ grocery_retail:
       type: duckdb
       path: data/warehouse_ci.duckdb
       schema: main
+      threads: 4
+    # Microsoft Fabric Warehouse (T-SQL), same models through macros/cross_database.sql.
+    # Sources are the Lakehouse tables (models/staging/_sources.yml). Without the
+    # environment variables the endpoint is a placeholder: enough for the offline
+    # compile check (scripts/fabric_compile_offline.py), which never connects.
+    # Sign in with `az login` (authentication cli), or set FABRIC_AUTH to
+    # ServicePrincipal with FABRIC_TENANT_ID, FABRIC_CLIENT_ID and the secret above.
+    fabric:
+      type: fabric
+      server: "{{ env_var('FABRIC_SQL_ENDPOINT', 'not-configured.datawarehouse.fabric.microsoft.com') }}"
+      port: 1433
+      database: "{{ env_var('FABRIC_WAREHOUSE', 'retail_warehouse') }}"
+      schema: "{{ env_var('FABRIC_SCHEMA', 'retail') }}"
+      authentication: "{{ env_var('FABRIC_AUTH', 'cli') }}"
+      tenant_id: "{{ env_var('FABRIC_TENANT_ID', '') }}"
+      client_id: "{{ env_var('FABRIC_CLIENT_ID', '') }}"
+      client_secret: "{{ env_var('DBT_ENV_SECRET_FABRIC_CLIENT_SECRET', '') }}"
       threads: 4

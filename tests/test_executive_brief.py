@@ -66,7 +66,8 @@ def test_readme_test_counts_match_the_dbt_manifest():
     if not brief.MANIFEST_PATH.exists():
         pytest.skip("Run dbt build first: target/manifest.json is not committed.")
     manifest = json.loads(brief.MANIFEST_PATH.read_text(encoding="utf-8"))
-    tests = sum(n["resource_type"] == "test" for n in manifest["nodes"].values())
+    tests = sum(n["resource_type"] == "test" and n["config"].get("enabled", True)
+                for n in manifest["nodes"].values())
     units = len(manifest.get("unit_tests", {}))
     singular = len(list((ROOT / "tests" / "dbt").glob("*.sql")))
     text = README.read_text(encoding="utf-8")

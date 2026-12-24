@@ -7,7 +7,7 @@ with shoppers as (
         min(business_date) as first_purchase_date,
         max(business_date) as last_purchase_date
     from {{ ref('int_transactions__enriched') }}
-    where not is_orphan_product
+    where {{ is_false('is_orphan_product') }}
     group by household_id
 ),
 
@@ -25,7 +25,7 @@ select
     s.household_id,
     s.first_purchase_date,
     s.last_purchase_date,
-    d.household_id is not null              as has_demographics,
+    {{ to_bool('d.household_id is not null') }} as has_demographics,
     coalesce(d.age, 'Unknown')              as age,
     coalesce(d.age_order, 99)               as age_order,
     coalesce(d.income, 'Unknown')           as income,
@@ -36,7 +36,7 @@ select
     coalesce(d.household_size, 'Unknown')   as household_size,
     coalesce(d.household_comp, 'Unknown')   as household_comp,
     coalesce(d.kids_count, 'Unknown')       as kids_count,
-    coalesce(t.campaigns_received, 0)       as campaigns_received
+    cast(coalesce(t.campaigns_received, 0) as bigint) as campaigns_received
 from shoppers as s
-left join demographics as d using (household_id)
-left join targeted as t using (household_id)
+left join demographics as d on d.household_id = s.household_id
+left join targeted as t on t.household_id = s.household_id

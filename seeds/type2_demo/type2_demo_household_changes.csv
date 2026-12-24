@@ -1,0 +1,6 @@
+delivery,delivered_at,household_id,age,income,home_ownership,marital_status,household_size,household_comp,kids_count,change_note
+2,2017-05-01,109,25-34,25-34K,Homeowner,Married,2,1 Adult Kids,1,DEMO: income 15-24K to 25-34K (band unchanged)
+2,2017-05-01,1397,45-54,35-49K,Renter,Married,2,2 Adults No Kids,0,DEMO: married; household of 1 to 2
+2,2017-05-01,1235,35-44,50-74K,Renter,Unmarried,1,1 Adult No Kids,0,DEMO: first surveyed in delivery 2
+3,2017-09-01,109,25-34,35-49K,Homeowner,Married,2,1 Adult Kids,1,DEMO: income 25-34K to 35-49K (band Under 35K to 35-74K)
+3,2017-09-01,492,45-54,50-74K,Renter,,2,2 Adults No Kids,0,DEMO: homeowner to renter

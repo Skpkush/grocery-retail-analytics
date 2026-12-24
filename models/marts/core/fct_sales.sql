@@ -24,7 +24,7 @@
 
 with lines as (
     select * from {{ ref('int_transactions__enriched') }}
-    where not is_orphan_product
+    where {{ is_false('is_orphan_product') }}
     {% if is_incremental() %}
       and {{ incremental_window_filter(this) }}
     {% endif %}
@@ -37,7 +37,7 @@ select
     basket_id,
     product_id,
     -- Fuel quantity is gallons or an odometer reading; NULL keeps it out of unit metrics.
-    case when is_fuel then null else quantity end         as units,
+    case when {{ is_true('is_fuel') }} then null else quantity end as units,
     sales_value,
     retail_disc,
     coupon_disc,
@@ -47,5 +47,5 @@ select
     sales_value + retail_disc + coupon_match_disc         as gross_sales,
     is_fuel,
     is_non_merch,
-    not is_fuel and not is_non_merch                      as is_merch
+    {{ to_bool(is_false('is_fuel') ~ ' and ' ~ is_false('is_non_merch')) }} as is_merch
 from lines

@@ -1,0 +1,23 @@
+version: 2
+
+seeds:
+  - name: type2_demo_household_changes
+    description: >
+      DEMO DATA, INVENTED (R2-03). Survey changes that never happened, used only to
+      show Type 2 history (models/demo/, snapshots/). Each row is the full survey
+      record of one household in a later delivery. The households are real and
+      appear in the CI sample, so the demo runs on both targets; the changes are
+      not. Nothing in reports/, the app or Power BI reads this.
+    config:
+      column_types:
+        delivery: "{{ var('contract_types')[target.type].int }}"
+        delivered_at: "{{ var('contract_types')[target.type].date }}"
+        household_id: "{{ var('contract_types')[target.type].text }}"
+        age: "{{ var('contract_types')[target.type].text }}"
+        income: "{{ var('contract_types')[target.type].text }}"
+        home_ownership: "{{ var('contract_types')[target.type].text }}"
+        marital_status: "{{ var('contract_types')[target.type].text }}"
+        household_size: "{{ var('contract_types')[target.type].text }}"
+        household_comp: "{{ var('contract_types')[target.type].text }}"
+        kids_count: "{{ var('contract_types')[target.type].text }}"
+        change_note: "{{ var('contract_types')[target.type].text }}"

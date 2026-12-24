@@ -1,0 +1,35 @@
+14:51:34  Running with dbt=1.12.8
+14:51:35  Registered adapter: duckdb=1.11.1
+14:51:38  Found 34 models, 13 analyses, 152 data tests, 8 sources, 2 exposures, 16 metrics, 1013 macros, 6 semantic models, 7 unit tests
+14:51:38  
+14:51:38  Concurrency: 4 threads (target='ci')
+14:51:38  
+14:51:38  1 of 1 START sql table model main.mart_rfm_migration ........................... [RUN]
+14:51:38  1 of 1 ERROR creating sql table model main.mart_rfm_migration .................. [ERROR in 0.26s]
+14:51:38  
+14:51:38  Finished running 1 table model in 0 hours 0 minutes and 0.72 seconds (0.72s).
+14:51:39  
+14:51:39  Completed with 1 error, 0 partial successes, and 0 warnings:
+14:51:39  
+14:51:39  [ERROR]: in model mart_rfm_migration (models\marts\analytics\mart_rfm_migration.sql)
+14:51:39    Compilation Error in model mart_rfm_migration (models\marts\analytics\mart_rfm_migration.sql)
+  This model has an enforced contract that failed.
+  Please ensure the name, data_type, and number of columns in your contract match the columns in your model's definition.
+  
+  | column_name | definition_type | contract_type | mismatch_reason    |
+  | ----------- | --------------- | ------------- | ------------------ |
+  | households  | VARCHAR         | BIGINT        | data type mismatch |
+  
+  
+  > in macro assert_columns_equivalent (macros\relations\column\columns_spec_ddl.sql)
+  > called by macro default__get_assert_columns_equivalent (macros\relations\column\columns_spec_ddl.sql)
+  > called by macro get_assert_columns_equivalent (macros\relations\column\columns_spec_ddl.sql)
+  > called by macro duckdb__create_table_as (macros\adapters.sql)
+  > called by macro create_table_as (macros\adapters.sql)
+  > called by macro statement (macros\etc\statement.sql)
+  > called by macro materialization_table_duckdb (macros\materializations\table.sql)
+  > called by model mart_rfm_migration (models\marts\analytics\mart_rfm_migration.sql)
+14:51:39  
+14:51:39    compiled code at target\compiled\grocery_retail\models\marts\analytics\mart_rfm_migration.sql
+14:51:39  
+14:51:39  Done. PASS=0 WARN=0 ERROR=1 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1

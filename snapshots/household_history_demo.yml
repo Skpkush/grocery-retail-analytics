@@ -1,0 +1,51 @@
+version: 2
+
+# R2-03: a labelled Type 2 history demo. NOT REAL HISTORY: the 2017 survey was
+# published once; the later versions come from the invented changes in
+# seeds/type2_demo/. scripts/type2_demo.py replays deliveries 1, 2 and 3 (and 3
+# again) into this snapshot and checks the result. Disabled unless
+# --vars '{type2_demo: true}', so ordinary builds, docs and findings never see it.
+
+snapshots:
+  - name: snap_household_history_demo
+    relation: ref('demo_household_delivery')
+    description: >
+      DEMO, NOT REAL HISTORY. Type 2 history of the household survey: one row per
+      version of a household's record, valid from valid_from up to (not including)
+      valid_to. The current version has valid_to 9999-12-31. A sale on date d
+      belongs to the version with valid_from <= d < valid_to.
+    config:
+      strategy: timestamp
+      unique_key: household_id
+      updated_at: updated_at
+      # All named, so no adapter falls back to a missing name (dbt-fabric reads this
+      # setting directly when it checks an existing snapshot table).
+      snapshot_meta_column_names:
+        dbt_valid_from: valid_from
+        dbt_valid_to: valid_to
+        dbt_scd_id: dbt_scd_id
+        dbt_updated_at: dbt_updated_at
+        dbt_is_deleted: dbt_is_deleted
+      # A far-future end date instead of NULL keeps the as-of join a plain range test.
+      dbt_valid_to_current: "cast('9999-12-31' as {{ var('contract_types')[target.type].timestamp }})"
+    data_tests:
+      - dbt_utils.mutually_exclusive_ranges:
+          arguments:
+            lower_bound_column: valid_from
+            upper_bound_column: valid_to
+            partition_by: household_id
+            gaps: not_allowed
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [household_id, valid_from]
+    columns:
+      - name: household_id
+        data_tests: [not_null]
+      - name: valid_from
+        description: Delivery date from which this version holds.
+        data_tests: [not_null]
+      - name: valid_to
+        description: Delivery date of the next version; 9999-12-31 for the current one.
+        data_tests: [not_null]
+      - name: history_label
+        description: Constant label marking every row as demo data.

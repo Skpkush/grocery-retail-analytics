@@ -11,7 +11,7 @@ select
     campaign_id,
     campaign_type,
     redemption_date,
-    redemption_date >= cast('{{ var("data_start_date") }}' as date)
-                       + interval {{ var('habitual_lookback_days') }} day as is_scored,
+    {{ to_bool('redemption_date >= ' ~ add_days("cast('" ~ var('data_start_date') ~ "' as date)",
+                                                 var('habitual_lookback_days'))) }} as is_scored,
     has_prior_purchase                                                    as is_habitual
 from {{ ref('int_coupon_redemptions__prior_purchases') }}

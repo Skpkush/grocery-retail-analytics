@@ -58,7 +58,7 @@ match_counts as (
 ),
 
 any_product_prior as (
-    select r.redemption_id, min(datediff('day', s.business_date, r.redemption_date)) as days_since_covered_purchase
+    select r.redemption_id, min({{ days_between('s.business_date', 'r.redemption_date') }}) as days_since_covered_purchase
     from redemptions as r
     inner join covered as c
         on c.coupon_upc = r.coupon_upc
@@ -66,20 +66,20 @@ any_product_prior as (
     inner join {{ ref('fct_sales') }} as s
         on s.household_id = r.household_id
        and s.product_id = c.product_id
-       and s.business_date between r.redemption_date - interval {{ longest }} day
-                               and r.redemption_date - interval 1 day
+       and s.business_date between {{ add_days('r.redemption_date', -longest) }}
+                               and {{ add_days('r.redemption_date', -1) }}
     group by r.redemption_id
 ),
 
 same_product_prior as (
-    select rp.redemption_id, min(datediff('day', s.business_date, r.redemption_date)) as days_since_same_product
+    select rp.redemption_id, min({{ days_between('s.business_date', 'r.redemption_date') }}) as days_since_same_product
     from redeemed_products as rp
-    inner join redemptions as r using (redemption_id)
+    inner join redemptions as r on r.redemption_id = rp.redemption_id
     inner join {{ ref('fct_sales') }} as s
         on s.household_id = r.household_id
        and s.product_id = rp.product_id
-       and s.business_date between r.redemption_date - interval {{ longest }} day
-                               and r.redemption_date - interval 1 day
+       and s.business_date between {{ add_days('r.redemption_date', -longest) }}
+                               and {{ add_days('r.redemption_date', -1) }}
     group by rp.redemption_id
 )
 
@@ -90,7 +90,7 @@ select
     r.campaign_id,
     r.campaign_type,
     r.redemption_date,
-    r.redemption_date >= cast('{{ var("data_start_date") }}' as date) + interval {{ longest }} day
+    {{ to_bool('r.redemption_date >= ' ~ add_days("cast('" ~ var('data_start_date') ~ "' as date)", longest)) }}
                                                         as in_common_cohort,
     b.coupon_breadth,
     case
@@ -109,15 +109,17 @@ select
     a.days_since_covered_purchase,
     p.days_since_same_product,
     {%- for w in windows %}
-    coalesce(a.days_since_covered_purchase <= {{ w }}, false)                  as any_product_prior_{{ w }}d,
+    coalesce({{ to_bool('a.days_since_covered_purchase <= ' ~ w) }}, {{ bool_literal(false) }})
+                                                        as any_product_prior_{{ w }}d,
     case when m.matched_products is not null
-         then coalesce(p.days_since_same_product <= {{ w }}, false) end        as same_product_prior_{{ w }}d
+         then coalesce({{ to_bool('p.days_since_same_product <= ' ~ w) }}, {{ bool_literal(false) }}) end
+                                                        as same_product_prior_{{ w }}d
     {%- if not loop.last %},{% endif %}
     {%- endfor %}
 from redemptions as r
 inner join breadth as b
     on b.coupon_upc = r.coupon_upc
    and b.campaign_id = r.campaign_id
-left join match_counts as m using (redemption_id)
-left join any_product_prior as a using (redemption_id)
-left join same_product_prior as p using (redemption_id)
+left join match_counts as m on m.redemption_id = r.redemption_id
+left join any_product_prior as a on a.redemption_id = r.redemption_id
+left join same_product_prior as p on p.redemption_id = r.redemption_id

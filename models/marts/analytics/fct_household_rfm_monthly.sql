@@ -32,7 +32,7 @@ months as (
     select
         min(date_key)          as month_start,
         max(date_key)          as snapshot_date,
-        any_value(month_name)  as month_name
+        {{ dbt.any_value('month_name') }} as month_name
     from {{ ref('dim_date') }}
     group by month_number
 ),
@@ -44,7 +44,7 @@ grid as (
         m.month_name,
         f.household_id,
         f.first_trip_date,
-        cast(m.month_start - interval {{ window_months - 1 }} month as date) as window_start
+        cast({{ add_months('m.month_start', -(window_months - 1)) }} as date) as window_start
     from months as m
     inner join first_trips as f
         on f.first_trip_date <= m.snapshot_date
@@ -76,9 +76,9 @@ measured as (
         g.household_id,
         g.first_trip_date,
         g.window_start,
-        g.window_start >= cast('{{ var("data_start_date") }}' as date) as is_scored,
+        {{ to_bool("g.window_start >= cast('" ~ var('data_start_date') ~ "' as date)") }} as is_scored,
         a.last_trip_date,
-        datediff('day', a.last_trip_date, g.snapshot_date) + 1          as recency_days,
+        {{ days_between('a.last_trip_date', 'g.snapshot_date') }} + 1   as recency_days,
         a.window_trips,
         a.window_sales
     from grid as g
@@ -90,11 +90,11 @@ measured as (
 scored as (
     select
         *,
-        case when is_scored then ntile(5) over (
+        case when {{ is_true('is_scored') }} then ntile(5) over (
             partition by snapshot_date, is_scored order by recency_days desc, household_id) end as r_score,
-        case when is_scored then ntile(5) over (
+        case when {{ is_true('is_scored') }} then ntile(5) over (
             partition by snapshot_date, is_scored order by window_trips, household_id) end      as f_score,
-        case when is_scored then ntile(5) over (
+        case when {{ is_true('is_scored') }} then ntile(5) over (
             partition by snapshot_date, is_scored order by window_sales, household_id) end      as m_score
     from measured
 )

@@ -1,3 +1,5 @@
 -r requirements.txt
 pytest>=8,<10
 ruff>=0.6
+# The Lakehouse loader's tests write real Delta tables (tests/test_fabric_load.py).
+deltalake>=1.0,<2

@@ -10,7 +10,7 @@ select
     l.any_product_prior_{{ var('habitual_lookback_days') }}d as any_product_prior
 from {{ ref('mart_coupon_redemptions') }} as m
 full outer join {{ ref('mart_coupon_redemption_lookbacks') }} as l
-    using (redemption_id)
+    on l.redemption_id = m.redemption_id
 where m.redemption_id is null
    or l.redemption_id is null
    or m.is_habitual <> l.any_product_prior_{{ var('habitual_lookback_days') }}d

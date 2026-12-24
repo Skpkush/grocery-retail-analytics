@@ -11,9 +11,16 @@ venv/
 .pytest_cache/
 .ruff_cache/
 
-# Secrets
+# Secrets (only names are committed: .env.example; checked by scripts/check_no_credentials.py)
 .env
+.env.*
+!.env.example
 .streamlit/secrets.toml
+*.pem
+*.pfx
+*.p12
+*.key
+credentials.json
 
 # Power BI project local state
 powerbi/**/.pbi/localSettings.json

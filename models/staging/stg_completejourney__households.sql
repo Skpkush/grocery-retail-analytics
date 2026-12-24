@@ -6,7 +6,7 @@ with source as (
 )
 
 select
-    cast(household_id as varchar) as household_id,
+    cast(household_id as {{ string_type() }}) as household_id,
     age,
     case age
         when '19-24' then 1 when '25-34' then 2 when '35-44' then 3
@@ -27,7 +27,7 @@ select
     end as income_band,
     coalesce(home_ownership, 'Unknown') as home_ownership,
     coalesce(marital_status, 'Unknown') as marital_status,
-    cast(household_size as varchar)     as household_size,
+    cast(household_size as {{ string_type() }}) as household_size,
     household_comp,
-    cast(kids_count as varchar)         as kids_count
+    cast(kids_count as {{ string_type() }})     as kids_count
 from source
