@@ -53,5 +53,18 @@ def test_quarter_picker_changes_the_answer(tmp_path):
     assert "the first quarter in the data" in answers["Q1"]
 
 
+def test_audit_log_reads_well_with_one_question(tmp_path, monkeypatch):
+    from retail import audit
+
+    event = {"ts": "2026-12-24T15:04:00+00:00", "question": "Are coupons incremental?", "route": "both", "rows": 4,
+             "latency_ms": 14, "error": None}
+    for count, words in ((1, "One question so far, answered in 14 ms."),
+                         (2, "The last 2 questions had a median answer time of 14 ms, and none")):
+        monkeypatch.setattr(audit, "read_recent", lambda limit, n=count: [event] * n)
+        app = open_page("audit_page", tmp_path)
+        assert not app.exception
+        assert words in " ".join(h.proto.body for h in app.get("html"))
+
+
 def test_no_setting_streamlit_has_dropped():
     assert "use_container_width" not in SOURCE  # replaced by width="stretch"

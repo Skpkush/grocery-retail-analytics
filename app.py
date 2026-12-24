@@ -552,9 +552,13 @@ def audit_page() -> None:
         return
     df = pd.DataFrame(events)
     errors = int(df.error.notna().sum())
-    ui.heading("What has been asked?",
-               f"The last {len(df)} questions had a median answer time of {int(df.latency_ms.median())} ms, and "
-               f"{errors or 'none'} ended in an error.")
+    speed = int(df.latency_ms.median())
+    if len(df) == 1:
+        answer = f"One question so far, {'which ended in an error' if errors else f'answered in {speed} ms'}."
+    else:
+        answer = (f"The last {len(df)} questions had a median answer time of {speed} ms, and "
+                  f"{errors or 'none'} ended in an error.")
+    ui.heading("What has been asked?", answer)
     df["route"] = df.route.map(lambda r: ROUTES.get(r, r))
     ui.table(df, {c: heading for c, heading in {
         "ts": st.column_config.DatetimeColumn("Asked", format="D MMM YYYY, HH:mm"),
