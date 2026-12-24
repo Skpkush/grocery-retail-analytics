@@ -86,10 +86,47 @@ def structured_findings() -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
 
 
+# Column names a reader would not recognise; any other name only loses its underscores.
+LABELS = {
+    "net_sales": "Net sales ($)", "discount_rate_pct": "Discount rate (%)",
+    "sales_share_pct": "Share of sales (%)", "share_pct": "Share of redemptions (%)",
+    "difference_pct": "Difference in sales (%)", "decile": "Household decile (1 = highest spend)",
+    "week_start": "Week starting", "deal_segment": "Share bought on deal", "household_comp": "Household type",
+    "day_name": "Day", "daypart": "Time of day", "avg of avg_basket_value": "Basket ($)",
+    "effect_$_per_household_week": "Change in spend per household per week ($)",
+    "event_week": "Weeks from launch", "estimate": "Change in weekly spend ($)",
+    "placebo_pre": "Placebo window", "pre": "Before launch", "post": "After launch", "ci_low": "95% CI low", "ci_high": "95% CI high", "p_value": "p-value",
+    "category_a": "Category A", "category_b": "Category B",
+}
+
+
+def label(name: str | None) -> str | None:
+    if not name or name in LABELS or not name.islower():  # text that is already a title stays as it is
+        return LABELS.get(name, name)
+    return name.removesuffix("_pct").replace("_", " ").capitalize() + (" (%)" if name.endswith("_pct") else "")
+
+
+def table(df: pd.DataFrame) -> None:
+    st.dataframe(df.rename(columns=label), hide_index=True, width="stretch")
+
+
+def readable(fig):
+    """Axis, legend and colour-bar titles in words instead of column names."""
+    fig.for_each_xaxis(lambda a: a.update(title_text=label(a.title.text)))
+    fig.for_each_yaxis(lambda a: a.update(title_text=label(a.title.text)))
+    fig.for_each_trace(lambda t: t.update(name=LABELS[t.name]) if t.name in LABELS else None)
+    fig.for_each_annotation(lambda a: a.update(text=a.text.replace("campaign_type=", "")))
+    fig.update_layout(legend_title_text=label(fig.layout.legend.title.text))
+    if fig.layout.coloraxis.colorbar.title.text:
+        fig.update_layout(coloraxis_colorbar_title_text=label(fig.layout.coloraxis.colorbar.title.text))
+    return fig
+
+
 def chart(fig, height: int = 360):
+    readable(fig)
     fig.update_layout(template="plotly_white", height=height, margin=dict(l=10, r=10, t=50, b=10),
                       title_font_size=15)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 
 def md(text: str) -> str:
@@ -141,7 +178,7 @@ def overview() -> None:
               .update_yaxes(categoryorder="total ascending"))
     with right:
         st.markdown("**Department scorecard**")
-        st.dataframe(dept, hide_index=True, use_container_width=True)
+        table(dept)
 
 
 def customers() -> None:
@@ -159,7 +196,7 @@ def customers() -> None:
                         line=dict(color=AMBER))
         chart(fig)
     deal = run("discount_dependency")
-    chart(px.bar(deal, x="deal_segment", y=["sales_share_pct"], text="households",
+    chart(px.bar(deal, x="deal_segment", y="sales_share_pct", text="households",
                  title="Deal dependence: share of sales by segment (label = households)",
                  color_discrete_sequence=[SLATE]), height=320)
     st.markdown("**Spend by income and household type** (801 surveyed households)")
@@ -178,7 +215,7 @@ def customers() -> None:
                                  title="Average basket value ($)"), height=320)
     with right:
         st.markdown("**Bought together** (category affinity)")
-        st.dataframe(run("market_basket").head(10), hide_index=True, use_container_width=True)
+        table(run("market_basket").head(10))
 
 
 def campaigns() -> None:
@@ -206,7 +243,7 @@ def campaigns() -> None:
         note("The published 50.6% counts a purchase of anything the coupon covers. For the redeemed "
              "product itself (identifiable for about half the redemptions) the share is about a quarter. "
              "Neither measures whether the coupon changed behaviour. Detail: reports/sensitivity.md.")
-    st.dataframe(run("campaign_reach"), hide_index=True, use_container_width=True)
+    table(run("campaign_reach"))
     if "campaign_did" in s:
         st.markdown("**Campaign impact test: difference-in-differences with a placebo check**")
         rows = []
@@ -217,7 +254,7 @@ def campaigns() -> None:
                              "test": "Launch effect" if test == "did" else "Placebo (pre-launch)",
                              "effect_$_per_household_week": x["effect_per_household_week"],
                              "ci_low": x["ci95"][0], "ci_high": x["ci95"][1],
-                             "p_value": round(x["p_value"], 4),
+                             "p_value": "<0.0001" if x["p_value"] < 0.0001 else f"{x['p_value']:.4f}",
                              "causal_claim": "Unsuitable: placebo fails" if r["placebo"]["p_value"] < 0.05
                              else "Placebo passes"})
         did = pd.DataFrame(rows)
@@ -230,7 +267,7 @@ def campaigns() -> None:
                           y1=row.campaign_type, line=dict(color=TEAL if row.test == "Launch effect" else AMBER))
         fig.add_vline(x=0, line_dash="dot", line_color=SLATE)
         chart(fig, height=300)
-        st.dataframe(did, hide_index=True, use_container_width=True)
+        table(did.rename(columns={"effect_$_per_household_week": "Effect ($)"}))
         events = report_json("event_study.json")
         if events:
             pts = pd.DataFrame([{**p, "campaign_type": t, "ci_low": p["ci95"][0], "ci_high": p["ci95"][1]}
@@ -268,12 +305,15 @@ def promotions() -> None:
                      error_y=lift.ci_high - lift.difference_pct, error_y_minus=lift.difference_pct - lift.ci_low,
                      title="Sales in promoted weeks vs the same product x store in unpromoted weeks (%, "
                            "observed association)",
-                     color_discrete_sequence=[TEAL, SLATE]), height=360)
+                     color_discrete_sequence=[TEAL, SLATE])
+              # At the foot of the bar, where the error bar does not cover the number.
+              .update_traces(textposition="inside", insidetextanchor="start", texttemplate="%{text:.1f}%"),
+              height=360)
         note("Observed associations, not causal effects: promotions are timed to demand. The published "
              "figures compare different product x store pairs; the common pairs had all three types. "
              "Intervals resample products. Detail: reports/sensitivity.md.")
     st.markdown("**Own-brand opportunity**: large categories, private-label share and price gap")
-    st.dataframe(run("private_label_gap"), hide_index=True, use_container_width=True)
+    table(run("private_label_gap"))
 
 
 def ask_page() -> None:
@@ -306,7 +346,7 @@ def sql_runner() -> None:
             res = execute_readonly_query(sql, max_rows=1000)
             df = pd.DataFrame(res.rows, columns=res.columns)
             st.caption(f"{res.row_count:,} rows" + (" (truncated)" if res.truncated else ""))
-            st.dataframe(df, hide_index=True, use_container_width=True)
+            st.dataframe(df, hide_index=True, width="stretch")
             st.download_button("Download CSV", df.to_csv(index=False), "query.csv", "text/csv")
         except SQLValidationError as exc:
             st.error(f"Blocked: {exc}")
@@ -324,7 +364,7 @@ def quality() -> None:
     checks["status"] = checks.apply(lambda r: "✅" if r.passed and not (r.severity == "warn" and r.violations)
                                     else ("⚠️" if r.passed else "❌"), axis=1)
     st.dataframe(checks[["status", "name", "severity", "violations", "description"]],
-                 hide_index=True, use_container_width=True)
+                 hide_index=True, width="stretch")
 
     st.subheader("Power BI measures reconciled with SQL")
     try:
@@ -332,7 +372,7 @@ def quality() -> None:
 
         rec = pd.DataFrame(reconcile())
         st.metric("Values matching", f"{int(rec.match.sum())}/{len(rec)}")
-        st.dataframe(rec, hide_index=True, use_container_width=True)
+        st.dataframe(rec, hide_index=True, width="stretch")
         note("DAX values come from the live Power BI model (reports/powerbi_dax_results.json); SQL "
              "values are recomputed here against the warehouse.")
     except Exception as exc:  # e.g. promotions skipped on a small machine
@@ -349,7 +389,7 @@ def audit_page() -> None:
     a.metric("Questions", len(df))
     b.metric("Median latency", f"{int(df.latency_ms.median())} ms")
     c.metric("Errors", int(df.error.notna().sum()))
-    st.dataframe(df, hide_index=True, use_container_width=True)
+    st.dataframe(df, hide_index=True, width="stretch")
 
 
 def page(render, title: str, url: str, icon: str, default: bool = False):

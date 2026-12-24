@@ -1,0 +1,45 @@
+"""Every page of the Streamlit app opens without an error and shows words, not column names."""
+
+from __future__ import annotations
+
+import json
+import re
+
+import pytest
+
+from retail.config import PROJECT_ROOT, WAREHOUSE_PATH
+
+pytestmark = pytest.mark.skipif(not WAREHOUSE_PATH.exists(), reason="warehouse not built")
+SOURCE = (PROJECT_ROOT / "app.py").read_text(encoding="utf-8")
+PAGES = re.findall(r"page\((\w+), \"", SOURCE)
+RAW_NAME = re.compile(r"^[a-z]+(_[a-z0-9$]+)+$")
+
+
+def open_page(render: str, tmp_path):
+    from streamlit.testing.v1 import AppTest
+
+    # st.navigation pages made from functions cannot be switched in a test, so call the page itself.
+    source = SOURCE.replace("navigation.run()", f"{render}()").replace("__file__", repr(str(PROJECT_ROOT / "app.py")))
+    script = tmp_path / f"{render}.py"
+    script.write_text(source, encoding="utf-8")
+    return AppTest.from_file(str(script), default_timeout=120).run()
+
+
+def test_all_pages_are_covered():
+    assert len(PAGES) == 8
+    assert SOURCE.count("navigation.run()") == 1
+
+
+@pytest.mark.parametrize("render", PAGES)
+def test_page_opens_without_an_error(render, tmp_path):
+    app = open_page(render, tmp_path)
+    assert not [e.value for e in [*app.exception, *app.error]]
+    for chart in app.get("plotly_chart"):
+        layout = json.loads(chart.proto.spec)["layout"]
+        titles = [v["title"].get("text") for k, v in layout.items()
+                  if k.startswith(("xaxis", "yaxis", "legend")) and v.get("title")]
+        assert not [t for t in titles if t and RAW_NAME.match(t)], render
+
+
+def test_no_setting_streamlit_has_dropped():
+    assert "use_container_width" not in SOURCE  # replaced by width="stretch"
