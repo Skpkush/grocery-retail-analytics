@@ -46,4 +46,4 @@ The whole demo is switched off unless `--vars '{type2_demo: true}'` is passed
   - dbt_project.yml cannot read its own `vars`, so `var('type2_demo', false)` carries a default;
   - the first "one current version" test missed a household with no current version, and the negative test caught that;
   - `run-operation` does not commit, so the first reset's drop was rolled back.
-- **Not yet run on Fabric:** that is R2-07. dbt-fabric's snapshot supports the column names and the end date used here.
+- **Not run on Fabric.** The demo is off by default, so the R2-07 release did not include it. It compiles for Fabric offline (`../02_fabric_run/fabric_compile.md`), and dbt-fabric's snapshot supports the column names and the end date used here.
