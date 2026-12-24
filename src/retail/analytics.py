@@ -74,10 +74,16 @@ def load_stats() -> dict:
     return json.loads(STATS_PATH.read_text(encoding="utf-8")) if STATS_PATH.exists() else {}
 
 
-def kpi_summary() -> dict[str, dict[str, float]]:
-    """Q4 vs Q3 2017 KPIs with % change (points for percentage KPIs)."""
+def kpi_summary(quarter: str = "Q4 2017") -> dict[str, dict[str, float | None]]:
+    """A quarter's KPIs against the quarter before: % change, or points for percentage KPIs.
+
+    Q1 is the first quarter in the data, so its prior value and change are None.
+    """
     df = run_analysis("kpi_by_quarter").set_index("quarter")
-    cur, prior = df.loc["Q4 2017"], df.loc["Q3 2017"]
+    before = {"Q2 2017": "Q1 2017", "Q3 2017": "Q2 2017", "Q4 2017": "Q3 2017"}.get(quarter)
+    if before is None:
+        return {c: {"current": float(df.loc[quarter, c]), "prior": None, "delta": None} for c in df.columns}
+    cur, prior = df.loc[quarter], df.loc[before]
     # Points come from the unrounded rates: 15.1% - 15.9% reads -0.8, but the change is -0.855.
     rates = [column for column in df.columns if column.endswith("_pct")]
     exact = {row["quarter"]: row for row in execute_readonly_query(
@@ -88,7 +94,7 @@ def kpi_summary() -> dict[str, dict[str, float]]:
     for column in df.columns:
         c, p = float(cur[column]), float(prior[column])
         if column in rates:
-            delta = float(exact["Q4 2017"][column]) - float(exact["Q3 2017"][column])
+            delta = float(exact[quarter][column]) - float(exact[before][column])
         else:
             delta = 100 * (c - p) / p if p else None
         out[column] = {"current": c, "prior": p, "delta": delta}

@@ -213,6 +213,18 @@ In Power BI Desktop the median page loads in 323 ms with an empty cache
 
 ---
 
+## The app
+
+**[Open the live app](https://grocery-retail-analytics-gej2xcqxwhwypm7lvjhher.streamlit.app/)**, with no
+sign-in. Each analysis page asks a business question and answers it in a sentence, then shows the
+evidence. The overview compares any quarter of 2017 with the one before. Visitors can also ask
+questions in plain English, run read-only SQL, and see the data checks and the comparison of Power BI
+with SQL.
+
+![Overview page of the Streamlit app](docs/images/streamlit_overview.png)
+
+---
+
 ## Tech stack
 
 - **Transformation and testing:** dbt-core, dbt-duckdb, dbt-fabric, dbt_utils, dbt_expectations
@@ -258,6 +270,7 @@ models/
   marts/analytics/  RFM segments, coupon redemptions, basket affinity, DiD panel and summary
   marts/powerbi/    pbi_* tables, one per Power BI model table (Direct Lake reads them on Fabric)
   exposures.yml     Power BI report and Streamlit app
+app.py              Streamlit app (look and shared parts in src/retail/ui.py, theme in .streamlit/)
   marts/_semantic_layer.yml  dbt Semantic Layer: 6 semantic models, 16 metrics (MetricFlow)
 tests/dbt/          17 singular dbt tests
 tests/dbt/generic/  count_within_limit: a known source limitation, tolerated up to a ceiling

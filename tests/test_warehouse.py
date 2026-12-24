@@ -46,6 +46,20 @@ def test_a_change_in_points_is_not_taken_from_rounded_rates():
     assert (kpi["discount_rate_pct"]["current"], kpi["discount_rate_pct"]["prior"]) == (15.1, 15.9)
 
 
+def test_every_quarter_is_compared_with_the_one_before():
+    rows = execute_readonly_query("""
+        SELECT d.quarter_number AS q, SUM(s.sales_value) AS sales, COUNT(DISTINCT s.basket_id) AS baskets,
+               100 * SUM(s.retail_disc + s.coupon_match_disc) / SUM(s.gross_sales) AS rate
+        FROM fct_sales s JOIN dim_date d ON d.date_key = s.business_date WHERE s.is_merch GROUP BY 1""").rows
+    q = {r["q"]: {k: float(r[k]) for k in ("sales", "baskets", "rate")} for r in rows}
+    for n in (2, 3, 4):
+        kpi = analytics.kpi_summary(f"Q{n} 2017")
+        assert kpi["net_sales"]["delta"] == pytest.approx(100 * (q[n]["sales"] / q[n - 1]["sales"] - 1), abs=0.001)
+        assert kpi["baskets"]["delta"] == pytest.approx(100 * (q[n]["baskets"] / q[n - 1]["baskets"] - 1), abs=0.001)
+        assert kpi["discount_rate_pct"]["delta"] == pytest.approx(q[n]["rate"] - q[n - 1]["rate"], abs=0.001)
+    assert all(item["prior"] is None and item["delta"] is None for item in analytics.kpi_summary("Q1 2017").values())
+
+
 def test_every_analysis_runs_and_returns_rows():
     for analysis in analytics.list_analyses():
         if analysis.key == "promotion_lift" and "promotions" in skipped_tables():
