@@ -14,7 +14,8 @@ every commit, in CI on every push and pull request.
 
 Status: the first full run on Fabric passed on 22 Dec 2026 (R2-07, `evidence/02_fabric_run/README.md`),
 signed in as the project owner. The recovery rehearsal passed the same day (R2-08, `evidence/02_recovery/README.md`).
-Not run yet: the service principal and the scheduled load.
+The weekly load ran on GitHub as the service principal on 24 Dec 2026 (`evidence/02_weekly_load/README.md`).
+Not run yet: a dbt release as the service principal.
 
 ## What gets created
 
@@ -51,8 +52,8 @@ Microsoft does not guarantee a trial for every directory, and says new ones may 
 3. Copy the Warehouse's **SQL connection string** from its settings. This is `FABRIC_SQL_ENDPOINT`.
 
 ### 3. Service principal, for the scheduled load and the dbt release
-1. In Microsoft Entra ID, create an app registration, e.g. `retail-fabric-loader`. Create a **client secret** with the shortest expiry that suits you (6 months), and note when it expires.
-2. In the Fabric admin portal, under Tenant settings → Developer settings, a Fabric admin enables **"Service principals can use Fabric APIs"**. Apply it to a security group that contains this service principal, not the whole organization. The service principal needs this before it can connect to a Warehouse or SQL analytics endpoint ([Service principals in Fabric Data Warehouse](https://learn.microsoft.com/en-us/fabric/data-warehouse/service-principals)).
+1. In Microsoft Entra ID, create an app registration, e.g. `retail-fabric-loader`. Create a **client secret** with the shortest expiry that suits you, and note when it expires. Copy its **Value**, not its Secret ID: the Value is shown only once.
+2. In the Fabric admin portal, under Tenant settings → Developer settings, a Fabric admin enables **"Service principals can use Fabric APIs"**. Apply it to a security group that contains this service principal, not the whole organization. The weekly load worked without changing this setting. Microsoft says the service principal needs it before it can connect to a Warehouse or SQL analytics endpoint ([Service principals in Fabric Data Warehouse](https://learn.microsoft.com/en-us/fabric/data-warehouse/service-principals)).
 3. In the workspace, use Manage access to add the service principal as **Contributor**. That is the lowest workspace role that can write to the Lakehouse and Warehouse ([Fabric permission model](https://learn.microsoft.com/en-us/fabric/security/permission-model)).
 4. Microsoft notes that a new service principal's first connection can show misleading "file not found" or permission errors until its first successful API call. If the first load fails that way, run it again before changing permissions.
 

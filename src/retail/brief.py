@@ -466,8 +466,9 @@ a Fabric Warehouse, where I ran it on a trial capacity with the full data. Every
 table and control total matches between the two; the only differences are in the last decimals
 of a few averages and sums. It was not clean at first: Fabric rejected several things DuckDB
 accepts, and comparing the two found a rounding error that every test had passed. Power BI
-reads the Warehouse through Direct Lake. The weekly load is written but not switched on, so I
-would not say it runs on a schedule.
+reads the Warehouse through Direct Lake. A load is scheduled every
+week with its own sign-in. It refreshes the source tables only: I start the build and the
+release myself, and the data is a fixed set, so a weekly run finds nothing new.
 
 ### What would you do next?
 

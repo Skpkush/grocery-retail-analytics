@@ -5,7 +5,7 @@ All 38 published tables match the DuckDB build, and 23 of 23 control totals matc
 
 It ran on a free 60-day Fabric trial (F4, Central India), signed in as the project owner through the
 Azure CLI. The recovery rehearsal followed the same day (R2-08, `../02_recovery/`). The scheduled load
-and the service principal have not run. The Power BI model on Direct Lake followed in R3-06 (`../03_service/`).
+and the service principal followed on 24 Dec (`../02_weekly_load/`). The Power BI model on Direct Lake followed in R3-06 (`../03_service/`).
 
 ## Results
 

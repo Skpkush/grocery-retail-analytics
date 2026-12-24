@@ -1,0 +1,29 @@
+Run 51564815546 (24 Dec 2026, started by hand on GitHub Actions, signed in as the service principal)
+
+INFO landed transactions            1,469,307 rows (not landed yet)
+INFO landed promotions             20,940,529 rows (not landed yet)
+INFO landed products                   92,331 rows (not landed yet)
+INFO landed demographics                  801 rows (not landed yet)
+INFO landed campaigns                   6,589 rows (not landed yet)
+INFO landed campaign_descriptions          27 rows (not landed yet)
+INFO landed coupons                   116,204 rows (not landed yet)
+INFO landed coupon_redemptions          2,102 rows (not landed yet)
+INFO delivering to the Fabric Lakehouse
+INFO transactions           unchanged: 0 rows written (1,469,307 rows, version 5)
+INFO promotions             unchanged: 0 rows written (20,940,529 rows, version 0)
+INFO products               unchanged: 0 rows written (92,331 rows, version 3)
+INFO demographics           unchanged: 0 rows written (801 rows, version 0)
+INFO campaigns              unchanged: 0 rows written (6,589 rows, version 0)
+INFO campaign_descriptions  unchanged: 0 rows written (27 rows, version 0)
+INFO coupons                unchanged: 0 rows written (116,204 rows, version 0)
+INFO coupon_redemptions     unchanged: 0 rows written (2,102 rows, version 0)
+| Table | Action | Rows in file | Rows written | Rows after | Delta version |
+|---|---|---:|---:|---:|---:|
+| transactions | unchanged | 1,469,307 | 0 | 1,469,307 | 5 |
+| promotions | unchanged | 20,940,529 | 0 | 20,940,529 | 0 |
+| products | unchanged | 92,331 | 0 | 92,331 | 3 |
+| demographics | unchanged | 801 | 0 | 801 | 0 |
+| campaigns | unchanged | 6,589 | 0 | 6,589 | 0 |
+| campaign_descriptions | unchanged | 27 | 0 | 27 | 0 |
+| coupons | unchanged | 116,204 | 0 | 116,204 | 0 |
+| coupon_redemptions | unchanged | 2,102 | 0 | 2,102 | 0 |
