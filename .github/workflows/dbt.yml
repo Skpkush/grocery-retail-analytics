@@ -23,8 +23,8 @@ jobs:
       contents: read
       actions: read  # slim CI downloads the base branch's dbt-results artifact
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Install dbt-core and dbt-duckdb
@@ -51,7 +51,7 @@ jobs:
           python scripts/fabric_compile_offline.py
       - name: Keep the dbt results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dbt-results
           path: |

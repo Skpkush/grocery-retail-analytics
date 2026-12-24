@@ -53,9 +53,9 @@ jobs:
           else
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.settings.outputs.configured == 'true'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.settings.outputs.configured == 'true'
         with:
           python-version: "3.11"
@@ -64,7 +64,7 @@ jobs:
         run: pip install -r requirements.txt -r requirements-fabric.txt
       - name: Cache source files
         if: steps.settings.outputs.configured == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data/raw
           key: completejourney-raw-full-v1
