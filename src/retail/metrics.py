@@ -14,6 +14,7 @@ Money terms in the Complete Journey data:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 # Merchandise excludes fuel and gift cards / non-merchandise lines.
@@ -69,6 +70,11 @@ METRICS: dict[str, Metric] = {
 
 def select_metrics(*names: str) -> str:
     return ",\n  ".join(f"{METRICS[n].sql} AS {n}" for n in names)
+
+
+def unrounded(name: str) -> str:
+    """The metric without its display rounding, for a change between two periods."""
+    return re.sub(r"^ROUND\((.*), \d+\)$", r"\1", METRICS[name].sql)
 
 
 def metric_glossary() -> str:
