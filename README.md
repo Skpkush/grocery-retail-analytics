@@ -237,6 +237,9 @@ dbt deps && dbt build                  # 3. build and test every model
 - **Everything else** (statistics, reports, docs, Power BI export): `python -m retail.pipeline`.
 - **Docs and lineage:** `dbt docs generate && dbt docs serve`.
 - **App:** `streamlit run app.py`.
+- **App in Docker:** `docker build --build-arg SKIP=promotions -t retail-analytics .`, then
+  `docker run -p 8501:8501 retail-analytics` and open http://localhost:8501. The build downloads the
+  data and runs dbt with its tests.
 - **Power BI:** open `powerbi/Retail_Analytics.pbip`, point the `DataFolder` parameter at
   `powerbi/data/`, then refresh.
 - **On your own Fabric workspace:** follow [`docs/fabric_setup.md`](docs/fabric_setup.md).
