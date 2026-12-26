@@ -26,6 +26,26 @@ The image was built before the redesign (24 Dec 2026, PR #6) without the promoti
 holds no `.env` or `.git`, and showed 170 of 170 values matching. An earlier build showed 167 of 170, because the
 pipeline overwrote the committed reports; the image now builds only the warehouse.
 
+## Waking up (26 Dec 2026)
+
+Streamlit puts an app to sleep after 12 hours without a visit
+([docs](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)). Waking took 2 to 3 minutes,
+because the app downloaded the source files and ran the whole dbt build. A scheduled robot visitor was ruled out:
+the [terms of use](https://streamlit.io/terms-of-use) (section 7, item 6) forbid automated access.
+
+Instead, GitHub Actions attaches the warehouse it has just built and tested to the `app-data` release, and the app
+downloads that (`src/retail/prebuilt.py`). The file name holds a fingerprint of the models, tests, seeds and loading
+code, so a copy made by other code is never used; without a matching, undamaged copy the app builds the warehouse itself.
+
+| Check, on the laptop | Result |
+|---|---|
+| Building the warehouse as the live app did | 69 s |
+| Loading the ready-made copy (35.8 MB, from disk, so without the download) | 0.6 s, both files identical to the originals |
+| All pages on the loaded copy | 8 of 8 open |
+| No copy, a cut-short file, not a database, a missing file, an empty table | refused every time, nothing left behind (`tests/test_prebuilt.py`) |
+
+The time on the live app is measured after the first release is published.
+
 ## Limits
 
 - Not checked: the Docker image with the 20.9M-row promotions file, the image with the redesigned app, and many visitors

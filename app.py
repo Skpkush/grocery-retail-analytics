@@ -29,7 +29,9 @@ ui.style()
 
 @st.cache_resource(show_spinner=False)
 def ensure_warehouse() -> None:
-    """Build the warehouse on first start (e.g. a fresh Streamlit Cloud container).
+    """Get the warehouse on first start (e.g. a Streamlit Cloud app that wakes up).
+
+    GitHub Actions keeps a tested copy for the current code; without one, build it here.
 
     The 20.9M-row promotions file needs more memory than a small host has, so it is
     skipped; the promotion results come from the committed reports instead.
@@ -37,18 +39,19 @@ def ensure_warehouse() -> None:
     if WAREHOUSE_PATH.exists():
         return
     os.environ.setdefault("RETAIL_SKIP_TABLES", "promotions")
-    from retail import pipeline
+    from retail import pipeline, prebuilt
 
     try:
-        pipeline.build_warehouse()
+        if not prebuilt.fetch():
+            pipeline.build_warehouse()
     except BaseException:
         WAREHOUSE_PATH.unlink(missing_ok=True)  # never leave a half-built warehouse behind
         raise
 
 
 if not WAREHOUSE_PATH.exists():
-    with st.spinner("First start: downloading the data and building the warehouse "
-                    "(about 2-3 minutes)..."):
+    with st.spinner("The app was asleep. Loading the data takes under a minute, or 2-3 minutes "
+                    "just after an update..."):
         try:
             ensure_warehouse()
         except BaseException as exc:
