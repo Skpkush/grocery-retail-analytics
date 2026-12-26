@@ -46,6 +46,13 @@ h2 {{line-height: 1.1 !important; padding: 2.4rem 0 0 !important;}}
 .finding {{border-top: 1px solid {GRID}; padding-top: 1rem;}}
 .finding b {{display: block; font-size: 1.12rem; line-height: 1.35; font-weight: 650;}}
 .finding span {{color: {SLATE}; font-size: .95rem;}}
+/* The quarter picker keeps room for all four buttons; the headline beside it gives way. */
+@media (min-width: 641px) {{
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-quarter) {{flex-wrap: nowrap;}}
+  [data-testid="stColumn"]:has(.st-key-quarter) {{min-width: 210px;}}
+  [data-testid="stColumn"]:has(.st-key-moved) {{min-width: 270px;}}  /* narrower: the chart goes below */
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:has(+ [data-testid="stColumn"] .st-key-quarter) {{min-width: 0;}}
+}}
 @media (max-width: 640px) {{.finding.action {{border-top: 0; padding-top: 0;}}}}
 .scope {{font-size: .95rem; line-height: 1.55; color: #B8C7D3; padding-top: 1rem;}}
 .scope a {{color: {TICKET} !important;}}
@@ -92,9 +99,9 @@ def shelf(tags: list[str]) -> None:
     st.html(f'<div class="shelf-wrap"><div class="shelf">{"".join(tags)}</div></div>')
 
 
-def show(fig: go.Figure, height: int = 360, legend: bool = True, top: int = 36) -> None:
+def show(fig: go.Figure, height: int = 360, legend: bool = True, top: int = 36, right: int = 16) -> None:
     fig.update_layout(
-        height=height, margin=dict(l=8, r=16, t=top if legend else 12, b=8), showlegend=legend,
+        height=height, margin=dict(l=8, r=right, t=top if legend else 12, b=8), showlegend=legend,
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", bargap=0.28, bargroupgap=0.06,
         font=dict(family=FONT, size=14, color=SLATE), hoverlabel=dict(font=dict(family=FONT, size=14)),
         legend=dict(orientation="h", y=1 + (top - 30) / height, yanchor="bottom", x=0, xanchor="left", title_text="",

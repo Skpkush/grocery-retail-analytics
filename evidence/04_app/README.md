@@ -41,10 +41,12 @@ code, so a copy made by other code is never used; without a matching, undamaged 
 |---|---|
 | Building the warehouse as the live app did | 69 s |
 | Loading the ready-made copy (35.8 MB, from disk, so without the download) | 0.6 s, both files identical to the originals |
+| Downloading and loading the published copy | 9.5 s; 1,448,956 merchandise lines and $4,198,539.71, the same as the laptop's own warehouse |
 | All pages on the loaded copy | 8 of 8 open |
 | No copy, a cut-short file, not a database, a missing file, an empty table | refused every time, nothing left behind (`tests/test_prebuilt.py`) |
 
-The time on the live app is measured after the first release is published.
+GitHub published the first copy on 26 Dec 2026, after every test on `main` had passed. The time on the live app itself
+is not measured yet: that needs a sleeping or rebooted app.
 
 ## Limits
 
