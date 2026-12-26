@@ -3,6 +3,7 @@ data/*
 !data/.gitkeep
 powerbi/data/
 powerbi/build/
+dist/
 
 # Python
 __pycache__/

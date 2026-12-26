@@ -46,8 +46,38 @@ jobs:
           key: completejourney-raw-v1
       - name: Extract, land, transform, quality gate, stats, report
         run: PYTHONPATH=src python -m retail.pipeline
+      - name: Pack the tested warehouse for the hosted app (src/retail/prebuilt.py)
+        run: PYTHONPATH=src python -m retail.prebuilt dist
       - name: Source freshness - every table delivered within 8 days (R2-02)
         run: dbt source freshness
       - run: pytest -q
       - name: Copilot evaluation gate (fail below 90%)
         run: PYTHONPATH=src python -m retail.evaluate --min 0.9
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: app-warehouse
+          path: dist/
+          retention-days: 1
+
+  # Runs only after every test above has passed. The app downloads this file when it wakes up.
+  publish:
+    name: Publish the warehouse for the hosted app
+    needs: data
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # to attach a file to a release; the job above can only read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: app-warehouse
+          path: dist
+      - run: |
+          gh release view app-data > /dev/null 2>&1 || gh release create app-data --prerelease --latest=false \
+            --target "$GITHUB_SHA" --title "Data for the live app" \
+            --notes "Not a version of the project. The live app downloads its tested warehouse from here when it wakes up. Source: The Complete Journey (84.51°), CC0 completejourney package."
+          gh release upload app-data dist/*.zip --clobber

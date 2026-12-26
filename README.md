@@ -219,7 +219,8 @@ In Power BI Desktop the median page loads in 323 ms with an empty cache
 sign-in. Each analysis page asks a business question and answers it in a sentence, then shows the
 evidence. The overview compares any quarter of 2017 with the one before. Visitors can also ask
 questions in plain English, run read-only SQL, and see the data checks and the comparison of Power BI
-with SQL.
+with SQL. If nobody has opened it for 12 hours, Streamlit shows a sleeping page: press the button to
+wake it.
 
 ![Overview page of the Streamlit app](docs/images/streamlit_overview.png)
 
