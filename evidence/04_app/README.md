@@ -45,8 +45,12 @@ code, so a copy made by other code is never used; without a matching, undamaged 
 | All pages on the loaded copy | 8 of 8 open |
 | No copy, a cut-short file, not a database, a missing file, an empty table | refused every time, nothing left behind (`tests/test_prebuilt.py`) |
 
-GitHub published the first copy on 26 Dec 2026, after every test on `main` had passed. The time on the live app itself
-is not measured yet: that needs a sleeping or rebooted app.
+GitHub published the first copy on 26 Dec 2026, after every test on `main` had passed. After a reboot
+the same day, the live app still showed "Your app is waking up" 5 seconds after it was opened, and the finished Overview
+about 10 seconds later. The reboot had started earlier, so this is not the full time of a fresh start.
+
+The reboot was needed: after PR #10 the running app kept the old `src/retail/ui.py` in memory beside the new `app.py`,
+and the Overview showed an error until then.
 
 ## Limits
 
