@@ -150,7 +150,8 @@ def quarter_tags(quarter: str, kpi: dict) -> list[str]:
 def overview() -> None:
     left, right = st.columns([3, 1], vertical_alignment="top")
     with right:
-        picked = st.segmented_control("Quarter of 2017", ["Q1", "Q2", "Q3", "Q4"], default="Q4") or "Q4"
+        picked = st.segmented_control("Quarter of 2017", ["Q1", "Q2", "Q3", "Q4"], default="Q4",
+                                      key="quarter") or "Q4"
     quarter = f"{picked} 2017"
     kpi = kpis(quarter)
     with left:
@@ -176,7 +177,7 @@ def overview() -> None:
         fig.update_yaxes(tickprefix="$", tickformat="~s")
         fig.update_xaxes(showgrid=False, tickformat="%b")
         ui.show(fig, height=380)
-    with right:
+    with right, st.container(key="moved"):
         ui.section("What moved sales", "Change from the quarter before. The six departments that moved most.")
         if picked == "Q1":
             st.info("Q1 is the first quarter in the data. Pick a later quarter to see what changed.")
@@ -193,8 +194,8 @@ def overview() -> None:
                 fig.add_annotation(x=max(change, 0), y=name, text=text, showarrow=False, xanchor="left", xshift=5,
                                    font=dict(color=INK, size=14))
             fig.update_yaxes(showgrid=False)
-            fig.update_xaxes(visible=False, range=[low * 1.02, high + (high - low) * 0.55])
-            ui.show(fig, height=380, legend=False)
+            fig.update_xaxes(visible=False, range=[low * 1.02, high * 1.02])
+            ui.show(fig, height=380, legend=False, right=68)
 
     ui.section("What to do about it",
                "Findings from the whole year. No savings are claimed: the data has no costs, and campaign "
