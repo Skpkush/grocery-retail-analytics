@@ -45,8 +45,26 @@ code, so a copy made by other code is never used; without a matching, undamaged 
 | All pages on the loaded copy | 8 of 8 open |
 | No copy, a cut-short file, not a database, a missing file, an empty table | refused every time, nothing left behind (`tests/test_prebuilt.py`) |
 
-GitHub published the first copy on 26 Dec 2026, after every test on `main` had passed. The time on the live app itself
-is not measured yet: that needs a sleeping or rebooted app.
+GitHub published the first copy on 26 Dec 2026, after every test on `main` had passed. After a reboot
+the same day, the live app still showed "Your app is waking up" 5 seconds after it was opened, and the finished Overview
+about 10 seconds later. The reboot had started earlier, so this is not the full time of a fresh start.
+
+The reboot was needed: after PR #10 the running app kept the old `src/retail/ui.py` in memory beside the new `app.py`,
+and the Overview showed an error until then.
+
+## Updates without a reboot (26 Dec 2026)
+
+Streamlit reads `app.py` on every run but keeps imported modules in memory, and it watches them only while someone has
+the app open. An update that arrives with nobody there leaves the old modules in place. `app.py` now compares the files
+in `src/retail` with the ones it loaded and imports them again when they changed (`forget_old_code`).
+
+| Check, on the laptop | Result |
+|---|---|
+| The update of PR #10, brought into a running app with nobody on the page, without the fix | the live app's `TypeError` came back |
+| Today's live version running, then this fix, then a change to a helper and the page together; no restart | no error, and the new heading showed |
+| The same update as an automated test, with the fix and with it switched off | picked up; the error returns when it is off (`tests/test_self_reload.py`) |
+
+A change to the dbt models still needs a reboot: the running app keeps the warehouse file it started with.
 
 ## Limits
 
