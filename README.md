@@ -220,7 +220,7 @@ sign-in. Each analysis page asks a business question and answers it in a sentenc
 evidence. The overview compares any quarter of 2017 with the one before. Visitors can also ask
 questions in plain English, run read-only SQL, and see the data checks and the comparison of Power BI
 with SQL. If nobody has opened it for 12 hours, Streamlit shows a sleeping page: press the button to
-wake it.
+wake it, which took about 40 seconds when timed.
 
 ![Overview page of the Streamlit app](docs/images/streamlit_overview.png)
 
