@@ -22,9 +22,12 @@ No dbt model, control total or claim changed. Screenshots: `docs/images/streamli
 
 ## Docker
 
-The image was built before the redesign (24 Dec 2026, PR #6) without the promotions file. It runs as a non-root user,
-holds no `.env` or `.git`, and showed 170 of 170 values matching. An earlier build showed 167 of 170, because the
-pipeline overwrote the committed reports; the image now builds only the warehouse.
+The image with the redesigned app was built on 27 Dec 2026 without the promotions file (2.24 GB, just under 6 minutes).
+It runs as a non-root user and holds no `.env` or `.git`. All 8 pages open, 170 of 170 values match, and its sales table
+equals the local one: 1,464,471 lines and $4,595,867.01, fuel and gift cards included.
+
+An earlier build (24 Dec 2026) showed 167 of 170, because the pipeline overwrote the committed reports; the image now
+builds only the warehouse.
 
 ## Waking up (26 Dec 2026)
 
@@ -74,6 +77,6 @@ new code. The next change to a helper file that arrives while the app is awake w
 
 ## Limits
 
-- Not checked: the Docker image with the 20.9M-row promotions file, the image with the redesigned app, and many visitors
-  at the same time.
+- Not checked: the Docker image with the 20.9M-row promotions file (it needs about 8 GB of memory), and many visitors at
+  the same time.
 - The Audit log of the live app starts empty after a restart: the log is a file on the app's own disk.

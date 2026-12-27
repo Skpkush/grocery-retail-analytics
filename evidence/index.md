@@ -53,7 +53,7 @@ fixture instead of the full data), **pending** or **blocked**.
 | Task | What | Status | Evidence |
 |---|---|---|---|
 | Reproduce | Rebuild from a clean checkout, following the README | passed on the sample: 254 of 257 dbt nodes passed, with 0 errors and 1 expected warning. The clean copy found a test that failed only after `pip install -e .`, and a wrong warning count in the README; both fixed | `04_reproduce/README.md`, `04_reproduce/clean_checkout.log` |
-| Streamlit app | Redesign and deployment: every page, the quarter picker, the live app, the Docker image | passed: **8 of 8 pages open**, on the laptop and live; the change on the quarter before equals SQL for every quarter; 170 of 170 Power BI values match on the live app. The Docker image was checked before the redesign, without the promotions file | `04_app/README.md`, `../tests/test_app.py`, `../tests/test_warehouse.py` |
+| Streamlit app | Redesign and deployment: every page, the quarter picker, the live app, the Docker image | passed: **8 of 8 pages open**, on the laptop and live; the change on the quarter before equals SQL for every quarter; 170 of 170 Power BI values match on the live app. The Docker image with the redesigned app opens all 8 pages, built without the promotions file. A sleeping live app woke in 35 to 44 seconds | `04_app/README.md`, `../tests/test_app.py`, `../tests/test_warehouse.py` |
 
 ## Failure test matrix
 
