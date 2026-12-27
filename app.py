@@ -17,6 +17,29 @@ sys.path.insert(0, str(HERE / "src"))
 
 st.set_page_config(page_title="Grocery Retail Analytics", page_icon="🛒", layout="wide")
 
+
+def forget_old_code() -> tuple:
+    """Let a running app pick up updated files in src/retail without a reboot.
+
+    Streamlit reads app.py on every run but keeps imported modules in memory, and it notices a change in
+    them only while someone has the app open. After an update with nobody there, the new app.py would run
+    with the old modules. Returns the state of the files, to compare with on the next run.
+    """
+    files = tuple(sorted((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in (HERE / "src/retail").glob("*.py")))
+    if getattr(sys.modules.get("retail"), "_files", files) != files:
+        guard = sys.modules.get("retail.sql_guard")
+        if guard:
+            guard.reset_connection()
+        for name in [n for n in sys.modules if n == "retail" or n.startswith("retail.")]:
+            sys.modules.pop(name, None)
+        st.cache_data.clear()  # results the old code worked out
+    return files
+
+
+code_files = forget_old_code()
+import retail  # noqa: E402
+
+retail._files = code_files
 from retail import analytics, audit, ui  # noqa: E402
 from retail.config import QUALITY_REPORT_PATH, WAREHOUSE_PATH  # noqa: E402
 from retail.findings import holdout_recommendation  # noqa: E402
