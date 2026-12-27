@@ -49,6 +49,9 @@ GitHub published the first copy on 26 Dec 2026, after every test on `main` had p
 the same day, the live app still showed "Your app is waking up" 5 seconds after it was opened, and the finished Overview
 about 10 seconds later. The reboot had started earlier, so this is not the full time of a fresh start.
 
+On 27 Dec 2026 the app had gone to sleep by itself. From the click on the wake button, the page was still loading after
+35 seconds and the finished Overview was there after 44 seconds (one measurement). All 8 pages then opened without an error.
+
 The reboot was needed: after PR #10 the running app kept the old `src/retail/ui.py` in memory beside the new `app.py`,
 and the Overview showed an error until then.
 
@@ -65,6 +68,9 @@ in `src/retail` with the ones it loaded and imports them again when they changed
 | The same update as an automated test, with the fix and with it switched off | picked up; the error returns when it is off (`tests/test_self_reload.py`) |
 
 A change to the dbt models still needs a reboot: the running app keeps the warehouse file it started with.
+
+On the live app this is not seen yet: it was asleep when PR #11 was merged on 27 Dec 2026, so it started fresh with the
+new code. The next change to a helper file that arrives while the app is awake will show it.
 
 ## Limits
 
