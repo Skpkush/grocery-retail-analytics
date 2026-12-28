@@ -1,7 +1,7 @@
 # Weekly Fabric load, with a service principal (R2-04)
 
-**Status: passed when started by hand on GitHub (24 Dec 2026).** The Monday schedule is on. Its first run is
-due on 28 Dec 2026, 06:00 UTC, so no scheduled run has been seen yet.
+**Status: passed when started by hand on GitHub (24 and 28 Dec 2026). Not yet seen running on its schedule.** The
+first scheduled run, due on 28 Dec 2026, never started. The next is due on 4 Jan 2027, 06:23 UTC.
 
 `.github/workflows/fabric-load.yml` ran on GitHub's own machine and signed in to Fabric as the service
 principal `retail-fabric-loader`, not as the project owner.
@@ -10,7 +10,16 @@ principal `retail-fabric-loader`, not as the project owner.
 |---|---|---|
 | Land the 8 source files and deliver them | 8 of 8 tables checked, 22,627,890 rows, **0 written** because nothing had changed | `load.log`, [run](https://github.com/Skpkush/grocery-retail-analytics/actions/runs/51564815546) |
 | The delivery as recorded in the Lakehouse | 8 tables, all "unchanged", 0 written, 22,627,890 rows in place | `Tables/delivery_manifest`, read back with the owner's account |
+| The load of 28 Dec, started by hand because the scheduled one was missing | 8 of 8 tables checked, 22,627,890 rows, **0 written** | `load_2026-12-28.log`, [run](https://github.com/Skpkush/grocery-retail-analytics/actions/runs/52295119818) |
 | A key Microsoft rejects | Nothing is delivered | `load_wrong_secret.log`, [run](https://github.com/Skpkush/grocery-retail-analytics/actions/runs/51557175897) |
+
+## A scheduled run that never started
+
+The run due on 28 Dec 2026 at 06:00 UTC had not started by 12:29 UTC, when the load was started by hand. The
+workflow was active, and the same load passed by hand on 24 and 28 Dec, so the load itself was not the problem.
+GitHub says scheduled runs can be delayed or dropped at busy times, most often at the start of an hour. That is
+the likely cause, not a proven one. The schedule moved from 06:00 to 06:23 UTC. That makes a missed run less
+likely, not impossible, and nothing sends an alert when a run does not start.
 
 ## A failed load that looked successful
 
