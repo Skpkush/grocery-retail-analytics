@@ -1,6 +1,7 @@
 # R1-11 checkpoint: Release 1 without AI
 
-**Owner:** you. **Budget:** about 10 hours. **Due:** before Gate 1, Sun 27 Dec 2026.
+**Owner:** you. **Budget:** about 10 hours. **Due:** open; v2.3 was released on
+28 Dec 2026 without it.
 
 From the plan: *study Release 1; rebuild the revenue bridge without AI; explain the
 clustered bootstrap out loud.* **Acceptance:** your SQL closes to the Q4 minus Q3
@@ -64,17 +65,9 @@ Write `notes.md` in this folder:
 
 Then update the R1-11 row in `evidence/index.md` yourself.
 
-## 5. Gate 1 and the tag
+## 5. Gate 1
 
 Gate 1 needs every test green on the full data and the sample (done on 17 Dec,
-`evidence/02_gate1/summary.md`), R1-11 passed, and v2.1 tagged. When R1-11 is done,
-open `powerbi/Retail_Analytics.pbip` once to check the reworded pages. All three releases were
-merged before the checkpoints (`evidence/index.md`, Plan changes), so tag Release 1's own last
-commit, not `main`:
-
-```powershell
-git fetch origin
-git tag -a v2.1 7650e56 -m "Release 1: DA case study"
-```
-
-Pushing the tag is your call.
+`evidence/02_gate1/summary.md`), and R1-11 passed. When R1-11 is done,
+open `powerbi/Retail_Analytics.pbip` once to check the reworded pages. The project is released as
+v2.3 (`evidence/index.md`, Plan changes), so there is no v2.1 tag to make.
