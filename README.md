@@ -17,6 +17,8 @@ may see.
 
 ![Power BI Executive Overview](docs/images/powerbi_1_executive_overview.png)
 
+**[Watch the 3-minute walkthrough](https://github.com/Skpkush/grocery-retail-analytics/releases/tag/v2.3)** (captions, no sound).
+
 ## The business question
 
 A grocery retailer spends heavily on loyalty discounts, coupon campaigns and in-store

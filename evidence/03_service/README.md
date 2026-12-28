@@ -1,9 +1,9 @@
 # The report in the Fabric service (R3-06)
 
-**Status: in progress.** Published, checked against SQL, every main page opened and timed, and access tested with a
-real second account: denied, no store, and one store. The 3-minute video is made (28 Dec 2026, 2:54,
-captions instead of a voice, built with AI help from the report pictures in `docs/images/` and `access/`). Still to do:
-publish it and link it here.
+**Status: passed.** Published, checked against SQL, every main page opened and timed, and access tested with a
+real second account: denied, no store, and one store. The 3-minute video is `walkthrough.mp4` on the
+[v2.3 release](https://github.com/Skpkush/grocery-retail-analytics/releases/tag/v2.3) (28 Dec 2026, 2:54). It has captions instead of a voice, and was built with AI help from the
+report pictures in `docs/images/` and `access/`.
 
 ## Done so far
 
