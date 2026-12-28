@@ -15,7 +15,8 @@ name: Fabric Lakehouse load
 # Until they are set, the run stops after a notice and changes nothing.
 on:
   schedule:
-    - cron: "0 6 * * 1"  # Mondays 06:00 UTC
+    # Not on the hour: GitHub can delay or drop scheduled runs when it is busy, most often then.
+    - cron: "23 6 * * 1"  # Mondays 06:23 UTC
   workflow_dispatch:
     inputs:
       skip_tables:
