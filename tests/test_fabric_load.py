@@ -7,6 +7,7 @@ with small landed files. The acceptance test is "a repeated delivery adds 0 rows
 from __future__ import annotations
 
 import json
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -203,3 +204,42 @@ def test_scheduled_workflow_takes_credentials_from_secrets_only():
         assert env[key].startswith("${{ vars."), key
     assert any("python -m retail.fabric_load" in step.get("run", "") for step in job["steps"])
     assert job.get("permissions", workflow.get("permissions")) == {"contents": "read"}
+
+
+def find_bash():
+    """Git's own bash on Windows, where plain `bash` can be the Linux subsystem."""
+    import shutil
+
+    git = shutil.which("git")
+    if os.name == "nt" and git:
+        for folder in Path(git).resolve().parents:
+            if (folder / "bin" / "bash.exe").exists():
+                return str(folder / "bin" / "bash.exe")
+        return None
+    return shutil.which("bash")
+
+
+@pytest.mark.parametrize("event, today, loads", [
+    ("schedule", "2027-02-15", True),            # the last Monday of the trial
+    ("schedule", "2027-02-19", True),
+    ("schedule", "2027-02-22", False),           # the first Monday after it
+    ("workflow_dispatch", "2027-02-22", True),   # started by hand: always allowed
+])
+def test_weekly_load_stops_when_the_trial_ends(tmp_path, event, today, loads):
+    import subprocess
+
+    import yaml
+
+    bash = find_bash()
+    if bash is None:
+        pytest.skip("bash is not installed")
+    workflow = yaml.safe_load((ROOT / ".github" / "workflows" / "fabric-load.yml").read_text(encoding="utf-8"))
+    job = workflow["jobs"]["load"]
+    step = next(s for s in job["steps"] if s.get("id") == "settings")
+    output = tmp_path / "output"
+    env = {**os.environ, **dict.fromkeys(job["env"], "set"),
+           "LAST_SCHEDULED_DAY": job["env"]["LAST_SCHEDULED_DAY"],
+           "GITHUB_EVENT_NAME": event, "GITHUB_OUTPUT": output.as_posix()}
+    script = f"date() {{ echo {today}; }}\n{step['run']}"
+    subprocess.run([bash, "-e", "-c", script], env=env, check=True, capture_output=True, timeout=60)
+    assert output.read_text(encoding="utf-8").strip() == f"configured={str(loads).lower()}"

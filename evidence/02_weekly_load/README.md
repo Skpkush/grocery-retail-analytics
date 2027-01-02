@@ -40,4 +40,6 @@ service principal.
 - It refreshes the Lakehouse's source tables only. Building, testing and publishing the Warehouse is still a
   release someone starts (`docs/recovery.md`).
 - The data is a fixed 2017 set, so a weekly run finds nothing new. No changed file has been delivered this way.
-- The Fabric trial ends around 20 Feb 2027. The schedule has to be switched off then, or it fails every Monday.
+- The Fabric trial ends around 20 Feb 2027. Scheduled runs after 19 Feb stop with a notice and load nothing, instead of
+  failing every Monday (`LAST_SCHEDULED_DAY`). `tests/test_fabric_load.py` runs that step for dates before and after;
+  it has not been seen on GitHub, where it first matters on 22 Feb 2027.
