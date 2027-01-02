@@ -13,6 +13,10 @@ name: Fabric Lakehouse load
 #   repository secrets    FABRIC_TENANT_ID, FABRIC_CLIENT_ID, FABRIC_CLIENT_SECRET
 #                         (a service principal with Contributor on the workspace)
 # Until they are set, the run stops after a notice and changes nothing.
+#
+# The Fabric trial ends around 20 Feb 2027. After LAST_SCHEDULED_DAY, scheduled runs
+# stop after a notice instead of failing every Monday; a run started by hand still loads.
+# On a paid capacity, move the date.
 on:
   schedule:
     # Not on the hour: GitHub can delay or drop scheduled runs when it is busy, most often then.
@@ -44,11 +48,15 @@ jobs:
       FABRIC_CLIENT_ID: ${{ secrets.FABRIC_CLIENT_ID }}
       DBT_ENV_SECRET_FABRIC_CLIENT_SECRET: ${{ secrets.FABRIC_CLIENT_SECRET }}
       RETAIL_SKIP_TABLES: ${{ inputs.skip_tables }}
+      LAST_SCHEDULED_DAY: "2027-02-19"
     steps:
       - name: Check the Fabric settings
         id: settings
         run: |
-          if [ -z "$FABRIC_WORKSPACE" ] || [ -z "$FABRIC_LAKEHOUSE" ] || [ -z "$DBT_ENV_SECRET_FABRIC_CLIENT_SECRET" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [[ "$(date -u +%F)" > "$LAST_SCHEDULED_DAY" ]]; then
+            echo "::notice::The Fabric trial ended, so the weekly load stopped after $LAST_SCHEDULED_DAY. Nothing was loaded. Start the workflow by hand to load anyway."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$FABRIC_WORKSPACE" ] || [ -z "$FABRIC_LAKEHOUSE" ] || [ -z "$DBT_ENV_SECRET_FABRIC_CLIENT_SECRET" ]; then
             echo "::notice::Fabric is not configured (variables FABRIC_WORKSPACE, FABRIC_LAKEHOUSE; secrets FABRIC_TENANT_ID, FABRIC_CLIENT_ID, FABRIC_CLIENT_SECRET). Nothing was loaded."
             echo "configured=false" >> "$GITHUB_OUTPUT"
           else
