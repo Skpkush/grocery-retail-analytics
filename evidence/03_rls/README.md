@@ -50,5 +50,7 @@ included". Test location: `tests/bi/`.
 
 ## Not done here
 
-- Real sign-ins in the Service, and role membership (R3-06).
-- A Store Performance page (R3-04).
+When this was written, these were still to come. Both are done:
+
+- Real sign-ins in the Service, and role membership: R3-06 (`../03_service/README.md`).
+- A Store Performance page: R3-04 (`../03_report/README.md`).

@@ -29,6 +29,7 @@ and stops if another window takes its place.
 
 - DAX Studio was not used: it isn't installed. The replacement gives total query time, not the split
   between the formula and storage engines.
-- Nothing was timed in the Fabric service. That needs the published report (R3-06).
+- Nothing was timed in the Fabric service at this point. R3-06 did that on the published report
+  (`../03_service/README.md`, "Page speed in the service").
 - The slow KPI card was not changed. It is 7 ms over the limit, only with an empty cache, and changing
   its measures would mean checking the reconciled numbers again.
